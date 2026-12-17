@@ -15,8 +15,8 @@ function git(...args) {
 // Inspect a potential merge without switching branches or modifying the index.
 const target = 'upstream/main'
 const remote = 'https://github.com/desktop-plus/desktop-plus.git'
-if (git('branch', '--show-current') !== 'feature/i18n') {
-  console.error('请在 feature/i18n 分支运行此命令。')
+if (git('branch', '--show-current') !== 'custom') {
+  console.error('请在 custom 分支运行此命令。')
   process.exit(1)
 }
 

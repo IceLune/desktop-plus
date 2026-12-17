@@ -2,7 +2,7 @@ name: Windows bilingual preview
 
 on:
   push:
-    branches: [feature/i18n]
+    branches: [custom]
 
 permissions:
   contents: read
