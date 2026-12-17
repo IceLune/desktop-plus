@@ -3,7 +3,9 @@ name: Verify Desktop Plus Custom draft
 on: workflow_dispatch
 
 permissions:
-  contents: read
+  # GitHub only lists drafts for callers with push access. Only the download
+  # step receives GH_TOKEN, and checkout does not persist it.
+  contents: write
 
 concurrency: custom-release
 
