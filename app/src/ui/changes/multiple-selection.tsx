@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { encodePathAsUrl } from '../../lib/path'
 
@@ -19,7 +20,10 @@ export class MultipleSelection extends React.Component<
     return (
       <div className="panel blankslate" id="no-changes">
         <img src={BlankSlateImage} className="blankslate-image" alt="" />
-        <div>{this.props.count} files selected</div>
+        <div>
+          {this.props.count}
+          {tr(' files selected')}
+        </div>
       </div>
     )
   }

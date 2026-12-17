@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { TextBox } from '../lib/text-box'
@@ -7,7 +8,7 @@ import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import { FileTreeViewToggle } from '../lib/file-tree-folder'
 
-const FilterLabel = 'Filter changed files'
+const FilterLabel = () => tr('Filter changed files')
 
 interface IChangedFilesHeaderProps {
   /** The total number of files changed in the selected commit(s) */
@@ -90,14 +91,14 @@ export class ChangedFilesHeader extends React.Component<
       <FileTreeViewToggle
         treeView={this.props.treeView}
         onChange={this.props.onTreeViewChanged}
-        ariaLabel="Changed files view mode"
+        ariaLabel={tr('Changed files view mode')}
       />
     )
   }
 
   private get changedFilesText() {
     const { fileCount } = this.props
-    return `${fileCount} changed ${fileCount === 1 ? 'file' : 'files'}`
+    return tr('{0} changed file{1?}', fileCount, fileCount === 1 ? '' : 's')
   }
 
   private renderLabel() {
@@ -105,7 +106,7 @@ export class ChangedFilesHeader extends React.Component<
       <>
         <button
           className="file-list-filter-button"
-          aria-label={FilterLabel}
+          aria-label={FilterLabel()}
           onClick={this.onOpenFilter}
           ref={this.buttonRef}
           type="button"
@@ -115,7 +116,7 @@ export class ChangedFilesHeader extends React.Component<
             direction={TooltipDirection.NORTH}
             applyAriaDescribedBy={false}
           >
-            {FilterLabel}
+            {FilterLabel()}
           </Tooltip>
           <Octicon symbol={octicons.search} />
         </button>
@@ -135,12 +136,12 @@ export class ChangedFilesHeader extends React.Component<
         autoFocus={this.state.focusOnOpen}
         displayClearButton={true}
         prefixedIcon={octicons.search}
-        placeholder={`Filter ${this.changedFilesText}`}
+        placeholder={tr('Filter {0}', this.changedFilesText)}
         value={this.props.filterText}
         onValueChanged={this.onFilterTextChanged}
         onKeyDown={this.onKeyDown}
         onBlur={this.onBlur}
-        ariaLabel={FilterLabel}
+        ariaLabel={FilterLabel()}
       />
     )
   }

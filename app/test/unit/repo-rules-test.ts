@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert'
+import { applyLanguage } from '../../src/lib/i18n'
 import {
   APIRepoRuleMetadataOperator,
   APIRepoRuleType,
@@ -189,6 +190,29 @@ describe('repo metadata rules', () => {
       const failedRules =
         repoRulesInfo.commitMessagePatterns.getFailedRules('abc')
       validateMetadataRules(failedRules, 'pass', 0, 0)
+    })
+
+    it('localizes validation messages but preserves the rule sent to Copilot', async t => {
+      t.after(() => applyLanguage('system', 'en-US'))
+      const rules = await parseRepoRules(
+        [commitMessagePatternStartsWithRule],
+        rulesets,
+        repo
+      )
+      const patterns = rules.commitMessagePatterns
+      applyLanguage('zh-CN', 'en-US')
+      assert.equal(
+        patterns.getFailedRules('def').failed[0].description,
+        '必须以“abc”开头'
+      )
+      assert.deepEqual(getEnforcedRuleDescriptions(patterns.getRules()), [
+        'must start with "abc"',
+      ])
+      applyLanguage('en', 'zh-CN')
+      assert.equal(
+        patterns.getFailedRules('def').failed[0].description,
+        'must start with "abc"'
+      )
     })
 
     it('has correct matching logic for StartsWith rule', async () => {

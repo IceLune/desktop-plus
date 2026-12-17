@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
@@ -48,34 +49,41 @@ export class BypassPushProtectionDialog extends React.Component<
   public render() {
     const items = [
       {
-        title: "It's used in tests",
-        description:
-          'The secret poses no risk. If anyone finds it, they cannot do any damage or gain access to sensitive information.',
+        title: tr("It's used in tests"),
+        description: tr(
+          'The secret poses no risk. If anyone finds it, they cannot do any damage or gain access to sensitive information.'
+        ),
         key: BypassReason.UsedInTests,
       },
       {
-        title: "It's a false positive",
-        description: 'The detected string is not a secret',
+        title: tr("It's a false positive"),
+        description: tr('The detected string is not a secret'),
         key: BypassReason.FalsePositive,
       },
       {
-        title: "I'll fix it later",
-        description:
-          'The secret is real, I understand the risk, and I will need to revoke it. This will open a security alert and notify admins of this repository.',
+        title: tr("I'll fix it later"),
+        description: tr(
+          'The secret is real, I understand the risk, and I will need to revoke it. This will open a security alert and notify admins of this repository.'
+        ),
         key: BypassReason.WillFixLater,
       },
     ]
 
     return (
       <Dialog
-        title={__DARWIN__ ? 'Bypass Push Detection' : 'Bypass push detection'}
+        title={
+          __DARWIN__ ? tr('Bypass Push Detection') : tr('Bypass push detection')
+        }
         onDismissed={this.props.onDismissed}
         onSubmit={this.bypassPushProtection}
         className="bypass-push-protection-dialog"
       >
         <DialogContent>
           <VerticalSegmentedControl
-            label={`Why are you bypassing this ${this.props.secret.description}?`}
+            label={tr(
+              'Why are you bypassing this {0}?',
+              this.props.secret.description
+            )}
             items={items}
             selectedKey={this.state.reason}
             onSelectionChanged={this.onSelectionChanged}
@@ -83,7 +91,7 @@ export class BypassPushProtectionDialog extends React.Component<
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Allow me to expose this secret"
+            okButtonText={tr('Allow me to expose this secret')}
             destructive={true}
           />
         </DialogFooter>

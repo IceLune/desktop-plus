@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import * as React from 'react'
 import * as Path from 'path'
 import { AppFileStatusKind, CommittedFileChange } from '../../../models/status'
@@ -339,16 +340,22 @@ export class CopilotConflictsChanges extends React.Component<
     path: string
   ): string | undefined {
     if (choice === 'ours') {
-      return `Using changes from ${this.props.ourBranch ?? 'current branch'}`
+      return tr(
+        'Using changes from {0}',
+        this.props.ourBranch ?? tr('current branch')
+      )
     }
     if (choice === 'theirs') {
-      return `Using changes from ${this.props.theirBranch ?? 'incoming branch'}`
+      return tr(
+        'Using changes from {0}',
+        this.props.theirBranch ?? tr('incoming branch')
+      )
     }
     const resolution = this.props.copilotResolutions?.find(r => r.path === path)
     if (resolution === undefined) {
-      return 'No Copilot resolution available'
+      return tr('No Copilot resolution available')
     }
-    return resolution.reasoning ?? "Using Copilot's merged resolution"
+    return resolution.reasoning ?? tr("Using Copilot's merged resolution")
   }
 
   public render() {
@@ -381,7 +388,8 @@ export class CopilotConflictsChanges extends React.Component<
       <div className="copilot-changes-tab">
         <div className="copilot-changes-header">
           <span className="copilot-changes-file-count">
-            {files.length} files changed
+            {files.length}
+            {tr(' files changed')}
           </span>
           <DiffOptions
             isInteractiveDiff={false}
@@ -427,13 +435,15 @@ export class CopilotConflictsChanges extends React.Component<
                       className="copilot-changes-diff-subheader-toggle"
                       onClick={this.onToggleSubheaderExpanded}
                       tooltip={
-                        this.state.isSubheaderExpanded ? 'Collapse' : 'Expand'
+                        this.state.isSubheaderExpanded
+                          ? tr('Collapse')
+                          : tr('Expand')
                       }
                       ariaExpanded={this.state.isSubheaderExpanded}
                       ariaLabel={
                         this.state.isSubheaderExpanded
-                          ? 'Collapse description'
-                          : 'Expand description'
+                          ? tr('Collapse description')
+                          : tr('Expand description')
                       }
                       ariaControls="copilot-changes-diff-description"
                     >
@@ -449,7 +459,7 @@ export class CopilotConflictsChanges extends React.Component<
                   <Button
                     className="copilot-resolution-dropdown"
                     onClick={this.onDropdownClick}
-                    ariaLabel="Change resolution choice"
+                    ariaLabel={tr('Change resolution choice')}
                   >
                     <Octicon symbol={choiceIcon} />
                     {choiceLabel}
@@ -479,12 +489,12 @@ export class CopilotConflictsChanges extends React.Component<
             )}
             {selectedFile !== null && noResolution && (
               <div className="copilot-changes-no-diff">
-                No Copilot resolution available for this file.
+                {tr('No Copilot resolution available for this file.')}
               </div>
             )}
             {selectedFile !== null && !noResolution && diffError && (
               <div className="copilot-changes-no-diff">
-                Unable to load the diff for this file.
+                {tr('Unable to load the diff for this file.')}
               </div>
             )}
           </div>

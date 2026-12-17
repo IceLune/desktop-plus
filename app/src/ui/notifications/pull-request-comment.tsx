@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Row } from '../lib/row'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
@@ -76,7 +77,7 @@ export class PullRequestComment extends React.Component<
         pullRequest={pullRequest}
         emoji={emoji}
         eventDate={new Date(comment.created_at)}
-        eventVerb="commented on"
+        eventVerb={tr('commented on')}
         eventIconSymbol={icon.symbol}
         eventIconClass={icon.className}
         externalURL={comment.html_url}
@@ -99,18 +100,18 @@ export class PullRequestComment extends React.Component<
 
     if (shouldChangeRepository) {
       okButtonTitle = __DARWIN__
-        ? 'Switch to Repository and Pull Request'
-        : 'Switch to repository and pull request'
+        ? tr('Switch to Repository and Pull Request')
+        : tr('Switch to repository and pull request')
     } else if (shouldCheckoutBranch) {
       okButtonTitle = __DARWIN__
-        ? 'Switch to Pull Request'
-        : 'Switch to pull request'
+        ? tr('Switch to Pull Request')
+        : tr('Switch to pull request')
     }
 
     const okCancelButtonGroup = (
       <OkCancelButtonGroup
         onCancelButtonClick={this.props.onDismissed}
-        cancelButtonText="Dismiss"
+        cancelButtonText={tr('Dismiss')}
         // If there is nothing special about the OK button, just hide the cancel
         // button, since they will both just dismiss the dialog.
         cancelButtonVisible={okButtonTitle !== undefined}
@@ -120,7 +121,9 @@ export class PullRequestComment extends React.Component<
       />
     )
 
-    const openInBrowserText = __DARWIN__ ? 'Open in Browser' : 'Open in browser'
+    const openInBrowserText = __DARWIN__
+      ? tr('Open in Browser')
+      : tr('Open in browser')
 
     return (
       <Row>

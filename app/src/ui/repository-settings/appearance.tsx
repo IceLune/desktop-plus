@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import classNames from 'classnames'
 import { DialogContent } from '../dialog'
@@ -62,7 +63,7 @@ export class Appearance extends React.Component<IAppearanceProps> {
         </div>
         <Row>
           <TextBox
-            label="Alias"
+            label={tr('Alias')}
             placeholder={repository.name}
             value={this.props.alias}
             onValueChanged={this.props.onAliasChanged}
@@ -70,11 +71,11 @@ export class Appearance extends React.Component<IAppearanceProps> {
           />
         </Row>
         <p id="repository-alias-description" className="appearance-description">
-          Leave empty to use the repository name.
+          {tr('Leave empty to use the repository name.')}
         </p>
         {this.renderColorPicker()}
         <div className="appearance-section">
-          <h2 id="repository-icon-heading">Icon</h2>
+          <h2 id="repository-icon-heading">{tr('Icon')}</h2>
           <GridRadioGroup
             ariaLabelledBy="repository-icon-heading"
             keys={IconKeys}
@@ -98,7 +99,7 @@ export class Appearance extends React.Component<IAppearanceProps> {
 
     return (
       <div className="appearance-section">
-        <h2 id="repository-icon-color-heading">Icon color</h2>
+        <h2 id="repository-icon-color-heading">{tr('Icon color')}</h2>
         <div className="color-picker">
           <GridRadioGroup
             ariaLabelledBy="repository-icon-color-heading"
@@ -117,13 +118,13 @@ export class Appearance extends React.Component<IAppearanceProps> {
               type="color"
               aria-label={
                 customColor !== null
-                  ? `Custom color, selected: ${customColor}`
-                  : 'Custom color'
+                  ? tr('Custom color, selected: {0}', customColor)
+                  : tr('Custom color')
               }
               value={customColor ?? DefaultCustomColor}
               onChange={this.onCustomColorChanged}
             />
-            Custom
+            {tr('Custom')}
           </label>
         </div>
       </div>

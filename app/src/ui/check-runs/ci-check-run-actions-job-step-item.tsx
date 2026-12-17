@@ -1,3 +1,5 @@
+import { LanguageContext } from '../lib/language-context'
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
@@ -24,6 +26,8 @@ interface ICICheckRunActionsJobStepListItemProps {
 }
 
 export class CICheckRunActionsJobStepListItem extends React.PureComponent<ICICheckRunActionsJobStepListItemProps> {
+  public static contextType = LanguageContext
+
   private onViewJobStepExternally = () => {
     this.props.onViewJobStepExternally(this.props.step)
   }
@@ -77,8 +81,8 @@ export class CICheckRunActionsJobStepListItem extends React.PureComponent<ICIChe
           role="link"
           className="view-check-externally"
           onClick={this.onViewJobStepExternally}
-          tooltip={`View ${step.name} on GitHub`}
-          ariaLabel={`View ${step.name} on GitHub`}
+          tooltip={tr('View {0} on GitHub', step.name)}
+          ariaLabel={tr('View {0} on GitHub', step.name)}
         >
           <Octicon symbol={octicons.linkExternal} />
         </Button>

@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import type { CopilotResponseSchema } from './copilot-operation'
 import { isRecord } from './is-record'
 
@@ -26,20 +27,24 @@ export function parseCopilotCommitMessage(
     parsed = JSON.parse(content)
   } catch {
     throw new Error(
-      'Copilot returned invalid JSON for commit message generation'
+      tr('Copilot returned invalid JSON for commit message generation')
     )
   }
 
   if (!isRecord(parsed)) {
     throw new Error(
-      'Copilot returned an invalid commit message payload: expected an object'
+      tr(
+        'Copilot returned an invalid commit message payload: expected an object'
+      )
     )
   }
 
   const title = parsed.title
   if (typeof title !== 'string' || title.trim().length === 0) {
     throw new Error(
-      'Copilot returned an invalid commit message payload: "title" must be a non-empty string'
+      tr(
+        'Copilot returned an invalid commit message payload: "title" must be a non-empty string'
+      )
     )
   }
 
@@ -53,7 +58,9 @@ export function parseCopilotCommitMessage(
 
   if (typeof description !== 'string') {
     throw new Error(
-      'Copilot returned an invalid commit message payload: "description" must be a string when provided'
+      tr(
+        'Copilot returned an invalid commit message payload: "description" must be a string when provided'
+      )
     )
   }
 

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Checkbox, CheckboxValue } from '../lib/checkbox'
 import { Octicon } from '../octicons'
@@ -100,7 +101,10 @@ export class DiffOptions extends React.Component<
   }
 
   public render() {
-    const buttonLabel = `Diff ${__DARWIN__ ? 'Settings' : 'Options'}`
+    const buttonLabel = tr(
+      'Diff {0}',
+      __DARWIN__ ? tr('Settings') : tr('Options')
+    )
     return (
       <div className="diff-options-component" ref={this.diffOptionsRef}>
         <button
@@ -127,7 +131,7 @@ export class DiffOptions extends React.Component<
   }
 
   private renderPopover() {
-    const header = `Diff ${__DARWIN__ ? 'Settings' : 'Options'}`
+    const header = tr('Diff {0}', __DARWIN__ ? tr('Settings') : tr('Options'))
     return (
       <Popover
         ariaLabelledby="diff-options-popover-header"
@@ -156,11 +160,11 @@ export class DiffOptions extends React.Component<
   private renderShowSideBySide() {
     return (
       <fieldset role="radiogroup">
-        <legend>Diff display</legend>
+        <legend>{tr('Diff display')}</legend>
         <RadioButton
           value="Unified"
           checked={!this.props.showSideBySideDiff}
-          label="Unified"
+          label={tr('Unified')}
           onSelected={this.onUnifiedSelected}
         />
         <RadioButton
@@ -168,7 +172,7 @@ export class DiffOptions extends React.Component<
           checked={this.props.showSideBySideDiff}
           label={
             <>
-              <div>Split</div>
+              <div>{tr('Split')}</div>
             </>
           }
           onSelected={this.onSideBySideSelected}
@@ -180,7 +184,7 @@ export class DiffOptions extends React.Component<
   private renderHideWhitespaceChanges() {
     return (
       <fieldset>
-        <legend>Whitespace</legend>
+        <legend>{tr('Whitespace')}</legend>
         <Checkbox
           value={
             this.props.hideWhitespaceChanges
@@ -189,13 +193,16 @@ export class DiffOptions extends React.Component<
           }
           onChange={this.onHideWhitespaceChangesChanged}
           label={
-            __DARWIN__ ? 'Hide Whitespace Changes' : 'Hide whitespace changes'
+            __DARWIN__
+              ? tr('Hide Whitespace Changes')
+              : tr('Hide whitespace changes')
           }
         />
         {this.props.isInteractiveDiff && (
           <p className="secondary-text">
-            Interacting with individual lines or hunks will be disabled while
-            hiding whitespace.
+            {tr(
+              'Interacting with individual lines or hunks will be disabled while hiding whitespace.'
+            )}
           </p>
         )}
       </fieldset>
@@ -205,13 +212,13 @@ export class DiffOptions extends React.Component<
   private renderShowDiffMinimap() {
     return (
       <fieldset>
-        <legend>Minimap</legend>
+        <legend>{tr('Minimap')}</legend>
         <Checkbox
           value={
             this.props.showDiffMinimap ? CheckboxValue.On : CheckboxValue.Off
           }
           onChange={this.onShowDiffMinimapChanged}
-          label={__DARWIN__ ? 'Show Minimap' : 'Show minimap'}
+          label={__DARWIN__ ? tr('Show Minimap') : tr('Show minimap')}
         />
       </fieldset>
     )
@@ -220,13 +227,13 @@ export class DiffOptions extends React.Component<
   private renderWrapDiffLines() {
     return (
       <fieldset>
-        <legend>Line wrapping</legend>
+        <legend>{tr('Line wrapping')}</legend>
         <Checkbox
           value={
             this.props.wrapDiffLines ? CheckboxValue.On : CheckboxValue.Off
           }
           onChange={this.onWrapDiffLinesChanged}
-          label={__DARWIN__ ? 'Wrap Lines' : 'Wrap lines'}
+          label={__DARWIN__ ? tr('Wrap Lines') : tr('Wrap lines')}
         />
       </fieldset>
     )

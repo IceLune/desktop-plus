@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { DialogContent } from '../dialog'
 import { Checkbox, CheckboxValue } from '../lib/checkbox'
@@ -51,9 +52,9 @@ export class Notifications extends React.Component<
     return (
       <DialogContent>
         <div className="advanced-section">
-          <h2>Notifications</h2>
+          <h2>{tr('Notifications')}</h2>
           <Checkbox
-            label="Enable notifications"
+            label={tr('Enable notifications')}
             value={
               this.props.notificationsEnabled
                 ? CheckboxValue.On
@@ -62,8 +63,10 @@ export class Notifications extends React.Component<
             onChange={this.onNotificationsEnabledChanged}
           />
           <p className="settings-description">
-            Allows the display of notifications when high-signal events take
-            place in the current repository.{this.renderNotificationHint()}
+            {tr(
+              'Allows the display of notifications when high-signal events take place in the current repository.'
+            )}
+            {this.renderNotificationHint()}
           </p>
         </div>
       </DialogContent>
@@ -103,11 +106,11 @@ export class Notifications extends React.Component<
       return (
         <>
           {' '}
-          You need to{' '}
+          {tr('You need to')}{' '}
           <LinkButton onClick={this.onGrantNotificationPermission}>
-            grant permission
+            {tr('grant permission')}
           </LinkButton>{' '}
-          to display these notifications from Desktop Plus.
+          {tr('to display these notifications from Desktop Plus.')}
         </>
       )
     }
@@ -121,28 +124,30 @@ export class Notifications extends React.Component<
     if (warnNotificationsDenied) {
       return (
         <div className="setting-hint-warning">
-          <span className="warning-icon">⚠️</span> Desktop Plus has no
-          permission to display notifications. Please, enable them in the{' '}
+          <span className="warning-icon">⚠️</span>
+          {tr(
+            ' Desktop Plus has no permission to display notifications. Please, enable them in the'
+          )}{' '}
           <LinkButton uri={notificationSettingsURL}>
-            Notifications Settings
+            {tr('Notifications Settings')}
           </LinkButton>
-          .
+          {tr('.')}
         </div>
       )
     }
 
     const verb = suggestConfigureNotifications
-      ? 'properly configured'
-      : 'enabled'
+      ? tr('properly configured')
+      : tr('enabled')
 
     return (
       <>
         {' '}
-        Make sure notifications are {verb} for Desktop Plus in the{' '}
+        {tr('Make sure notifications are {0} for Desktop Plus in the ', verb)}
         <LinkButton uri={notificationSettingsURL}>
-          Notifications Settings
+          {tr('Notifications Settings')}
         </LinkButton>
-        .
+        {tr('.')}
       </>
     )
   }

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Dispatcher } from '../dispatcher'
@@ -71,11 +72,11 @@ export class CreateRepositoryGroup extends React.Component<
         title={
           isEditing
             ? __DARWIN__
-              ? 'Edit Group'
-              : 'Edit group'
+              ? tr('Edit Group')
+              : tr('Edit group')
             : __DARWIN__
-            ? 'New Group'
-            : 'New group'
+            ? tr('New Group')
+            : tr('New group')
         }
         ariaDescribedBy="create-repository-group-description"
         onDismissed={this.props.onDismissed}
@@ -85,22 +86,22 @@ export class CreateRepositoryGroup extends React.Component<
           <p id="create-repository-group-description">
             {isEditing ? (
               <>
-                Choose a name for the group and select which repositories belong
-                to it. Repositories you deselect will go back to their automatic
-                group.
+                {tr(
+                  'Choose a name for the group and select which repositories belong to it. Repositories you deselect will go back to their automatic group.'
+                )}
               </>
             ) : (
               <>
-                Choose a name for the new group and select which repositories to
-                add to it. You can change this later from each repository's
-                context menu.
+                {tr(
+                  "Choose a name for the new group and select which repositories to add to it. You can change this later from each repository's context menu."
+                )}
               </>
             )}
           </p>
           <p>
             <TextBox
-              ariaLabel="Group name"
-              placeholder="Group name"
+              ariaLabel={tr('Group name')}
+              placeholder={tr('Group name')}
               value={this.state.groupName}
               onValueChanged={this.onGroupNameChanged}
               autoFocus={true}
@@ -109,8 +110,8 @@ export class CreateRepositoryGroup extends React.Component<
           <p>
             <TextBox
               type="search"
-              placeholder="Filter"
-              ariaLabel="Filter repositories"
+              placeholder={tr('Filter')}
+              ariaLabel={tr('Filter repositories')}
               prefixedIcon={octicons.search}
               value={this.state.filterText}
               onValueChanged={this.onFilterTextChanged}
@@ -125,11 +126,11 @@ export class CreateRepositoryGroup extends React.Component<
             okButtonText={
               isEditing
                 ? __DARWIN__
-                  ? 'Save Group'
-                  : 'Save group'
+                  ? tr('Save Group')
+                  : tr('Save group')
                 : __DARWIN__
-                ? 'Create Group'
-                : 'Create group'
+                ? tr('Create Group')
+                : tr('Create group')
             }
             okButtonDisabled={
               this.state.groupName.length === 0 ||
@@ -144,7 +145,7 @@ export class CreateRepositoryGroup extends React.Component<
   private renderRepositoryList() {
     const repositories = this.sortRepositories(this.getFilteredRepositories())
     const resultCount = `${repositories.length} ${
-      repositories.length === 1 ? 'result' : 'results'
+      repositories.length === 1 ? tr('result') : tr('results')
     }`
 
     return (
@@ -155,13 +156,13 @@ export class CreateRepositoryGroup extends React.Component<
         />
         {repositories.length === 0 ? (
           <div className="no-repositories">
-            No repositories match your filter.
+            {tr('No repositories match your filter.')}
           </div>
         ) : (
           <div
             className="repository-list-selector"
             role="group"
-            aria-label="Repositories to add to the group"
+            aria-label={tr('Repositories to add to the group')}
           >
             {repositories.map(this.renderRepositoryCheckbox)}
           </div>

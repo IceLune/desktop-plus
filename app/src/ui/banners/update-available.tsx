@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dispatcher } from '../dispatcher/index'
 import { LinkButton } from '../lib/link-button'
@@ -73,11 +74,13 @@ export class UpdateAvailable extends React.Component<IUpdateAvailableProps> {
     if (this.props.isX64ToARM64ImmediateAutoUpdate) {
       return (
         <span onSubmit={this.updateNow}>
-          An optimized version of Desktop Plus is available for your{' '}
-          {__DARWIN__ ? 'Apple silicon' : 'Arm64'} machine and will be installed
-          at the next launch or{' '}
-          <LinkButton onClick={this.updateNow}>restart Desktop Plus</LinkButton>{' '}
-          now.
+          {tr('An optimized version of Desktop Plus is available for your')}{' '}
+          {__DARWIN__ ? tr('Apple silicon') : tr('Arm64')}
+          {tr(' machine and will be installed at the next launch or')}{' '}
+          <LinkButton onClick={this.updateNow}>
+            {tr('restart Desktop Plus')}
+          </LinkButton>{' '}
+          {tr('now.')}
         </span>
       )
     }
@@ -85,7 +88,10 @@ export class UpdateAvailable extends React.Component<IUpdateAvailableProps> {
     if (this.props.isUpdateShowcaseVisible) {
       const version =
         this.props.newReleases !== null && this.props.newReleases.length > 0
-          ? ` with Desktop Plus ${this.props.newReleases[0].latestVersion}`
+          ? tr(
+              ' with Desktop Plus {0}',
+              this.props.newReleases[0].latestVersion
+            )
           : ''
 
       return (
@@ -97,10 +103,15 @@ export class UpdateAvailable extends React.Component<IUpdateAvailableProps> {
               emoji={this.props.emoji}
             />
           </span>
-          Exciting new features have been added{version}. See{' '}
-          <LinkButton onClick={this.showReleaseNotes}>what's new</LinkButton> or{' '}
+          {tr('Exciting new features have been added')}
+          {version}
+          {tr('. See')}{' '}
+          <LinkButton onClick={this.showReleaseNotes}>
+            {tr("what's new")}
+          </LinkButton>
+          {tr(' or')}{' '}
           <LinkButton onClick={this.dismissUpdateShowCaseVisibility}>
-            dismiss
+            {tr('dismiss')}
           </LinkButton>
           .
         </span>
@@ -110,27 +121,36 @@ export class UpdateAvailable extends React.Component<IUpdateAvailableProps> {
     if (this.props.prioritizeUpdate) {
       return (
         <span onSubmit={this.updateNow}>
-          This version of Desktop Plus is missing{' '}
+          {tr('This version of Desktop Plus is missing')}{' '}
           {this.props.prioritizeUpdateInfoUrl ? (
             <LinkButton uri={this.props.prioritizeUpdateInfoUrl}>
-              important updates
+              {tr('important updates')}
             </LinkButton>
           ) : (
-            'important updates'
+            tr('important updates')
           )}
-          . Please{' '}
-          <LinkButton onClick={this.updateNow}>restart Desktop Plus</LinkButton>{' '}
-          now to install pending updates.
+          {tr('. Please')}{' '}
+          <LinkButton onClick={this.updateNow}>
+            {tr('restart Desktop Plus')}
+          </LinkButton>{' '}
+          {tr('now to install pending updates.')}
         </span>
       )
     }
 
     return (
       <span onSubmit={this.updateNow}>
-        An updated version of Desktop Plus is available and will be installed at
-        the next launch. See{' '}
-        <LinkButton onClick={this.showReleaseNotes}>what's new</LinkButton> or{' '}
-        <LinkButton onClick={this.updateNow}>restart Desktop Plus</LinkButton>.
+        {tr(
+          'An updated version of Desktop Plus is available and will be installed at the next launch. See'
+        )}{' '}
+        <LinkButton onClick={this.showReleaseNotes}>
+          {tr("what's new")}
+        </LinkButton>
+        {tr(' or')}{' '}
+        <LinkButton onClick={this.updateNow}>
+          {tr('restart Desktop Plus')}
+        </LinkButton>
+        .
       </span>
     )
   }

@@ -1,3 +1,4 @@
+import { getLanguage, tr } from '../../lib/i18n'
 import * as React from 'react'
 import { getHTMLURL } from '../../lib/api'
 import { lookupPreferredEmail } from '../../lib/email'
@@ -15,15 +16,27 @@ import { formatNumber } from '../../lib/format-number'
 import { getNumberFormatPreference } from '../../models/formatting-preferences'
 
 const snapshotDisplayNames: Record<string, string> = {
-  chat: 'Chat messages',
-  completions: 'Code completions',
-  premium_interactions: 'Premium requests',
-  session: 'Session limits',
-  weekly: 'Weekly limits',
+  get chat() {
+    return tr('Chat messages')
+  },
+  get completions() {
+    return tr('Code completions')
+  },
+  get premium_interactions() {
+    return tr('Premium requests')
+  },
+  get session() {
+    return tr('Session limits')
+  },
+  get weekly() {
+    return tr('Weekly limits')
+  },
 }
 
 const tokenBasedSnapshotDisplayNames: Record<string, string> = {
-  premium_interactions: 'AI credits',
+  get premium_interactions() {
+    return tr('AI credits')
+  },
 }
 
 const quotaKeys = ['chat', 'completions', 'premium_interactions']
@@ -117,16 +130,19 @@ function formatUsedPercentage(snapshot: ICopilotQuotaSnapshot): string {
 
 function formatUsageTooltip(
   snapshot: ICopilotQuotaSnapshot,
-  displayName: string
+  displayName: string,
+  isCredit: boolean
 ): string | undefined {
   if (snapshot.isUnlimitedEntitlement || snapshot.entitlementRequests <= 0) {
     return undefined
   }
 
-  if (displayName === 'AI credits') {
-    return `${formatAiCreditValue(
-      snapshot.usedRequests
-    )} / ${formatAiCreditValue(snapshot.entitlementRequests)} AI credits used`
+  if (isCredit) {
+    return tr(
+      '{0} / {1} AI credits used',
+      formatAiCreditValue(snapshot.usedRequests),
+      formatAiCreditValue(snapshot.entitlementRequests)
+    )
   }
 
   const formatRequests = (value: number) =>
@@ -135,9 +151,12 @@ function formatUsageTooltip(
       maximumFractionDigits: 2,
     })
 
-  return `${formatRequests(snapshot.usedRequests)} / ${formatRequests(
-    snapshot.entitlementRequests
-  )} ${displayName.toLowerCase()} used`
+  return tr(
+    '{0} / {1} {2} used',
+    formatRequests(snapshot.usedRequests),
+    formatRequests(snapshot.entitlementRequests),
+    displayName.toLowerCase()
+  )
 }
 
 function isFutureResetDate(resetDate: string | undefined): boolean {
@@ -148,7 +167,10 @@ function isFutureResetDate(resetDate: string | undefined): boolean {
   return new Date(resetDate).getTime() > Date.now()
 }
 
-function pluralize(value: number, singular: string): string {
+function pluralize(value: number, singular: 'minute' | 'hour' | 'day'): string {
+  if (getLanguage() === 'zh-CN') {
+    return tr(singular)
+  }
   return value === 1 ? singular : `${singular}s`
 }
 
@@ -160,16 +182,16 @@ function formatResetText(resetDate: string): string | null {
 
   const minutes = Math.ceil(millisecondsUntilReset / (60 * 1000))
   if (minutes < 60) {
-    return `resets in ${minutes} ${pluralize(minutes, 'minute')}`
+    return tr('resets in {0} {1}', minutes, pluralize(minutes, 'minute'))
   }
 
   const hours = Math.ceil(minutes / 60)
   if (hours < 24) {
-    return `resets in ${hours} ${pluralize(hours, 'hour')}`
+    return tr('resets in {0} {1}', hours, pluralize(hours, 'hour'))
   }
 
   const days = Math.ceil(hours / 24)
-  return `resets in ${days} ${pluralize(days, 'day')}`
+  return tr('resets in {0} {1}', days, pluralize(days, 'day'))
 }
 
 function isQuotaVisible(snapshot: ICopilotQuotaSnapshot): boolean {
@@ -248,8 +270,10 @@ function QuotaProgressBar({ snapshot }: IQuotaProgressBarProps) {
       aria-valuenow={usedPercentage}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuetext={disabled ? 'No usage limit' : undefined}
-      aria-label={disabled ? 'No usage limit' : `${usedPercentage}% quota used`}
+      aria-valuetext={disabled ? tr('No usage limit') : undefined}
+      aria-label={
+        disabled ? tr('No usage limit') : tr('{0}% quota used', usedPercentage)
+      }
     >
       <div
         className="copilot-snapshot-progress-value"
@@ -265,9 +289,13 @@ function SnapshotUsageItem({
 }: ISnapshotUsageItemProps) {
   const { snapshot, displayName } = item
   const usageLabel = snapshot.isUnlimitedEntitlement
-    ? 'No usage limit'
+    ? tr('No usage limit')
     : formatUsedPercentage(snapshot)
-  const usageTooltip = formatUsageTooltip(snapshot, displayName)
+  const usageTooltip = formatUsageTooltip(
+    snapshot,
+    displayName,
+    item.key === 'premium_interactions' && tokenBasedBilling
+  )
   const resetText =
     snapshot.resetDate !== undefined && isFutureResetDate(snapshot.resetDate)
       ? formatResetText(snapshot.resetDate)
@@ -286,7 +314,9 @@ function SnapshotUsageItem({
           {!snapshot.isUnlimitedEntitlement && resetText !== null ? (
             <span className="copilot-snapshot-reset">({resetText})</span>
           ) : showMonthlyResetFallback ? (
-            <span className="copilot-snapshot-reset">(resets monthly)</span>
+            <span className="copilot-snapshot-reset">
+              {tr('(resets monthly)')}
+            </span>
           ) : null}
         </span>
         <TooltippedContent
@@ -336,7 +366,9 @@ export class SnapshotCard extends React.Component<ISnapshotCardProps> {
             </div>
           </div>
           {onConfigureModels !== undefined && (
-            <Button onClick={this.onConfigureModelsClick}>Configure…</Button>
+            <Button onClick={this.onConfigureModelsClick}>
+              {tr('Configure…')}
+            </Button>
           )}
         </div>
         {snapshots === null
@@ -352,7 +384,7 @@ export class SnapshotCard extends React.Component<ISnapshotCardProps> {
 }
 
 function renderLoadingSnapshots(): JSX.Element {
-  return <p className="copilot-usage-empty">Loading Copilot usage…</p>
+  return <p className="copilot-usage-empty">{tr('Loading Copilot usage…')}</p>
 }
 
 function renderSnapshots(snapshots: CopilotQuotaSnapshots): JSX.Element {
@@ -363,7 +395,7 @@ function renderSnapshots(snapshots: CopilotQuotaSnapshots): JSX.Element {
   if (rateLimits.length === 0 && quotas.length === 0) {
     return (
       <p className="copilot-usage-empty">
-        No Copilot usage data available yet.
+        {tr('No Copilot usage data available yet.')}
       </p>
     )
   }

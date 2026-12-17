@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Branch, BranchType } from '../../models/branch'
 
@@ -12,8 +13,11 @@ export function renderBranchHasRemoteWarning(branch: Branch) {
       <Row className="warning-helper-text">
         <Octicon symbol={octicons.alert} />
         <p>
-          This branch is tracking <Ref>{branch.upstream}</Ref> and renaming this
-          branch will not change the branch name on the remote.
+          {tr('This branch is tracking ')}
+          <Ref>{branch.upstream}</Ref>
+          {tr(
+            ' and renaming this branch will not change the branch name on the remote.'
+          )}
         </p>
       </Row>
     )
@@ -39,7 +43,9 @@ export function renderBranchNameExistsOnRemoteWarning(
     <Row className="warning-helper-text">
       <Octicon symbol={octicons.alert} />
       <p>
-        A branch named <Ref>{sanitizedName}</Ref> already exists on the remote.
+        {tr('A branch named ')}
+        <Ref>{sanitizedName}</Ref>
+        {tr(' already exists on the remote.')}
       </p>
     </Row>
   )

@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import * as React from 'react'
 import { PopoverDropdown } from './lib/popover-dropdown'
 import {
@@ -64,10 +65,12 @@ interface IAccountListItem extends IFilterListItem {
 
 const getItemId = (account: Account) => `${account.login}@${account.endpoint}`
 
-const NoAccountLabel = 'No account'
+const NoAccountLabel = () => tr('No account')
 
 const noAccountItem: IAccountListItem = {
-  text: [NoAccountLabel],
+  get text() {
+    return [NoAccountLabel()]
+  },
   id: 'no-account',
   account: null,
 }
@@ -192,7 +195,7 @@ export class AccountPicker extends React.Component<
       return (
         <div className="account-list-item no-account">
           <div className="info">
-            <div className="title">{NoAccountLabel}</div>
+            <div className="title">{NoAccountLabel()}</div>
           </div>
         </div>
       )
@@ -229,7 +232,7 @@ export class AccountPicker extends React.Component<
 
   private getItemAriaLabel = (item: IAccountListItem) =>
     item.account === null
-      ? NoAccountLabel
+      ? NoAccountLabel()
       : `@${item.account.login} ${item.account.friendlyEndpoint}`
 
   private renderGroupHeader = (identifier: string) => (
@@ -242,13 +245,13 @@ export class AccountPicker extends React.Component<
   private renderButtonContent() {
     const account = this.props.selectedAccount
     if (account === null && this.props.onNoAccountSelected !== undefined) {
-      return <div className="account no-account">{NoAccountLabel}</div>
+      return <div className="account no-account">{NoAccountLabel()}</div>
     }
 
     if (account === null) {
       return (
         <div className="account placeholder">
-          {__DARWIN__ ? 'Choose an Account…' : 'Choose an account…'}
+          {__DARWIN__ ? tr('Choose an Account…') : tr('Choose an account…')}
         </div>
       )
     }
@@ -268,9 +271,9 @@ export class AccountPicker extends React.Component<
     return (
       <PopoverDropdown
         className="account-picker"
-        contentTitle="Choose an account"
+        contentTitle={tr('Choose an account')}
         buttonContent={this.renderButtonContent()}
-        label="Account"
+        label={tr('Account')}
         ref={this.popoverRef}
         openButtonClassName={this.props.openButtonClassName}
       >

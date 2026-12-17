@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { appendFile, rm, writeFile } from 'fs/promises'
 import { getCommits, revRange } from '.'
 import { Commit } from '../../models/commit'
@@ -43,13 +44,15 @@ export async function squash(
 
   try {
     if (toSquash.length === 0) {
-      throw new Error('[squash] No commits provided to squash.')
+      throw new Error(tr('[squash] No commits provided to squash.'))
     }
 
     const toSquashShas = new Set(toSquash.map(c => c.sha))
     if (toSquashShas.has(squashOnto.sha)) {
       throw new Error(
-        '[squash] The commits to squash cannot contain the commit to squash onto.'
+        tr(
+          '[squash] The commits to squash cannot contain the commit to squash onto.'
+        )
       )
     }
 
@@ -62,7 +65,9 @@ export async function squash(
 
     if (commits.length === 0) {
       throw new Error(
-        '[squash] Could not find commits in log for last retained commit ref.'
+        tr(
+          '[squash] Could not find commits in log for last retained commit ref.'
+        )
       )
     }
 
@@ -132,7 +137,9 @@ export async function squash(
 
     if (!foundSquashOntoCommitInLog) {
       throw new Error(
-        '[squash] The commit to squash onto was not in the log. Continuing would result in dropping the commits in the toSquash array.'
+        tr(
+          '[squash] The commit to squash onto was not in the log. Continuing would result in dropping the commits in the toSquash array.'
+        )
       )
     }
 

@@ -1,15 +1,19 @@
 import * as keytar from 'keytar'
 
+function serviceName(key: string) {
+  return __RELEASE_CHANNEL__ === 'preview' ? `${__APP_NAME__}: ${key}` : key
+}
+
 function setItem(key: string, login: string, value: string) {
-  return keytar.setPassword(key, login, value)
+  return keytar.setPassword(serviceName(key), login, value)
 }
 
 function getItem(key: string, login: string) {
-  return keytar.getPassword(key, login)
+  return keytar.getPassword(serviceName(key), login)
 }
 
 function deleteItem(key: string, login: string) {
-  return keytar.deletePassword(key, login)
+  return keytar.deletePassword(serviceName(key), login)
 }
 
 export const TokenStore = {

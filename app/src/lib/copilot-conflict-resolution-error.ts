@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 export type CopilotConflictResolutionFailureStage =
   | 'gather-context'
   | 'resolve-model'
@@ -37,6 +38,6 @@ export class CopilotConflictResolutionError extends Error {
     this.stage = stage
     this.retryState = retryState
     this.underlyingError =
-      error instanceof Error ? error : new Error('Unknown error')
+      error instanceof Error ? error : new Error(tr('Unknown error'))
   }
 }

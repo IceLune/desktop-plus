@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { encodePathAsUrl } from '../../lib/path'
@@ -223,9 +224,9 @@ export class NoChanges extends React.Component<
     if (__DARWIN__) {
       return 'Finder'
     } else if (__WIN32__) {
-      return 'Explorer'
+      return tr('Explorer')
     }
-    return 'your File Manager'
+    return tr('your File Manager')
   }
 
   private renderDiscoverabilityElements(menuItem: IMenuItemInfo) {
@@ -233,8 +234,8 @@ export class NoChanges extends React.Component<
 
     return (
       <>
-        {parentMenusText} menu or{' '}
-        {this.renderDiscoverabilityKeyboardShortcut(menuItem)}
+        {parentMenusText}
+        {tr(' menu or')} {this.renderDiscoverabilityKeyboardShortcut(menuItem)}
       </>
     )
   }
@@ -281,7 +282,7 @@ export class NoChanges extends React.Component<
 
     return this.renderMenuBackedAction(
       'open-working-directory',
-      `View the files of your repository in ${fileManager}`,
+      tr('View the files of your repository in {0}', fileManager),
       octicons.fileDirectory,
       undefined,
       this.onShowInFileManagerClicked
@@ -309,7 +310,7 @@ export class NoChanges extends React.Component<
 
     return this.renderMenuBackedAction(
       'view-repository-on-github',
-      'Open the repository page ' + browserTarget,
+      tr('Open the repository page ') + browserTarget,
       icon,
       undefined,
       this.onViewOnGitHubClicked
@@ -320,22 +321,22 @@ export class NoChanges extends React.Component<
     gitHubRepository: GitHubRepository | null
   ): [string, OcticonSymbol] {
     if (gitHubRepository === null) {
-      return ['in your browser', octicons.globe]
+      return [tr('in your browser'), octicons.globe]
     }
 
     switch (gitHubRepository.type) {
       case 'github':
-        return ['on GitHub', octicons.markGithub]
+        return [tr('on GitHub'), octicons.markGithub]
       case 'bitbucket':
-        return ['on Bitbucket', bitbucket]
+        return [tr('on Bitbucket'), bitbucket]
       case 'gitlab':
-        return ['on GitLab', gitlab]
+        return [tr('on GitLab'), gitlab]
       case 'forgejo':
         return isCodebergCloud(gitHubRepository.endpoint)
-          ? ['on Codeberg', codeberg]
-          : ['on Forgejo', forgejo]
+          ? [tr('on Codeberg'), codeberg]
+          : [tr('on Forgejo'), forgejo]
       case 'gitea':
-        return ['on Gitea', gitea]
+        return [tr('on Gitea'), gitea]
       default:
         assertNever(
           gitHubRepository.type,
@@ -374,13 +375,13 @@ export class NoChanges extends React.Component<
       return null
     }
 
-    const title = `Open the repository in your external editor`
+    const title = tr('Open the repository in your external editor')
 
     const description = (
       <>
-        Select your editor in{' '}
+        {tr('Select your editor in')}{' '}
         <LinkButton onClick={this.openIntegrationPreferences}>
-          {__DARWIN__ ? 'Settings' : 'Options'}
+          {__DARWIN__ ? tr('Settings') : tr('Options')}
         </LinkButton>
       </>
     )
@@ -464,12 +465,13 @@ export class NoChanges extends React.Component<
     const description = <>{descriptionText}</>
     const discoverabilityContent = (
       <>
-        When a stash exists, access it at the bottom of the Changes tab to the
-        left.
+        {tr(
+          'When a stash exists, access it at the bottom of the Changes tab to the left.'
+        )}
       </>
     )
     const viewStashesText =
-      stashEntries.length === 1 ? 'View stash' : 'View stashes'
+      stashEntries.length === 1 ? tr('View stash') : tr('View stashes')
     const itemId: MenuIDs = 'toggle-stashed-changes'
     const menuItem = this.getMenuItemInfo(itemId)
     if (menuItem === undefined) {
@@ -480,7 +482,7 @@ export class NoChanges extends React.Component<
     return (
       <MenuBackedSuggestedAction
         key="view-stash-action"
-        title="View your stashed changes"
+        title={tr('View your stashed changes')}
         menuItemId={itemId}
         description={description}
         discoverabilityContent={discoverabilityContent}
@@ -498,7 +500,7 @@ export class NoChanges extends React.Component<
       return null
     }
     if (stashEntries.length > 1) {
-      return `You have ${stashEntries.length} stashes.`
+      return tr('You have {0} stashes.', stashEntries.length)
     }
 
     const entry = stashEntries[0]
@@ -507,7 +509,11 @@ export class NoChanges extends React.Component<
     }
     const numChanges = entry.files.files.length
     const changesPlural = numChanges === 1 ? 'change' : 'changes'
-    return `You have ${numChanges} ${changesPlural} in progress that you have not yet committed.`
+    return tr(
+      'You have {0} {1?} in progress that you have not yet committed.',
+      numChanges,
+      changesPlural
+    )
   }
 
   private onViewStashClicked = () =>
@@ -528,7 +534,7 @@ export class NoChanges extends React.Component<
 
     const discoverabilityContent = (
       <>
-        Always available in the toolbar for local repositories or{' '}
+        {tr('Always available in the toolbar for local repositories or')}{' '}
         {this.renderDiscoverabilityKeyboardShortcut(menuItem)}
       </>
     )
@@ -540,10 +546,13 @@ export class NoChanges extends React.Component<
     return (
       <MenuBackedSuggestedAction
         key="publish-repository-action"
-        title={`Publish your repository to ${remoteName}`}
-        description={`This repository is currently only available on your local machine. By publishing it on ${remoteName} you can share it, and collaborate with others.`}
+        title={tr('Publish your repository to {0}', remoteName)}
+        description={tr(
+          'This repository is currently only available on your local machine. By publishing it on {0} you can share it, and collaborate with others.',
+          remoteName
+        )}
         discoverabilityContent={discoverabilityContent}
-        buttonText="Publish repository"
+        buttonText={tr('Publish repository')}
         icon={octicons.repoPush}
         menuItemId={itemId}
         type="primary"
@@ -575,16 +584,19 @@ export class NoChanges extends React.Component<
 
     const description = (
       <>
-        The current branch (<Ref>{tip.branch.name}</Ref>) hasn't been published
-        to the remote yet. By publishing it {isGitHub ? toRemoteName : ''} you
-        can share it, {isGitHub ? 'open a pull request, ' : ''}
-        and collaborate with others.
+        {tr('The current branch (')}
+        <Ref>{tip.branch.name}</Ref>
+        {tr(") hasn't been published to the remote yet. By publishing it ")}
+        {isGitHub ? toRemoteName : ''}
+        {tr(' you can share it, ')}
+        {isGitHub ? tr('open a pull request, ') : ''}
+        {tr('and collaborate with others.')}
       </>
     )
 
     const discoverabilityContent = (
       <>
-        Always available in the toolbar or{' '}
+        {tr('Always available in the toolbar or')}{' '}
         {this.renderDiscoverabilityKeyboardShortcut(menuItem)}
       </>
     )
@@ -592,11 +604,11 @@ export class NoChanges extends React.Component<
     return (
       <MenuBackedSuggestedAction
         key="publish-branch-action"
-        title="Publish your branch"
+        title={tr('Publish your branch')}
         menuItemId={itemId}
         description={description}
         discoverabilityContent={discoverabilityContent}
-        buttonText="Publish branch"
+        buttonText={tr('Publish branch')}
         icon={octicons.gitBranch}
         extraIconClasses="mt"
         type="primary"
@@ -624,26 +636,31 @@ export class NoChanges extends React.Component<
 
     const description = (
       <>
-        The current branch (<Ref>{tip.branch.name}</Ref>) has{' '}
-        {aheadBehind.behind === 1 ? 'a commit' : 'commits'} on{' '}
-        {this.getRemoteName(this.props.repository.gitHubRepository)} that{' '}
-        {aheadBehind.behind === 1 ? 'does not' : 'do not'} exist on your
-        machine.
+        {tr('The current branch (')}
+        <Ref>{tip.branch.name}</Ref>
+        {tr(') has')}{' '}
+        {aheadBehind.behind === 1 ? tr('a commit') : tr('commits')}
+        {tr(' on')} {this.getRemoteName(this.props.repository.gitHubRepository)}
+        {tr(' that')} {aheadBehind.behind === 1 ? tr('does not') : tr('do not')}
+        {tr(' exist on your machine.')}
       </>
     )
 
     const discoverabilityContent = (
       <>
-        Always available in the toolbar when there are remote changes or{' '}
+        {tr('Always available in the toolbar when there are remote changes or')}{' '}
         {this.renderDiscoverabilityKeyboardShortcut(menuItem)}
       </>
     )
 
-    const title = `Pull ${formatNumber(aheadBehind.behind)} ${
-      aheadBehind.behind === 1 ? 'commit' : 'commits'
-    } from the ${remote.name} remote`
+    const title = tr(
+      'Pull {0} {1?} from the {2} remote',
+      formatNumber(aheadBehind.behind),
+      aheadBehind.behind === 1 ? tr('commit') : tr('commits'),
+      remote.name
+    )
 
-    const buttonText = `Pull ${remote.name}`
+    const buttonText = tr('Pull {0}', remote.name)
 
     return (
       <MenuBackedSuggestedAction
@@ -662,7 +679,7 @@ export class NoChanges extends React.Component<
 
   private getRemoteName(gitHubRepository: GitHubRepository | null) {
     if (gitHubRepository === null) {
-      return 'the remote'
+      return tr('the remote')
     }
 
     switch (gitHubRepository.type) {
@@ -702,41 +719,45 @@ export class NoChanges extends React.Component<
     const itemsToPushDescriptions = []
 
     if (aheadBehind.ahead > 0) {
-      itemsToPushTypes.push('commits')
+      itemsToPushTypes.push(tr('commits'))
       itemsToPushDescriptions.push(
         aheadBehind.ahead === 1
-          ? '1 local commit'
-          : `${formatNumber(aheadBehind.ahead)} local commits`
+          ? tr('1 local commit')
+          : tr('{0} local commits', formatNumber(aheadBehind.ahead))
       )
     }
 
     if (tagsToPush !== null && tagsToPush.length > 0) {
-      itemsToPushTypes.push('tags')
+      itemsToPushTypes.push(tr('tags'))
       itemsToPushDescriptions.push(
         tagsToPush.length === 1
-          ? '1 tag'
-          : `${formatNumber(tagsToPush.length)} tags`
+          ? tr('1 tag')
+          : tr('{0} tags', formatNumber(tagsToPush.length))
       )
     }
 
-    const description = `You have ${itemsToPushDescriptions.join(
-      ' and '
-    )} waiting to be pushed to ${this.getRemoteName(
-      this.props.repository.gitHubRepository
-    )}.`
+    const description = tr(
+      'You have {0} waiting to be pushed to {1}.',
+      itemsToPushDescriptions.join(tr(' and ')),
+      this.getRemoteName(this.props.repository.gitHubRepository)
+    )
 
     const discoverabilityContent = (
       <>
-        Always available in the toolbar when there are local commits waiting to
-        be pushed or {this.renderDiscoverabilityKeyboardShortcut(menuItem)}
+        {tr(
+          'Always available in the toolbar when there are local commits waiting to be pushed or '
+        )}
+        {this.renderDiscoverabilityKeyboardShortcut(menuItem)}
       </>
     )
 
-    const title = `Push ${itemsToPushTypes.join(' and ')} to the ${
+    const title = tr(
+      'Push {0} to the {1} remote',
+      itemsToPushTypes.join(tr(' and ')),
       remote.name
-    } remote`
+    )
 
-    const buttonText = `Push ${remote.name}`
+    const buttonText = tr('Push {0}', remote.name)
 
     return (
       <MenuBackedSuggestedAction
@@ -768,14 +789,18 @@ export class NoChanges extends React.Component<
 
     const description = (
       <>
-        The current branch (<Ref>{tip.branch.name}</Ref>) is already published
-        to {this.getRemoteName(this.props.repository.gitHubRepository)}. Create
-        a pull request to propose and collaborate on your changes.
+        {tr('The current branch (')}
+        <Ref>{tip.branch.name}</Ref>
+        {tr(') is already published to ')}
+        {this.getRemoteName(this.props.repository.gitHubRepository)}
+        {tr(
+          '. Create a pull request to propose and collaborate on your changes.'
+        )}
       </>
     )
 
-    const title = `Create a Pull Request from your current branch`
-    const buttonText = `Create Pull Request`
+    const title = tr('Create a Pull Request from your current branch')
+    const buttonText = tr('Create Pull Request')
 
     const previewPullMenuItem = this.getMenuItemInfo('preview-pull-request')
 
@@ -797,14 +822,17 @@ export class NoChanges extends React.Component<
     }
 
     const previewPullRequestAction: IDropdownSuggestedActionOption = {
-      title: `Preview the Pull Request from your current branch`,
-      label: 'Preview Pull Request',
+      title: tr('Preview the Pull Request from your current branch'),
+      label: tr('Preview Pull Request'),
       description: (
         <>
-          The current branch (<Ref>{tip.branch.name}</Ref>) is already published
-          to {this.getRemoteName(this.props.repository.gitHubRepository)}.
-          Preview the changes this pull request will have before proposing your
-          changes.
+          {tr('The current branch (')}
+          <Ref>{tip.branch.name}</Ref>
+          {tr(') is already published to ')}
+          {this.getRemoteName(this.props.repository.gitHubRepository)}
+          {tr(
+            '. Preview the changes this pull request will have before proposing your changes.'
+          )}
         </>
       ),
       id: PullRequestSuggestedNextAction.PreviewPullRequest,
@@ -866,10 +894,11 @@ export class NoChanges extends React.Component<
         <div className="content">
           <div className="interstitial-header">
             <div className="text">
-              <h1>No local changes</h1>
+              <h1>{tr('No local changes')}</h1>
               <p>
-                There are no uncommitted changes in this repository. Here are
-                some friendly suggestions for what to do next.
+                {tr(
+                  'There are no uncommitted changes in this repository. Here are some friendly suggestions for what to do next.'
+                )}
               </p>
             </div>
             <img src={PaperStackImage} className="blankslate-image" alt="" />

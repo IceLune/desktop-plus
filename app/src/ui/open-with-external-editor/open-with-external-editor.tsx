@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
@@ -103,7 +104,7 @@ export class OpenWithExternalEditor extends React.Component<
 
     return (
       <Select
-        label="Select an editor"
+        label={tr('Select an editor')}
         value={
           this.state.useCustomEditor
             ? CustomIntegrationValue
@@ -117,7 +118,9 @@ export class OpenWithExternalEditor extends React.Component<
           </option>
         ))}
         <option key={CustomIntegrationValue} value={CustomIntegrationValue}>
-          {__DARWIN__ ? 'Configure Custom Editor…' : 'Configure custom editor…'}
+          {__DARWIN__
+            ? tr('Configure Custom Editor…')
+            : tr('Configure custom editor…')}
         </option>
       </Select>
     )
@@ -142,7 +145,7 @@ export class OpenWithExternalEditor extends React.Component<
   }
 
   public render() {
-    const title = __DARWIN__ ? 'Open With…' : 'Open with…'
+    const title = __DARWIN__ ? tr('Open With…') : tr('Open with…')
     const disabled =
       (!this.state.useCustomEditor && this.state.selectedEditor === null) ||
       (this.state.useCustomEditor && !this.state.customEditor.path)
@@ -160,7 +163,7 @@ export class OpenWithExternalEditor extends React.Component<
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Open"
+            okButtonText={tr('Open')}
             okButtonDisabled={disabled}
             onCancelButtonClick={this.props.onDismissed}
           />

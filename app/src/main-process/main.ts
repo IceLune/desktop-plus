@@ -1,5 +1,7 @@
 import '../lib/logging/main/install'
 
+import { applyLanguage, parseLanguage, tr } from '../lib/i18n'
+import { MenuLabelsEvent } from '../models/menu-labels'
 import {
   app,
   Menu,
@@ -17,6 +19,11 @@ import * as Fs from 'fs'
 import * as Path from 'path'
 
 import { AppWindow } from './app-window'
+import {
+  devAuthProtocol,
+  preparePreviewOAuth,
+  protocolLauncherArg,
+} from './preview-oauth'
 import { buildDefaultMenu, getAllMenuItems } from './menu'
 import { shellNeedsPatching, updateEnvironmentForProcess } from '../lib/shell'
 import { parseAppURL } from '../lib/parse-app-url'
@@ -73,7 +80,15 @@ import {
 
 // Migrate the config directory from a previous app name (if needed) before
 // anything touches the userData directory.
-migrateLegacyConfigDir()
+if (__RELEASE_CHANNEL__ === 'preview') {
+  // Keep onboarding and automatic Git LFS setup away from the user's Git config.
+  process.env.GIT_CONFIG_GLOBAL = Path.join(
+    app.getPath('userData'),
+    '.gitconfig'
+  )
+} else {
+  migrateLegacyConfigDir()
+}
 
 app.setAppLogsPath()
 enableSourceMaps()
@@ -134,12 +149,9 @@ function getExtraErrorContext(): Record<string, string> {
   }
 }
 
-/** Extra argument for the protocol launcher on Windows */
-const protocolLauncherArg = '--protocol-launcher'
-
 const possibleProtocols = new Set(['x-github-client'])
 if (__DEV_SECRETS__) {
-  possibleProtocols.add('x-github-desktop-dev-auth')
+  possibleProtocols.add(devAuthProtocol)
 } else {
   possibleProtocols.add('x-github-desktop-auth')
 }
@@ -152,7 +164,9 @@ if (__DARWIN__) {
 
 // On Windows, in order to get notifications properly working for dev builds,
 // we'll want to set the right App User Model ID from production builds.
-if (__WIN32__ && __DEV__) {
+if (__WIN32__ && __RELEASE_CHANNEL__ === 'preview') {
+  app.setAppUserModelId('org.desktop-plus.DesktopPlusPreview')
+} else if (__WIN32__ && __DEV__) {
   app.setAppUserModelId('com.squirrel.DesktopPlus.DesktopPlus')
 }
 
@@ -173,7 +187,7 @@ process.on('uncaughtException', (error: Error) => {
 })
 
 let handlingSquirrelEvent = false
-if (__WIN32__ && process.argv.length > 1) {
+if (__WIN32__ && __RELEASE_CHANNEL__ !== 'preview' && process.argv.length > 1) {
   const arg = process.argv[1]
   const promise = handleSquirrelEvent(arg)
 
@@ -420,7 +434,7 @@ async function handleCommandLineArguments(argv: string[]): Promise<boolean> {
           new URL(arg)
           return true
         } catch {
-          log.error(`Unable to parse argument as URL: ${arg}`)
+          log.error('Unable to parse protocol URL')
         }
       }
       return false
@@ -521,7 +535,10 @@ app.on('ready', () => {
 
   readyTime = now() - launchTime
 
-  possibleProtocols.forEach(protocol => setAsDefaultProtocolClient(protocol))
+  // The preview only registers its development callback on browser sign-in.
+  if (__RELEASE_CHANNEL__ !== 'preview') {
+    possibleProtocols.forEach(protocol => setAsDefaultProtocolClient(protocol))
+  }
 
   createWindow()
 
@@ -547,16 +564,18 @@ app.on('ready', () => {
     imageTokenResolver.resolveToken
   )
 
-  Menu.setApplicationMenu(
-    buildDefaultMenu({
-      selectedShell: null,
-      selectedExternalEditor: null,
-      askForConfirmationOnRepositoryRemoval: false,
-      askForConfirmationOnForcePush: false,
-      gitHubRepositoryType: null,
-      gitHubRepositoryEndpoint: null,
-    })
-  )
+  const systemLocale =
+    app.getPreferredSystemLanguages()[0] ?? app.getSystemLocale()
+  applyLanguage(readMainProcessConfig().language, systemLocale)
+  let activeMenuLabels: MenuLabelsEvent = {
+    selectedShell: null,
+    selectedExternalEditor: null,
+    askForConfirmationOnRepositoryRemoval: false,
+    askForConfirmationOnForcePush: false,
+    gitHubRepositoryType: null,
+    gitHubRepositoryEndpoint: null,
+  }
+  Menu.setApplicationMenu(buildDefaultMenu(activeMenuLabels))
 
   ipcMain.on('update-accounts', (event, accounts) => {
     if (getAppWindowFromWebContents(event.sender) === null) {
@@ -574,6 +593,11 @@ app.on('ready', () => {
       return
     }
 
+    activeMenuLabels = labels
+    refreshMenu(labels)
+  })
+
+  function refreshMenu(labels: MenuLabelsEvent) {
     // The current application menu is mutable and we frequently
     // change whether particular items are enabled or not through
     // the update-menu-state IPC event. This menu that we're creating
@@ -640,7 +664,7 @@ app.on('ready', () => {
       Menu.setApplicationMenu(newMenu)
       sendAppMenuToAllWindows()
     }
-  })
+  }
 
   /**
    * An event sent by the renderer asking that the menu item with the given id
@@ -745,6 +769,9 @@ app.on('ready', () => {
   })
 
   ipcMain.handle('check-for-updates', async (event, url) => {
+    if (__RELEASE_CHANNEL__ === 'preview') {
+      return undefined
+    }
     // Checking again once an update is staged would make Squirrel report that
     // no update is available (or download a second one), so windows opened
     // later just learn about the pending update instead.
@@ -766,9 +793,11 @@ app.on('ready', () => {
     return error
   })
 
-  ipcMain.on('quit-and-install-updates', event =>
-    getAppWindowFromWebContents(event.sender)?.quitAndInstallUpdate()
-  )
+  if (__RELEASE_CHANNEL__ !== 'preview') {
+    ipcMain.on('quit-and-install-updates', event =>
+      getAppWindowFromWebContents(event.sender)?.quitAndInstallUpdate()
+    )
+  }
 
   ipcMain.on('restart-app', () => {
     app.relaunch()
@@ -837,7 +866,7 @@ app.on('ready', () => {
     getAppWindowFromWebContents(event.sender)?.setWindowZoomFactor(zoomFactor)
   )
 
-  if (__WIN32__) {
+  if (__WIN32__ && __RELEASE_CHANNEL__ !== 'preview') {
     ipcMain.on('install-windows-cli', installWindowsCLI)
     ipcMain.on('uninstall-windows-cli', uninstallWindowsCLI)
   }
@@ -872,13 +901,16 @@ app.on('ready', () => {
     reportError(error, { ...getExtraErrorContext(), ...extra }, nonFatal)
   })
 
+  ipcMain.handle('prepare-preview-oauth', async () => preparePreviewOAuth(app))
+
   ipcMain.handle('open-external', async (_, path: string) => {
     const pathLowerCase = path.toLowerCase()
     if (
       pathLowerCase.startsWith('http://') ||
       pathLowerCase.startsWith('https://')
     ) {
-      log.info(`opening in browser: ${path}`)
+      // Authorization URLs contain per-attempt state and PKCE parameters.
+      log.info(`opening in browser: ${path.split(/[?#]/, 1)[0]}`)
     }
 
     try {
@@ -934,11 +966,12 @@ app.on('ready', () => {
     const window = BrowserWindow.fromWebContents(event.sender)
     const options: Electron.MessageBoxOptions = {
       type: 'warning',
-      title: 'Reveal Repository in Finder?',
-      message: 'This repository might be an application.',
-      detail:
-        'Opening it directly could run software. You can reveal and select it in Finder without opening it.',
-      buttons: ['Reveal in Finder', 'Cancel'],
+      title: tr('Reveal Repository in Finder?'),
+      message: tr('This repository might be an application.'),
+      detail: tr(
+        'Opening it directly could run software. You can reveal and select it in Finder without opening it.'
+      ),
+      buttons: [tr('Reveal in Finder'), tr('Cancel')],
       defaultId: 1,
       cancelId: 1,
       noLink: true,
@@ -1031,16 +1064,31 @@ app.on('ready', () => {
 
   ipcMain.handle('save-guid', (_, guid) => saveGUIDFile(guid))
 
-  ipcMain.handle('get-main-process-config', async () => readMainProcessConfig())
+  ipcMain.handle('get-main-process-config', async () => ({
+    ...readMainProcessConfig(),
+    systemLocale,
+  }))
 
   ipcMain.handle('get-config-migration-result', async () =>
     getConfigMigrationResult()
   )
 
-  ipcMain.handle(
-    'update-main-process-config',
-    async (_, configDiff) => await updateMainProcessConfig(configDiff)
-  )
+  ipcMain.handle('update-main-process-config', async (_, configDiff) => {
+    await updateMainProcessConfig(configDiff)
+    if (configDiff.language !== undefined) {
+      const selected = parseLanguage(configDiff.language)
+      applyLanguage(selected, systemLocale)
+      refreshMenu(activeMenuLabels)
+      for (const window of getAppWindows()) {
+        ipcWebContents.send(
+          window.webContents,
+          'language-changed',
+          selected,
+          systemLocale
+        )
+      }
+    }
+  })
 
   ipcMain.handle('show-notification', async (event, title, body, userInfo) => {
     const notificationId = await showNotification(title, body, userInfo)

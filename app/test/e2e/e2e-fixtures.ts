@@ -175,6 +175,15 @@ export const test = base.extend<{}, E2EFixtures>({
 
       fs.rmSync(userDataDir, { recursive: true, force: true })
       fs.mkdirSync(userDataDir, { recursive: true })
+      // The smoke suite uses English selectors, including on Chinese hosts.
+      fs.writeFileSync(
+        path.join(userDataDir, '.main-process-config'),
+        JSON.stringify({
+          titleBarStyle: 'native',
+          hideWindowOnQuit: false,
+          language: 'en',
+        })
+      )
       fs.rmSync(fakeHomeDir, { recursive: true, force: true })
       fs.mkdirSync(fakeHomeDir, { recursive: true })
 

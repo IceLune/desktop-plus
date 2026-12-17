@@ -185,6 +185,47 @@ test.describe('GitHub Desktop - App Launch', () => {
       timeout: 15000,
     })
 
+    // Change languages with a draft open and return to English before the
+    // remaining smoke checks, which use the default commit summary.
+    const summary = page.locator('.summary-field input')
+    const draft = 'History / Save / {0} / $&'
+    await dismissMoveToApplicationsDialog(page)
+    await summary.fill(draft)
+
+    async function selectLanguage(language: 'en' | 'zh-CN', save: boolean) {
+      await page.evaluate(() => {
+        require('electron').ipcRenderer.emit(
+          'menu-event',
+          {},
+          'show-preferences'
+        )
+      })
+      const preferences = page.locator('dialog#preferences')
+      await preferences.locator('#preferences-tab-appearance').click()
+      await preferences
+        .getByRole('combobox', { name: /Display language|显示语言/ })
+        .selectOption(language)
+      await preferences
+        .locator('.dialog-footer')
+        .getByRole('button', {
+          name: save ? /^(Save|保存)$/ : /^(Cancel|取消)$/,
+        })
+        .click()
+      await expect(preferences).toBeHidden()
+    }
+
+    await selectLanguage('zh-CN', false)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await selectLanguage('zh-CN', true)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+    await expect(page.locator('.branch-button')).toContainText('当前分支')
+    await expect(summary).toHaveValue(draft)
+    await expect(diffContainer).toContainText(smokeRepoFileContents)
+    await selectLanguage('en', true)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(summary).toHaveValue(draft)
+    await summary.fill('')
+
     // ── Commit ──────────────────────────────────────────────────────
     const commitButton = page.locator(
       '[aria-label="Create commit"] .commit-button'

@@ -2,9 +2,11 @@ import { writeFile } from 'fs/promises'
 import { existsSync, readFileSync } from 'fs'
 import { join } from 'path'
 import { app } from 'electron'
+import type { LanguagePreference } from './i18n'
 import { TitleBarStyle } from '../ui/lib/title-bar-style'
 
 export type MainProcessConfig = {
+  language?: LanguagePreference
   titleBarStyle: TitleBarStyle
   hideWindowOnQuit: boolean
 }
@@ -47,17 +49,20 @@ export function readMainProcessConfig(): MainProcessConfig {
   return cachedMainProcessConfig
 }
 
+// Multiple windows can save different preferences concurrently.
+let pendingWrite = Promise.resolve()
+
 export function updateMainProcessConfig(
   configDiff: Partial<MainProcessConfig>
 ) {
-  const previous = readMainProcessConfig()
-  const newConfig = { ...previous, ...configDiff }
-  cachedMainProcessConfig = newConfig
-  return writeFile(
-    getMainProcessConfigPath(),
-    JSON.stringify(newConfig),
-    'utf8'
-  )
+  const write = pendingWrite.then(async () => {
+    const config = { ...readMainProcessConfig(), ...configDiff }
+    await writeFile(getMainProcessConfigPath(), JSON.stringify(config), 'utf8')
+    cachedMainProcessConfig = config
+  })
+  // A failed write is returned to its caller without blocking later writes.
+  pendingWrite = write.catch(() => undefined)
+  return write
 }
 
 const getMainProcessConfigPath = () =>

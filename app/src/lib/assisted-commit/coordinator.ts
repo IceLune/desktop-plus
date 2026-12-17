@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { randomUUID } from 'crypto'
 import {
   AssistedCommitRunOutcome,
@@ -113,13 +114,15 @@ export class AssistedCommitCoordinator {
     if (isRepositoryGitMutationInProgress(repository.path)) {
       throw new AssistedCommitError(
         'busy',
-        'Finish the current Git operation before starting assisted commits'
+        tr('Finish the current Git operation before starting assisted commits')
       )
     }
     if (isRepositoryAffectedByAssistedCommit(repository.path)) {
       throw new AssistedCommitError(
         'busy',
-        'Another assisted run uses these working files or shared Git metadata'
+        tr(
+          'Another assisted run uses these working files or shared Git metadata'
+        )
       )
     }
     const initialState = this.state.cache.get(repository)
@@ -130,13 +133,15 @@ export class AssistedCommitCoordinator {
     if (await hasOverlappingRepositoryGitMutation(repository.path)) {
       throw new AssistedCommitError(
         'busy',
-        'Finish the current Git operation before starting assisted commits'
+        tr('Finish the current Git operation before starting assisted commits')
       )
     }
     if (await isRepositoryOverlappingAssistedCommit(repository.path)) {
       throw new AssistedCommitError(
         'busy',
-        'Another assisted run uses these working files or shared Git metadata'
+        tr(
+          'Another assisted run uses these working files or shared Git metadata'
+        )
       )
     }
     this.state.assertAvailable(repository)
@@ -272,7 +277,7 @@ export class AssistedCommitCoordinator {
       if (run.lease === undefined) {
         throw new AssistedCommitError(
           'disposed',
-          'Assisted commit Git ownership was released'
+          tr('Assisted commit Git ownership was released')
         )
       }
       const options = {
@@ -332,7 +337,7 @@ export class AssistedCommitCoordinator {
       } catch (error) {
         failureError = new AggregateError(
           [outcome?.kind === 'error' ? outcome.error : failureError, error],
-          'Assisted commit settlement failed'
+          tr('Assisted commit settlement failed')
         )
         outcome = undefined
         throw error
@@ -355,7 +360,7 @@ export class AssistedCommitCoordinator {
       }
     }
     if (outcome === undefined) {
-      throw new Error('Assisted commit run settled without an outcome')
+      throw new Error(tr('Assisted commit run settled without an outcome'))
     }
     return outcome
   }

@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import {
   Account,
   CopilotLicenseTypeNoAccess,
@@ -137,7 +138,7 @@ export class AssistedCommitContext {
     if (this.state.runs.get(run.repository.id) !== run) {
       throw new AssistedCommitError(
         'disposed',
-        'Assisted commit run was replaced'
+        tr('Assisted commit run was replaced')
       )
     }
     const repository = this.getCurrentRepository(run.repository)
@@ -162,7 +163,9 @@ export class AssistedCommitContext {
       !isSameAccount(account, run.account)
     ) {
       authorizationError = new Error(
-        'Copilot access changed. Sign in to an account with Copilot for Desktop enabled and try again.'
+        tr(
+          'Copilot access changed. Sign in to an account with Copilot for Desktop enabled and try again.'
+        )
       )
     } else if (run.request.files.length > 0) {
       try {
@@ -189,7 +192,9 @@ export class AssistedCommitContext {
         this.providerRevision(run.modelSelection) !== run.providerRevision)
     ) {
       run.authorizationError = new Error(
-        'The selected custom Copilot provider, model, or credential changed. Review Copilot settings and try again.'
+        tr(
+          'The selected custom Copilot provider, model, or credential changed. Review Copilot settings and try again.'
+        )
       )
       run.controller.abort()
       run.consent?.resolve(false)
@@ -261,14 +266,16 @@ export class AssistedCommitContext {
     ) {
       throw new AssistedCommitError(
         'selection-changed',
-        'The selected changes or commit options changed. Review your selection and try again.',
+        tr(
+          'The selected changes or commit options changed. Review your selection and try again.'
+        ),
         { diagnostic: headChanged ? 'repository-changed' : undefined }
       )
     }
     if (run.request.files.length === 0 && !run.request.allowEmptyCommit) {
       throw new AssistedCommitError(
         'unsafe-selection',
-        'Select changes or enable Allow empty commit',
+        tr('Select changes or enable Allow empty commit'),
         { diagnostic: 'selection-or-file' }
       )
     }
@@ -288,7 +295,9 @@ export class AssistedCommitContext {
     ) {
       throw new AssistedCommitError(
         'selection-changed',
-        'Selected files changed while waiting. Review your selection and try again.'
+        tr(
+          'Selected files changed while waiting. Review your selection and try again.'
+        )
       )
     }
   }
@@ -337,7 +346,9 @@ export class AssistedCommitContext {
           .kind !== 'closing'
       ) {
         run.authorizationError = new Error(
-          'The selected custom Copilot provider or credential changed. Review Copilot settings and try again.'
+          tr(
+            'The selected custom Copilot provider or credential changed. Review Copilot settings and try again.'
+          )
         )
         run.controller.abort()
         run.consent?.resolve(false)
@@ -357,7 +368,9 @@ export class AssistedCommitContext {
         this.providerDefinition(run.modelSelection) !== run.providerDefinition)
     ) {
       throw new Error(
-        'The selected custom Copilot provider or model changed. Review Copilot settings and try again.'
+        tr(
+          'The selected custom Copilot provider or model changed. Review Copilot settings and try again.'
+        )
       )
     }
     const request = await this.resolveModelRequest(run.modelSelection)
@@ -365,7 +378,9 @@ export class AssistedCommitContext {
       this.providerDefinition(run.modelSelection) !== run.providerDefinition
     ) {
       throw new Error(
-        'The selected custom Copilot provider or model changed while reading its credential.'
+        tr(
+          'The selected custom Copilot provider or model changed while reading its credential.'
+        )
       )
     }
     return request

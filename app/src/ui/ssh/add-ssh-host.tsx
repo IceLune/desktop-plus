@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
@@ -20,23 +21,25 @@ export class AddSSHHost extends React.Component<IAddSSHHostProps> {
       <Dialog
         id="add-ssh-host"
         type="normal"
-        title="SSH Host"
+        title={tr('SSH Host')}
         backdropDismissable={false}
         onSubmit={this.onSubmit}
         onDismissed={this.onCancel}
       >
         <DialogContent>
           <p>
-            The authenticity of host '{this.props.host} ({this.props.ip})' can't
-            be established. {this.props.keyType} key fingerprint is{' '}
-            {this.props.fingerprint}.
+            {tr("The authenticity of host '")}
+            {this.props.host} ({this.props.ip}
+            {tr(")' can't be established. ")}
+            {this.props.keyType}
+            {tr(' key fingerprint is')} {this.props.fingerprint}.
           </p>
-          <p>Are you sure you want to continue connecting?</p>
+          <p>{tr('Are you sure you want to continue connecting?')}</p>
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Yes"
-            cancelButtonText="No"
+            okButtonText={tr('Yes')}
+            cancelButtonText={tr('No')}
             onCancelButtonClick={this.onCancel}
           />
         </DialogFooter>

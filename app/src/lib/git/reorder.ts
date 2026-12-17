@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { appendFile, rm } from 'fs/promises'
 import { getCommits, revRange } from '.'
 import { Commit } from '../../models/commit'
@@ -37,7 +38,7 @@ export async function reorder(
 
   try {
     if (toMove.length === 0) {
-      throw new Error('[reorder] No commits provided to reorder.')
+      throw new Error(tr('[reorder] No commits provided to reorder.'))
     }
 
     const toMoveShas = new Set(toMove.map(c => c.sha))
@@ -51,7 +52,9 @@ export async function reorder(
 
     if (commits.length === 0) {
       throw new Error(
-        '[reorder] Could not find commits in log for last retained commit ref.'
+        tr(
+          '[reorder] Could not find commits in log for last retained commit ref.'
+        )
       )
     }
 
@@ -126,7 +129,9 @@ export async function reorder(
       }
     } else if (!foundBaseCommitInLog) {
       throw new Error(
-        '[reorder] The base commit onto was not in the log. Continuing would result in dropping the commits in the toMove array.'
+        tr(
+          '[reorder] The base commit onto was not in the log. Continuing would result in dropping the commits in the toMove array.'
+        )
       )
     }
 

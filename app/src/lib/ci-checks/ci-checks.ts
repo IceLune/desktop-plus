@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { Account } from '../../models/account'
 import { GitHubRepository } from '../../models/github-repository'
 import {
@@ -86,26 +87,26 @@ export function getCheckRunConclusionAdjective(
   conclusion: APICheckConclusion | null
 ): string {
   if (conclusion === null) {
-    return 'In progress'
+    return tr('In progress')
   }
 
   switch (conclusion) {
     case APICheckConclusion.ActionRequired:
-      return 'Action required'
+      return tr('Action required')
     case APICheckConclusion.Canceled:
-      return 'Canceled'
+      return tr('Canceled')
     case APICheckConclusion.TimedOut:
-      return 'Timed out'
+      return tr('Timed out')
     case APICheckConclusion.Failure:
-      return 'Failed'
+      return tr('Failed')
     case APICheckConclusion.Neutral:
-      return 'Neutral'
+      return tr('Neutral')
     case APICheckConclusion.Success:
-      return 'Successful'
+      return tr('Successful')
     case APICheckConclusion.Skipped:
-      return 'Skipped'
+      return tr('Skipped')
     case APICheckConclusion.Stale:
-      return 'Marked as stale'
+      return tr('Marked as stale')
   }
 }
 
@@ -129,7 +130,7 @@ function getCheckRunShortDescription(
   durationMs?: number
 ): string {
   if (status !== APICheckStatus.Completed || conclusion === null) {
-    return 'In progress'
+    return tr('In progress')
   }
 
   const adjective = getCheckRunConclusionAdjective(conclusion)
@@ -149,7 +150,12 @@ function getCheckRunShortDescription(
   const preposition = conclusion === APICheckConclusion.Success ? 'in' : 'after'
 
   if (durationMs !== undefined && durationMs > 0) {
-    return `${adjective} ${preposition} ${formatPreciseDuration(durationMs)}`
+    return tr(
+      '{0} {1?} {2}',
+      adjective,
+      preposition,
+      formatPreciseDuration(durationMs)
+    )
   }
 
   return adjective
@@ -618,7 +624,7 @@ export function getCheckRunsGroupedByActionWorkflowNameAndEvent(
     }
 
     if (group === 'Other' && checkRun.appName === 'GitHub Code Scanning') {
-      group = 'Code scanning results'
+      group = tr('Code scanning results')
     }
 
     const existingGroup = groups.get(group)

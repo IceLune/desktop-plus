@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { PopupType } from '../../models/popup'
 import { Repository } from '../../models/repository'
 import { HookProgress, TerminalOutput } from '../git'
@@ -84,7 +85,7 @@ export class AssistedCommitDialogs {
         onAccepted: () => complete(true),
       })
       if (popup.id === undefined) {
-        throw new Error('Could not open the assisted commit disclaimer')
+        throw new Error(tr('Could not open the assisted commit disclaimer'))
       }
       run.consent = { popupId: popup.id, resolve: complete }
       this.state.events.changed()
@@ -202,7 +203,9 @@ export class AssistedCommitDialogs {
               resolve: failure.resolve,
             })
             if (popup.id === undefined) {
-              throw new Error('Could not open the commit hook failure dialog')
+              throw new Error(
+                tr('Could not open the commit hook failure dialog')
+              )
             }
             failure.popupId = popup.id
             this.state.events.changed()

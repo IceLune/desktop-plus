@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import {
@@ -686,7 +687,7 @@ export class SideBySideDiff extends React.Component<
       this.ariaLiveChangeSignal = !this.ariaLiveChangeSignal
       this.setState({
         diff: updatedDiff,
-        ariaLiveMessage: prevProps === undefined ? '' : 'Expanded',
+        ariaLiveMessage: prevProps === undefined ? '' : tr('Expanded'),
       })
       return
     }
@@ -700,7 +701,7 @@ export class SideBySideDiff extends React.Component<
     this.ariaLiveChangeSignal = !this.ariaLiveChangeSignal
     this.setState({
       diff: diffToRestore,
-      ariaLiveMessage: prevProps === undefined ? '' : 'Collapsed',
+      ariaLiveMessage: prevProps === undefined ? '' : tr('Collapsed'),
     })
   }
 
@@ -976,7 +977,7 @@ export class SideBySideDiff extends React.Component<
                   className="diff-minimap-resize-handle"
                   role="separator"
                   aria-orientation="vertical"
-                  aria-label="Resize minimap"
+                  aria-label={tr('Resize minimap')}
                   onMouseDown={this.onMinimapResizeStart}
                 />
                 <DiffMinimap
@@ -1807,7 +1808,7 @@ export class SideBySideDiff extends React.Component<
     this.expandHunk(diff.hunks[hunkIndex], kind)
 
     this.ariaLiveChangeSignal = !this.ariaLiveChangeSignal
-    this.setState({ ariaLiveMessage: 'Expanded' })
+    this.setState({ ariaLiveMessage: tr('Expanded') })
   }
 
   private onClickHunk = (hunkStartLine: number, select: boolean) => {
@@ -1846,13 +1847,13 @@ export class SideBySideDiff extends React.Component<
 
     const items: IMenuItem[] = [
       {
-        label: 'Copy',
+        label: tr('Copy'),
         // When using role="copy", the enabled attribute is not taken into account.
         role: selectionLength > 0 ? 'copy' : undefined,
         enabled: selectionLength > 0,
       },
       {
-        label: __DARWIN__ ? 'Select All' : 'Select all',
+        label: __DARWIN__ ? tr('Select All') : tr('Select all'),
         action: () => this.onSelectAll(),
       },
     ]
@@ -1907,7 +1908,7 @@ export class SideBySideDiff extends React.Component<
 
     return this.diffToRestore === null
       ? {
-          label: __DARWIN__ ? 'Expand Whole File' : 'Expand whole file',
+          label: __DARWIN__ ? tr('Expand Whole File') : tr('Expand whole file'),
           action: () => this.onWholeFileModeChanged(true),
           // If there is only one hunk that can't be expanded, disable this item
           enabled:
@@ -1916,8 +1917,8 @@ export class SideBySideDiff extends React.Component<
         }
       : {
           label: __DARWIN__
-            ? 'Collapse Expanded Lines'
-            : 'Collapse expanded lines',
+            ? tr('Collapse Expanded Lines')
+            : tr('Collapse expanded lines'),
           action: () => this.onWholeFileModeChanged(false),
         }
   }
@@ -1956,7 +1957,7 @@ export class SideBySideDiff extends React.Component<
     this.ariaLiveChangeSignal = !this.ariaLiveChangeSignal
     this.setState({
       diff: updatedDiff,
-      ariaLiveMessage: 'Expanded',
+      ariaLiveMessage: tr('Expanded'),
     })
   }
 
@@ -2014,19 +2015,19 @@ export class SideBySideDiff extends React.Component<
     let type = ''
 
     if (rangeType === DiffRangeType.Additions) {
-      type = __DARWIN__ ? 'Added' : 'added'
+      type = __DARWIN__ ? tr('Added') : tr('added')
     } else if (rangeType === DiffRangeType.Deletions) {
-      type = __DARWIN__ ? 'Removed' : 'removed'
+      type = __DARWIN__ ? tr('Removed') : tr('removed')
     } else if (rangeType === DiffRangeType.Mixed) {
-      type = __DARWIN__ ? 'Modified' : 'modified'
+      type = __DARWIN__ ? tr('Modified') : tr('modified')
     } else {
       assertNever(rangeType, `Invalid range type: ${rangeType}`)
     }
 
     const plural = numLines > 1 ? 's' : ''
     return __DARWIN__
-      ? `Discard ${type} Line${plural}${suffix}`
-      : `Discard ${type} line${plural}${suffix}`
+      ? tr('Discard {0} Line{1?}{2}', type, plural, suffix)
+      : tr('Discard {0} line{1?}{2}', type, plural, suffix)
   }
 
   private onDiscardChanges(startLine: number, endLine: number = startLine) {
@@ -2073,7 +2074,7 @@ export class SideBySideDiff extends React.Component<
     const { searchResults } = this.state
 
     if (searchQuery?.trim() === '') {
-      this.resetSearch(true, 'No results')
+      this.resetSearch(true, tr('No results'))
     } else if (searchQuery === this.state.searchQuery && searchResults) {
       this.continueSearch(searchResults, direction)
     } else {
@@ -2090,9 +2091,13 @@ export class SideBySideDiff extends React.Component<
     )
 
     if (searchResults === undefined || searchResults.length === 0) {
-      this.resetSearch(true, `No results for "${searchQuery}"`)
+      this.resetSearch(true, tr('No results for "{0}"', searchQuery))
     } else {
-      const ariaLiveMessage = `Result 1 of ${searchResults.length} for "${searchQuery}"`
+      const ariaLiveMessage = tr(
+        'Result 1 of {0} for "{1}"',
+        searchResults.length,
+        searchQuery
+      )
 
       this.scrollToSearchResult(0)
 
@@ -2121,9 +2126,12 @@ export class SideBySideDiff extends React.Component<
       (selectedSearchResult + delta + searchResults.length) %
       searchResults.length
 
-    const ariaLiveMessage = `Result ${selectedSearchResult + 1} of ${
-      searchResults.length
-    } for "${searchQuery}"`
+    const ariaLiveMessage = tr(
+      'Result {0} of {1} for "{2}"',
+      selectedSearchResult + 1,
+      searchResults.length,
+      searchQuery
+    )
 
     this.scrollToSearchResult(selectedSearchResult)
 

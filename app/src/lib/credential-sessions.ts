@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { ISecureStore } from './stores/stores'
 import { getKeyForAccount } from './auth'
 import { Account, accountEquals, getAccountKey } from '../models/account'
@@ -46,7 +47,7 @@ const rereadDelays: ReadonlyArray<number> = process.env.TEST_ENV
 /** Authentication cannot proceed until the user signs in again. */
 export class AccountRequiresSignInError extends Error {
   public constructor() {
-    super('Your session could not be renewed. Please sign in again.')
+    super(tr('Your session could not be renewed. Please sign in again.'))
   }
 }
 
@@ -551,11 +552,11 @@ export class CredentialSessions {
     const session = this.getSessionForTesting(account)
     const credential = session.credential
     if (credential === null || credential.refreshToken === undefined) {
-      throw new Error('This account does not have a refreshable token.')
+      throw new Error(tr('This account does not have a refreshable token.'))
     }
     if (session.refreshing !== undefined) {
       throw new Error(
-        'Token renewal is in progress. Try again when it finishes.'
+        tr('Token renewal is in progress. Try again when it finishes.')
       )
     }
     if (
@@ -564,7 +565,7 @@ export class CredentialSessions {
         expiresAt < 0 ||
         !Number.isFinite(new Date(expiresAt).getTime()))
     ) {
-      throw new Error('Choose a valid token expiration date and time.')
+      throw new Error(tr('Choose a valid token expiration date and time.'))
     }
 
     if (expiresAt === undefined) {
@@ -587,7 +588,9 @@ export class CredentialSessions {
   private getSessionForTesting(account: Account): ICredentialSession {
     if (!enableTestMenuItems()) {
       throw new Error(
-        'Token expiration controls are only available when the test menu is enabled.'
+        tr(
+          'Token expiration controls are only available when the test menu is enabled.'
+        )
       )
     }
     const session = this.sessionsByAccount.get(account)
@@ -704,7 +707,7 @@ export class CredentialSessions {
     const deadline = new Promise<never>((_, reject) => {
       timeout = setTimeout(() => {
         controller.abort()
-        reject(new Error('OAuth revocation timed out.'))
+        reject(new Error(tr('OAuth revocation timed out.')))
       }, revocationTimeout)
     })
     try {
@@ -931,7 +934,9 @@ export class CredentialSessions {
     }
     if (adopted === 'missing') {
       throw new Error(
-        'Unable to read your stored credentials. Unlock your keychain and try again.'
+        tr(
+          'Unable to read your stored credentials. Unlock your keychain and try again.'
+        )
       )
     }
     if (current !== credential) {
@@ -939,7 +944,7 @@ export class CredentialSessions {
     }
     const refreshToken = credential.refreshToken
     if (refreshToken === undefined) {
-      throw new Error('Cannot renew a credential without a refresh token.')
+      throw new Error(tr('Cannot renew a credential without a refresh token.'))
     }
     const reportEvents = session.expirationOverride === undefined
     const notifyRefreshEvent = (event: TokenRefreshEvent) => {
@@ -989,7 +994,9 @@ export class CredentialSessions {
             'OAuth renewal failed; retaining credentials for a later retry.'
           )
           throw new Error(
-            'Unable to renew your session. Check your connection and try again shortly.'
+            tr(
+              'Unable to renew your session. Check your connection and try again shortly.'
+            )
           )
         }
       } else {
@@ -1022,7 +1029,7 @@ export class CredentialSessions {
       }
       void this.revokeUnusedToken(account.withToken(renewed.accessToken))
       throw new Error(
-        'Unable to save renewed credentials. Please sign in again.'
+        tr('Unable to save renewed credentials. Please sign in again.')
       )
     }
     if (session.retired) {

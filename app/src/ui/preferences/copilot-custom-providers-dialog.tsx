@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { isLocalBaseUrl, type IBYOKProvider } from '../../lib/copilot/byok'
 import { Button } from '../lib/button'
@@ -29,7 +30,7 @@ export class CopilotCustomProvidersDialog extends React.Component<ICopilotCustom
       <Dialog
         id="copilot-custom-providers-dialog"
         className="copilot-settings-dialog"
-        title={__DARWIN__ ? 'Custom Providers' : 'Custom providers'}
+        title={__DARWIN__ ? tr('Custom Providers') : tr('Custom providers')}
         onSubmit={this.props.onDismissed}
         onDismissed={this.props.onDismissed}
       >
@@ -37,13 +38,13 @@ export class CopilotCustomProvidersDialog extends React.Component<ICopilotCustom
           <div className="copilot-section">
             {this.renderProviders()}
             <Button onClick={this.onAddProviderClick}>
-              {__DARWIN__ ? 'Add Provider…' : 'Add provider…'}
+              {__DARWIN__ ? tr('Add Provider…') : tr('Add provider…')}
             </Button>
           </div>
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Done"
+            okButtonText={tr('Done')}
             cancelButtonVisible={false}
           />
         </DialogFooter>
@@ -55,8 +56,9 @@ export class CopilotCustomProvidersDialog extends React.Component<ICopilotCustom
     if (this.props.providers.length === 0) {
       return (
         <p className="copilot-byok-empty">
-          Add a custom provider to use your own API keys with OpenAI-compatible
-          endpoints, Azure, Anthropic, or local providers like Ollama.
+          {tr(
+            'Add a custom provider to use your own API keys with OpenAI-compatible endpoints, Azure, Anthropic, or local providers like Ollama.'
+          )}
         </p>
       )
     }
@@ -70,7 +72,8 @@ export class CopilotCustomProvidersDialog extends React.Component<ICopilotCustom
 
   private renderProvider = (provider: IBYOKProvider) => {
     const modelCount = provider.models.length
-    const modelLabel = modelCount === 1 ? '1 model' : `${modelCount} models`
+    const modelLabel =
+      modelCount === 1 ? tr('1 model') : tr('{0} models', modelCount)
     const isLocal = isLocalBaseUrl(provider.baseUrl)
 
     return (
@@ -79,7 +82,7 @@ export class CopilotCustomProvidersDialog extends React.Component<ICopilotCustom
           <div className="copilot-byok-entry-title">
             <span>{provider.name}</span>
             {isLocal && (
-              <span className="copilot-byok-provider-badge">Local</span>
+              <span className="copilot-byok-provider-badge">{tr('Local')}</span>
             )}
           </div>
           <span className="copilot-byok-entry-meta">
@@ -89,13 +92,13 @@ export class CopilotCustomProvidersDialog extends React.Component<ICopilotCustom
         <div className="copilot-byok-entry-actions">
           <Button
             onClick={this.onEditProviderClick(provider)}
-            ariaLabel={`Edit ${provider.name}`}
+            ariaLabel={tr('Edit {0}', provider.name)}
           >
             <Octicon symbol={octicons.pencil} />
           </Button>
           <Button
             onClick={this.onDeleteProviderClick(provider)}
-            ariaLabel={`Remove ${provider.name}`}
+            ariaLabel={tr('Remove {0}', provider.name)}
           >
             <Octicon symbol={octicons.trash} />
           </Button>

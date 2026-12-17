@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { clamp } from '../../lib/clamp'
 import { AriaLiveContainer } from '../accessibility/aria-live-container'
@@ -184,11 +185,14 @@ export class Resizable extends React.Component<
 
   private updateResizeMessage(direction: ResizeDirection) {
     const directionMessage =
-      direction === ResizeDirection.Increase ? 'increased' : 'decreased'
+      direction === ResizeDirection.Increase ? tr('increased') : tr('decreased')
     this.setState({
-      resizeMessage: `${
-        this.props.description
-      } width ${directionMessage}. Set to ${this.getResizePercentage()}%`,
+      resizeMessage: tr(
+        '{0} width {1}. Set to {2}%',
+        this.props.description,
+        directionMessage,
+        this.getResizePercentage()
+      ),
     })
   }
 
@@ -214,7 +218,7 @@ export class Resizable extends React.Component<
           onMouseDown={this.handleDragStart}
           onDoubleClick={this.props.onReset}
           className="resize-handle"
-          aria-label="Resize handle"
+          aria-label={tr('Resize handle')}
         />
         <AriaLiveContainer
           message={this.state.resizeMessage}

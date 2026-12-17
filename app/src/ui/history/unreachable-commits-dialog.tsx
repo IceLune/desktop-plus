@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogFooter } from '../dialog'
 import { TabBar } from '../tab-bar'
@@ -99,8 +100,8 @@ export class UnreachableCommitsDialog extends React.Component<
         onTabClicked={this.onTabClicked}
         selectedIndex={this.state.selectedTab}
       >
-        <span>Unreachable</span>
-        <span>Reachable</span>
+        <span>{tr('Unreachable')}</span>
+        <span>{tr('Reachable')}</span>
       </TabBar>
     )
   }
@@ -142,22 +143,25 @@ export class UnreachableCommitsDialog extends React.Component<
 
   private renderUnreachableCommitsMessage = () => {
     const count = this.getShasToDisplay().length
-    const commitsPluralized = count > 1 ? 'commits' : 'commit'
+    const commitsPluralized = count > 1 ? tr('commits') : tr('commit')
     const pronounPluralized = count > 1 ? `they're` : `it's`
     return (
       <div className="message">
-        You will{' '}
+        {tr('You will')}{' '}
         {this.state.selectedTab === UnreachableCommitsTab.Unreachable
-          ? 'not'
+          ? tr('not')
           : ''}{' '}
-        see changes from the following {commitsPluralized} because{' '}
-        {pronounPluralized}{' '}
+        {tr('see changes from the following ')}
+        {commitsPluralized}
+        {tr(' because')} {pronounPluralized}{' '}
         {this.state.selectedTab === UnreachableCommitsTab.Unreachable
-          ? 'not'
+          ? tr('not')
           : ''}{' '}
-        in the ancestry path of the most recent commit in your selection.{' '}
+        {tr(
+          'in the ancestry path of the most recent commit in your selection.'
+        )}{' '}
         <LinkButton uri="https://github.com/desktop/desktop/blob/development/docs/learn-more/unreachable-commits.md">
-          Learn more about unreachable commits.
+          {tr('Learn more about unreachable commits.')}
         </LinkButton>
       </div>
     )
@@ -167,7 +171,9 @@ export class UnreachableCommitsDialog extends React.Component<
     return (
       <Dialog
         className="unreachable-commits"
-        title={__DARWIN__ ? 'Commit Reachability' : 'Commit reachability'}
+        title={
+          __DARWIN__ ? tr('Commit Reachability') : tr('Commit reachability')
+        }
         onSubmit={this.props.onDismissed}
         onDismissed={this.props.onDismissed}
       >

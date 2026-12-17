@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../../dialog'
 import { Dispatcher } from '../../dispatcher'
@@ -241,19 +242,24 @@ export class ConflictsDialog extends React.Component<
     }
 
     if (countResolved === 0) {
-      return <DialogSuccess>All resolutions have been undone.</DialogSuccess>
+      return (
+        <DialogSuccess>{tr('All resolutions have been undone.')}</DialogSuccess>
+      )
     }
 
     if (conflictedFilesCount === 0) {
       return (
-        <DialogSuccess>All conflicted files have been resolved. </DialogSuccess>
+        <DialogSuccess>
+          {tr('All conflicted files have been resolved. ')}
+        </DialogSuccess>
       )
     }
 
-    const conflictPluralized = countResolved === 1 ? 'file has' : 'files have'
     return (
       <DialogSuccess>
-        {countResolved} conflicted {conflictPluralized} been resolved.
+        {countResolved === 1
+          ? tr('1 conflicted file has been resolved.')
+          : tr('{0} conflicted files have been resolved.', countResolved)}
       </DialogSuccess>
     )
   }
@@ -288,12 +294,12 @@ export class ConflictsDialog extends React.Component<
         disabled={this.state.isAborting}
         tooltip={
           this.state.isAborting
-            ? 'Cannot resolve while operation is being aborted'
-            : 'Use Copilot to suggest resolutions for conflicted files'
+            ? tr('Cannot resolve while operation is being aborted')
+            : tr('Use Copilot to suggest resolutions for conflicted files')
         }
       >
         <Octicon symbol={octicons.copilot} />
-        {' Resolve with Copilot'}
+        {tr(' Resolve with Copilot')}
       </Button>
     )
 
@@ -303,7 +309,7 @@ export class ConflictsDialog extends React.Component<
 
     return (
       <div className="copilot-resolve-button-with-call-out">
-        <span className="call-to-action-bubble">New</span>
+        <span className="call-to-action-bubble">{tr('New')}</span>
         {button}
       </div>
     )
@@ -356,7 +362,7 @@ export class ConflictsDialog extends React.Component<
 
     const tooltipString =
       conflictedFiles.length > 0
-        ? 'Resolve all changes before continuing'
+        ? tr('Resolve all changes before continuing')
         : undefined
 
     return (

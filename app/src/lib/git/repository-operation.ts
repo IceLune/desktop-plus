@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { realpath } from 'fs/promises'
 import { basename, dirname, normalize, resolve, sep } from 'path'
 import { GitError as DugiteError } from 'dugite'
@@ -222,7 +223,9 @@ export function assertRepositoryGitAvailable(path: string): void {
   if (isRepositoryGitPaused(path)) {
     throw new AssistedCommitError(
       'busy',
-      'Finish or cancel the assisted commit run before changing this repository'
+      tr(
+        'Finish or cancel the assisted commit run before changing this repository'
+      )
     )
   }
 }
@@ -265,7 +268,9 @@ export function assertRepositoryGitDestructionAvailable(path: string): void {
   ) {
     throw new AssistedCommitError(
       'busy',
-      'An assisted commit run depends on files or Git metadata in this directory'
+      tr(
+        'An assisted commit run depends on files or Git metadata in this directory'
+      )
     )
   }
 }
@@ -1079,7 +1084,7 @@ export async function acquireAssistedCommitGitLease(
         if (activeRepository.lease !== lease) {
           throw new AssistedCommitError(
             'disposed',
-            'Assisted commit Git ownership was released'
+            tr('Assisted commit Git ownership was released')
           )
         }
         return contexts.run(

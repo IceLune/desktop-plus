@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { IDataStore, ISecureStore } from './stores'
 import { getKeyForAccount } from '../auth'
 import {
@@ -236,7 +237,7 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
         ? { mode: 'git', identities: [] }
         : JSON.parse(savedIdentities)
     if (!isCommitIdentitySettings(settings)) {
-      throw new Error('Unable to load managed commit identity settings.')
+      throw new Error(tr('Unable to load managed commit identity settings.'))
     }
     this.commitIdentitySettings = settings
     this.credentials = new CredentialSessions(
@@ -306,7 +307,9 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
         (mode === 'desktop' || edit !== undefined) &&
         !isValidManagedCommitIdentity(updated)
       ) {
-        throw new Error('Enter a valid commit name and email for each account.')
+        throw new Error(
+          tr('Enter a valid commit name and email for each account.')
+        )
       }
       return updated
     })
@@ -315,7 +318,7 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
         e => !identities.some(i => getAccountKey(i) === getAccountKey(e))
       )
     ) {
-      throw new Error('The account identity is no longer available.')
+      throw new Error(tr('The account identity is no longer available.'))
     }
     this.commitIdentitySettings = {
       mode,
@@ -541,10 +544,13 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
     return conflicting === undefined
       ? null
       : new Error(
-          `The host ${host} is already associated with a ` +
+          tr('The host {0} is already associated with a ', host) +
             `${friendlyApiTypeName(conflicting.apiType)} account ` +
-            `(${conflicting.login}). Remove that account before signing ` +
-            `in to ${host} as ${friendlyApiTypeName(apiType)}.`
+            tr(
+              '({0}). Remove that account before signing ',
+              conflicting.login
+            ) +
+            tr('in to {0} as {1}.', host, friendlyApiTypeName(apiType))
         )
   }
 
@@ -600,13 +606,17 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
     if ((__DARWIN__ || __LINUX__) && isKeyChainError(e)) {
       this.emitError(
         new Error(
-          `Desktop Plus was unable to store the account token in the keychain. Please check you have unlocked access to the 'login' keychain.`
+          tr(
+            "Desktop Plus was unable to store the account token in the keychain. Please check you have unlocked access to the 'login' keychain."
+          )
         )
       )
     } else if (__LINUX__ && isMissingSecretServiceError(e)) {
       this.emitError(
         new Error(
-          `Desktop Plus was unable to store the account token because no keyring service is running. Please install and start a Secret Service provider (such as gnome-keyring) and try again.`
+          tr(
+            'Desktop Plus was unable to store the account token because no keyring service is running. Please install and start a Secret Service provider (such as gnome-keyring) and try again.'
+          )
         )
       )
     } else {
@@ -787,7 +797,9 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
             await this.secureStore.deleteItem(key, account.login)
           } catch (e) {
             log.error('Unable to remove unusable credentials.', e)
-            this.emitError(new Error('Unable to remove unusable credentials.'))
+            this.emitError(
+              new Error(tr('Unable to remove unusable credentials.'))
+            )
           }
           continue
         }

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Repository } from '../../models/repository'
@@ -58,18 +59,20 @@ export class DiscardChanges extends React.Component<
 
   private getOkButtonLabel() {
     if (this.props.discardingAllChanges) {
-      return __DARWIN__ ? 'Discard All' : 'Discard all'
+      return __DARWIN__ ? tr('Discard All') : tr('Discard all')
     }
-    return __DARWIN__ ? 'Discard Changes' : 'Discard changes'
+    return __DARWIN__ ? tr('Discard Changes') : tr('Discard changes')
   }
 
   private getDialogTitle() {
     if (this.props.discardingAllChanges) {
       return __DARWIN__
-        ? 'Confirm Discard All Changes'
-        : 'Confirm discard all changes'
+        ? tr('Confirm Discard All Changes')
+        : tr('Confirm discard all changes')
     }
-    return __DARWIN__ ? 'Confirm Discard Changes' : 'Confirm discard changes'
+    return __DARWIN__
+      ? tr('Confirm Discard Changes')
+      : tr('Confirm discard changes')
   }
 
   public render() {
@@ -93,12 +96,12 @@ export class DiscardChanges extends React.Component<
           {this.props.permanentlyDelete ? (
             <p id="discard-changes-confirmation-message">
               <span className="warning-icon">⚠️</span>{' '}
-              <b>Changes CANNOT be restored after deletion!</b>
+              <b>{tr('Changes CANNOT be restored after deletion!')}</b>
             </p>
           ) : (
             <p id="discard-changes-confirmation-message">
-              Changes can be restored by retrieving them from the{' '}
-              {TrashNameLabel}.
+              {tr('Changes can be restored by retrieving them from the')}{' '}
+              {tr(TrashNameLabel)}.
             </p>
           )}
           {this.renderConfirmDiscardChanges()}
@@ -120,7 +123,7 @@ export class DiscardChanges extends React.Component<
     if (this.props.showDiscardChangesSetting) {
       return (
         <Checkbox
-          label="Do not show this message again"
+          label={tr('Do not show this message again')}
           value={
             this.state.confirmDiscardChanges
               ? CheckboxValue.Off
@@ -141,14 +144,15 @@ export class DiscardChanges extends React.Component<
     if (this.props.files.length > MaxFilesToList) {
       return (
         <p id="discard-changes-confirmation-file-list">
-          Are you sure you want to discard all {this.props.files.length} changed
-          files?
+          {tr('Are you sure you want to discard all ')}
+          {this.props.files.length}
+          {tr(' changed files?')}
         </p>
       )
     } else {
       return (
         <div id="discard-changes-confirmation-file-list">
-          <p>Are you sure you want to discard all changes to:</p>
+          <p>{tr('Are you sure you want to discard all changes to:')}</p>
           <div className="file-list">
             <ul>
               {this.props.files.map(p => (

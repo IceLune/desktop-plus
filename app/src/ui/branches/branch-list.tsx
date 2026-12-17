@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Branch } from '../../models/branch'
@@ -326,12 +327,12 @@ export class BranchList extends React.Component<IBranchListProps> {
     return (
       <div className="branches-list-item-tooltip list-item-tooltip">
         <div>
-          <div className="label">Full Name: </div>
+          <div className="label">{tr('Full Name: ')}</div>
           {name}
         </div>
         {absoluteDate && (
           <div>
-            <div className="label">Last Modified: </div>
+            <div className="label">{tr('Last Modified: ')}</div>
             {absoluteDate}
           </div>
         )}
@@ -371,11 +372,11 @@ export class BranchList extends React.Component<IBranchListProps> {
 
   private getGroupLabel(identifier: BranchGroupIdentifier) {
     if (identifier === 'default') {
-      return __DARWIN__ ? 'Default Branch' : 'Default branch'
+      return __DARWIN__ ? tr('Default Branch') : tr('Default branch')
     } else if (identifier === 'recent') {
-      return __DARWIN__ ? 'Recent Branches' : 'Recent branches'
+      return __DARWIN__ ? tr('Recent Branches') : tr('Recent branches')
     } else if (identifier === 'other') {
-      return __DARWIN__ ? 'Other Branches' : 'Other branches'
+      return __DARWIN__ ? tr('Other Branches') : tr('Other branches')
     } else {
       return assertNever(identifier, `Unknown identifier: ${identifier}`)
     }
@@ -398,7 +399,7 @@ export class BranchList extends React.Component<IBranchListProps> {
         onClick={this.onCreateNewBranch}
       >
         <Octicon symbol={octicons.plus} className="mr" />
-        {__DARWIN__ ? 'New Branch' : 'New branch'}
+        {__DARWIN__ ? tr('New Branch') : tr('New branch')}
       </Button>
     ) : null
   }

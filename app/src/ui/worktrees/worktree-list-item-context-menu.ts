@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as Path from 'path'
 
 import { IMenuItem } from '../../lib/menu-item'
@@ -34,8 +35,8 @@ export function generateWorktreeContextMenuItems(
   if (onOpenInNewWindow !== undefined) {
     items.push({
       label: __DARWIN__
-        ? 'Open Worktree in New Window'
-        : 'Open worktree in new window',
+        ? tr('Open Worktree in New Window')
+        : tr('Open worktree in new window'),
       action: () => onOpenInNewWindow(),
     })
     items.push({ type: 'separator' })
@@ -43,26 +44,26 @@ export function generateWorktreeContextMenuItems(
 
   if (onRenameWorktree !== undefined) {
     items.push({
-      label: 'Rename…',
+      label: tr('Rename…'),
       action: () => onRenameWorktree(path),
       enabled: canMutate,
     })
   }
 
   items.push({
-    label: __DARWIN__ ? 'Copy Worktree Name' : 'Copy worktree name',
+    label: __DARWIN__ ? tr('Copy Worktree Name') : tr('Copy worktree name'),
     action: () => writeClipboardText(name),
   })
 
   items.push({
-    label: __DARWIN__ ? 'Copy Worktree Path' : 'Copy worktree path',
+    label: __DARWIN__ ? tr('Copy Worktree Path') : tr('Copy worktree path'),
     action: () => onCopyPath(path),
   })
 
   if (onRemoveWorktree !== undefined) {
     items.push({ type: 'separator' })
     items.push({
-      label: 'Delete…',
+      label: tr('Delete…'),
       action: () => onRemoveWorktree(path),
       enabled: canMutate,
     })

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { assertNever } from '../../lib/fatal-error'
@@ -125,19 +126,22 @@ export function renderBanner(
         />
       )
     case BannerType.SquashUndone: {
-      const pluralized = banner.commitsCount === 1 ? 'commit' : 'commits'
+      const pluralized =
+        banner.commitsCount === 1 ? tr('commit') : tr('commits')
       return (
         <SuccessBanner
           key="squash-undone"
           timeout={5000}
           onDismissed={onDismissed}
         >
-          Squash of {banner.commitsCount} {pluralized} undone.
+          {tr('Squash of ')}
+          {banner.commitsCount} {pluralized}
+          {tr(' undone.')}
         </SuccessBanner>
       )
     }
     case BannerType.SuccessfulReorder: {
-      const pluralized = banner.count === 1 ? 'commit' : 'commits'
+      const pluralized = banner.count === 1 ? tr('commit') : tr('commits')
 
       return (
         <SuccessBanner
@@ -147,20 +151,24 @@ export function renderBanner(
           onUndo={banner.onUndo}
         >
           <span>
-            Successfully reordered {banner.count} {pluralized}.
+            {tr('Successfully reordered ')}
+            {banner.count} {pluralized}.
           </span>
         </SuccessBanner>
       )
     }
     case BannerType.ReorderUndone: {
-      const pluralized = banner.commitsCount === 1 ? 'commit' : 'commits'
+      const pluralized =
+        banner.commitsCount === 1 ? tr('commit') : tr('commits')
       return (
         <SuccessBanner
           key="reorder-undone"
           timeout={5000}
           onDismissed={onDismissed}
         >
-          Reorder of {banner.commitsCount} {pluralized} undone.
+          {tr('Reorder of ')}
+          {banner.commitsCount} {pluralized}
+          {tr(' undone.')}
         </SuccessBanner>
       )
     }

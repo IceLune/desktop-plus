@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { OkCancelButtonGroup } from './ok-cancel-button-group'
 import { DialogFooter } from './footer'
@@ -36,7 +37,7 @@ export class DefaultDialogFooter extends React.Component<
     return (
       <DialogFooter>
         <OkCancelButtonGroup
-          okButtonText={this.props.buttonText || 'Close'}
+          okButtonText={this.props.buttonText || tr('Close')}
           okButtonTitle={this.props.buttonTitle}
           onOkButtonClick={this.props.onButtonClick}
           okButtonDisabled={this.props.disabled}

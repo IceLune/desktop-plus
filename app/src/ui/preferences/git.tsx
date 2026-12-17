@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { DialogContent } from '../dialog'
 import { RefNameTextBox } from '../lib/ref-name-text-box'
@@ -120,19 +121,17 @@ export class Git extends React.Component<IGitProps, IGitState> {
         {__FLATPAK__ && (
           <div className="git-hooks-flatpak-warning">
             <span className="warning-icon">⚠️</span>
-            You're running the Flatpak version. Git hooks run inside the Flatpak
-            sandbox and cannot access programs installed on your system (such as
-            version managers, linters, or other tools your hooks rely on). If
-            your hooks depend on such programs, install a native package
-            instead. See the{' '}
+            {tr(
+              "You're running the Flatpak version. Git hooks run inside the Flatpak sandbox and cannot access programs installed on your system (such as version managers, linters, or other tools your hooks rely on). If your hooks depend on such programs, install a native package instead. See the"
+            )}{' '}
             <LinkButton uri="https://github.com/desktop-plus/desktop-plus#download-and-installation-">
-              installation instructions
+              {tr('installation instructions')}
             </LinkButton>
             .
           </div>
         )}
         <Checkbox
-          label="Load Git hook environment variables from shell"
+          label={tr('Load Git hook environment variables from shell')}
           ariaDescribedBy="git-hooks-env-description"
           value={
             this.props.enableGitHookEnv ? CheckboxValue.On : CheckboxValue.Off
@@ -140,18 +139,16 @@ export class Git extends React.Component<IGitProps, IGitState> {
           onChange={this.onEnableGitHookEnvChanged}
         />
         <p id="git-hooks-env-description" className="settings-description">
-          When enabled, Desktop Plus will attempt to load environment variables
-          from your shell when executing Git hooks. This is useful if your Git
-          hooks depend on environment variables set in your shell configuration
-          files, a common practice for version managers such as nvm, rbenv,
-          asdf, etc.
+          {tr(
+            'When enabled, Desktop Plus will attempt to load environment variables from your shell when executing Git hooks. This is useful if your Git hooks depend on environment variables set in your shell configuration files, a common practice for version managers such as nvm, rbenv, asdf, etc.'
+          )}
         </p>
 
         {this.props.enableGitHookEnv && __WIN32__ && (
           <>
             <Select
               className="git-hook-shell-select"
-              label={'Shell to use when loading environment'}
+              label={tr('Shell to use when loading environment')}
               value={this.props.selectedShell}
               onChange={this.onSelectedShellChanged}
             >
@@ -169,7 +166,7 @@ export class Git extends React.Component<IGitProps, IGitState> {
         {this.props.enableGitHookEnv && (
           <>
             <Checkbox
-              label="Cache Git hook environment variables"
+              label={tr('Cache Git hook environment variables')}
               ariaDescribedBy="git-hooks-cache-description"
               onChange={this.onCacheGitHookEnvChanged}
               value={
@@ -183,8 +180,9 @@ export class Git extends React.Component<IGitProps, IGitState> {
               id="git-hooks-cache-description"
               className="settings-description"
             >
-              Cache hook environment variables to improve performance. Disable
-              if your hooks rely on frequently changing environment variables.
+              {tr(
+                'Cache hook environment variables to improve performance. Disable if your hooks rely on frequently changing environment variables.'
+              )}
             </div>
           </>
         )}
@@ -199,9 +197,9 @@ export class Git extends React.Component<IGitProps, IGitState> {
           selectedIndex={this.selectedTabIndex}
           onTabClicked={this.onTabClicked}
         >
-          <span>Author</span>
-          <span>Default branch</span>
-          <span>Hooks</span>
+          <span>{tr('Author')}</span>
+          <span>{tr('Default branch')}</span>
+          <span>{tr('Hooks')}</span>
         </TabBar>
         <div className="git-preferences-content">{this.renderCurrentTab()}</div>
       </DialogContent>
@@ -229,7 +227,7 @@ export class Git extends React.Component<IGitProps, IGitState> {
   private renderGitConfigAuthorInfo() {
     return (
       <>
-        <h2 id="commit-identity-management">Commit name and email</h2>
+        <h2 id="commit-identity-management">{tr('Commit name and email')}</h2>
         <RadioGroup<CommitIdentityMode>
           ariaLabelledBy="commit-identity-management"
           className="commit-identity-mode"
@@ -242,9 +240,11 @@ export class Git extends React.Component<IGitProps, IGitState> {
         {this.props.commitIdentityMode === 'desktop'
           ? this.renderManagedIdentities()
           : this.renderGitIdentity()}
-        <h2>Commit Identity Display</h2>
+        <h2>{tr('Commit Identity Display')}</h2>
         <Checkbox
-          label="Show effective identity and config scope above commit message"
+          label={tr(
+            'Show effective identity and config scope above commit message'
+          )}
           value={
             this.props.showCommitAuthorInfo
               ? CheckboxValue.On
@@ -253,10 +253,11 @@ export class Git extends React.Component<IGitProps, IGitState> {
           onChange={this.onShowCommitAuthorInfoChanged}
         />
         <p className="git-settings-description">
-          Git resolves author identity from multiple config files with different
-          priorities.{' '}
+          {tr(
+            'Git resolves author identity from multiple config files with different priorities.'
+          )}{' '}
           <LinkButton uri="https://git-scm.com/docs/git-config#SCOPES">
-            Learn more about config scopes
+            {tr('Learn more about config scopes')}
           </LinkButton>
           .
         </p>
@@ -266,13 +267,17 @@ export class Git extends React.Component<IGitProps, IGitState> {
 
   private renderIdentityModeLabel = (mode: CommitIdentityMode) =>
     mode === 'git'
-      ? 'Use Git configuration'
-      : 'Use a separate identity for each account'
+      ? tr('Use Git configuration')
+      : tr('Use a separate identity for each account')
 
   private renderIdentityModeDescription = (mode: CommitIdentityMode) =>
     mode === 'git'
-      ? 'Commits use your Git name and email, including any repository-specific settings. Changes here update your global Git config, which other apps also use.'
-      : "Commits use the identity configured for the repository's assigned account. Unassigned repositories keep using Git configuration."
+      ? tr(
+          'Commits use your Git name and email, including any repository-specific settings. Changes here update your global Git config, which other apps also use.'
+        )
+      : tr(
+          "Commits use the identity configured for the repository's assigned account. Unassigned repositories keep using Git configuration."
+        )
 
   private onManageExternalApplicationsChanged = (
     event: React.FormEvent<HTMLInputElement>
@@ -284,7 +289,7 @@ export class Git extends React.Component<IGitProps, IGitState> {
     return (
       <>
         <Checkbox
-          label="Manage authorship for external applications"
+          label={tr('Manage authorship for external applications')}
           value={
             this.props.manageExternalApplications
               ? CheckboxValue.On
@@ -297,13 +302,12 @@ export class Git extends React.Component<IGitProps, IGitState> {
           id="external-authorship-description"
           className="settings-description"
         >
-          Use these identities as Git defaults for repositories tracked by
-          GitHub Desktop, including linked worktrees. Repository-specific Git
-          settings still take precedence. When off, only GitHub Desktop uses
-          these identities.
+          {tr(
+            'Use these identities as Git defaults for repositories tracked by GitHub Desktop, including linked worktrees. Repository-specific Git settings still take precedence. When off, only GitHub Desktop uses these identities.'
+          )}
         </p>
         {this.props.managedIdentities.length === 0 ? (
-          <p>Sign in to an account to configure its commit identity.</p>
+          <p>{tr('Sign in to an account to configure its commit identity.')}</p>
         ) : (
           <ul
             className="managed-identity-list"
@@ -347,7 +351,7 @@ export class Git extends React.Component<IGitProps, IGitState> {
             <div className="managed-identity-details">
               {this.props.isLoadingGitConfig ? (
                 <div className="managed-identity-primary">
-                  Loading Git configuration...
+                  {tr('Loading Git configuration...')}
                 </div>
               ) : (
                 <IdentityNameAndEmail
@@ -359,7 +363,7 @@ export class Git extends React.Component<IGitProps, IGitState> {
                 className="managed-identity-account"
                 id="git-identity-description"
               >
-                Global Git configuration
+                {tr('Global Git configuration')}
               </div>
             </div>
             <Button
@@ -370,11 +374,11 @@ export class Git extends React.Component<IGitProps, IGitState> {
               ariaControls={expanded ? 'git-identity-editor' : undefined}
               ariaLabel={
                 expanded
-                  ? 'Done editing global Git identity'
-                  : 'Edit global Git identity'
+                  ? tr('Done editing global Git identity')
+                  : tr('Edit global Git identity')
               }
             >
-              {expanded ? 'Done' : 'Edit'}
+              {expanded ? tr('Done') : tr('Edit')}
             </Button>
           </div>
           {expanded && (
@@ -410,7 +414,7 @@ export class Git extends React.Component<IGitProps, IGitState> {
     return (
       <div className="default-branch-component">
         <h2 id="default-branch-heading">
-          Default branch name for new repositories
+          {tr('Default branch name for new repositories')}
         </h2>
 
         <RefNameTextBox
@@ -422,9 +426,12 @@ export class Git extends React.Component<IGitProps, IGitState> {
         />
 
         <p id="default-branch-description" className="settings-description">
-          GitHub's default branch name is <Ref>main</Ref>. You may want to
-          change it due to different workflows, or because your integrations
-          still require the historical default branch name of <Ref>master</Ref>.
+          {tr("GitHub's default branch name is ")}
+          <Ref>main</Ref>
+          {tr(
+            '. You may want to change it due to different workflows, or because your integrations still require the historical default branch name of '
+          )}
+          <Ref>master</Ref>.
         </p>
 
         {this.renderEditGlobalGitConfigInfo()}
@@ -435,9 +442,9 @@ export class Git extends React.Component<IGitProps, IGitState> {
   private renderEditGlobalGitConfigInfo() {
     return (
       <p className="settings-description">
-        These preferences will{' '}
+        {tr('These preferences will')}{' '}
         <LinkButton onClick={this.props.onEditGlobalGitConfig}>
-          edit your global Git config file
+          {tr('edit your global Git config file')}
         </LinkButton>
         .
       </p>
@@ -497,13 +504,15 @@ function ManagedIdentityRow({
             <span className="managed-identity-login">@{login}</span>
             <span className="managed-identity-host">{host}</span>
             {signedOut && (
-              <span className="managed-identity-signed-out">Signed out</span>
+              <span className="managed-identity-signed-out">
+                {tr('Signed out')}
+              </span>
             )}
           </div>
           {invalid && !expanded && (
             <div className="managed-identity-attention">
               <Octicon symbol={octicons.stop} />
-              Needs a valid name and email
+              {tr('Needs a valid name and email')}
             </div>
           )}
         </div>
@@ -512,11 +521,14 @@ function ManagedIdentityRow({
           onClick={onToggle}
           ariaExpanded={expanded}
           ariaControls={expanded ? editorId : undefined}
-          ariaLabel={`${
-            expanded ? 'Done editing' : 'Edit'
-          } @${login} on ${host}`}
+          ariaLabel={tr(
+            '{0} @{1} on {2}',
+            expanded ? tr('Done editing') : tr('Edit'),
+            login,
+            host
+          )}
         >
-          {expanded ? 'Done' : 'Edit'}
+          {expanded ? tr('Done') : tr('Edit')}
         </Button>
       </div>
       {expanded && (
@@ -528,7 +540,7 @@ function ManagedIdentityRow({
         >
           <ManagedIdentityField
             id={`${id}-name`}
-            label="Name"
+            label={tr('Name')}
             value={name}
             overridden={identity.nameOverridden}
             error={nameError}
@@ -537,7 +549,7 @@ function ManagedIdentityRow({
           />
           <ManagedIdentityField
             id={`${id}-email`}
-            label="Email"
+            label={tr('Email')}
             value={email}
             overridden={identity.emailOverridden}
             error={emailError}
@@ -564,7 +576,7 @@ function IdentityNameAndEmail({
         tooltip={name}
         onlyWhenOverflowed={true}
       >
-        {name.trim().length > 0 ? name : 'No name'}
+        {name.trim().length > 0 ? name : tr('No name')}
       </TooltippedContent>
       <TooltippedContent
         tagName="span"
@@ -574,7 +586,7 @@ function IdentityNameAndEmail({
         tooltip={email}
         onlyWhenOverflowed={true}
       >
-        {email.trim().length > 0 ? email : 'No email'}
+        {email.trim().length > 0 ? email : tr('No email')}
       </TooltippedContent>
     </div>
   )
@@ -620,7 +632,7 @@ function ManagedIdentityField({
         </InputError>
       ) : (
         <Caption id={descriptionId}>
-          {overridden ? 'Custom' : 'From your profile'}
+          {overridden ? tr('Custom') : tr('From your profile')}
         </Caption>
       )}
     </div>

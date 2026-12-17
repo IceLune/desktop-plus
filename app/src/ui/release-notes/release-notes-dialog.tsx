@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { ReleaseNote, ReleaseSummary } from '../../models/release-notes'
 import { updateStore } from '../lib/update-store'
@@ -60,9 +61,9 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
     return (
       <div className="container">
         <div className="column">
-          {this.renderList(release.bugfixes, 'Bugfixes')}
-          {this.renderList(release.enhancements, 'Enhancements')}
-          {this.renderList(release.other, 'Other')}
+          {this.renderList(release.bugfixes, tr('Bugfixes'))}
+          {this.renderList(release.enhancements, tr('Enhancements'))}
+          {this.renderList(release.other, tr('Other'))}
         </div>
       </div>
     )
@@ -72,11 +73,11 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
     return (
       <div className="container">
         <div className="column">
-          {this.renderList(release.enhancements, 'Enhancements')}
-          {this.renderList(release.other, 'Other')}
+          {this.renderList(release.enhancements, tr('Enhancements'))}
+          {this.renderList(release.other, tr('Other'))}
         </div>
         <div className="column">
-          {this.renderList(release.bugfixes, 'Bugfixes')}
+          {this.renderList(release.bugfixes, tr('Bugfixes'))}
         </div>
       </div>
     )
@@ -101,7 +102,11 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
 
     return {
       latestVersion: `${oldestRelease.latestVersion} - ${latestRelease.latestVersion}`,
-      datePublished: `${oldestRelease.datePublished} to ${latestRelease.datePublished}`,
+      datePublished: tr(
+        '{0} to {1}',
+        oldestRelease.datePublished,
+        latestRelease.datePublished
+      ),
       enhancements: newReleases.flatMap(r => r.enhancements),
       bugfixes: newReleases.flatMap(r => r.bugfixes),
       pretext: newReleases.flatMap(r => r.pretext),
@@ -121,7 +126,7 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
         emoji={this.props.emoji}
         onMarkdownLinkClicked={this.onMarkdownLinkClicked}
         underlineLinks={this.props.underlineLinks}
-        title="Release notes generated from markdown"
+        title={tr('Release notes generated from markdown')}
       />
     )
   }
@@ -136,7 +141,7 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
     if (latestVersion === __APP_VERSION__) {
       return (
         <Button type="submit" onClick={this.onDismissed}>
-          Close
+          {tr('Close')}
         </Button>
       )
     }
@@ -145,9 +150,9 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
       <OkCancelButtonGroup
         destructive={true}
         okButtonText={
-          __DARWIN__ ? 'Install and Restart' : 'Install and restart'
+          __DARWIN__ ? tr('Install and Restart') : tr('Install and restart')
         }
-        cancelButtonText="Close"
+        cancelButtonText={tr('Close')}
       />
     )
   }
@@ -169,7 +174,10 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
 
     const dialogHeader = (
       <>
-        <span className="version">Version {latestVersion}</span>
+        <span className="version">
+          {tr('Version ')}
+          {latestVersion}
+        </span>
         <span className="date">{datePublished}</span>
       </>
     )
@@ -187,7 +195,7 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
         </DialogContent>
         <DialogFooter>
           <LinkButton onClick={this.showAllReleaseNotes}>
-            View all release notes
+            {tr('View all release notes')}
           </LinkButton>
           {this.renderButtons()}
         </DialogFooter>

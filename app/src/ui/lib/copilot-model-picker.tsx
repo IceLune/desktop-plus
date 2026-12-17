@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import memoizeOne from 'memoize-one'
 
@@ -144,7 +145,7 @@ const getListItemSubtitle = (item: ICopilotModelListItem) => {
   const modelPickerPriceCategory = getModelPickerPriceCategory(item)
   return modelPickerPriceCategory === null
     ? null
-    : `Use of credits: ${modelPickerPriceCategory}`
+    : tr('Use of credits: {0}', modelPickerPriceCategory)
 }
 
 export const getCopilotModelPickerSelectionInfo = (
@@ -169,16 +170,19 @@ export const getCopilotModelPickerSelectionInfo = (
   }
 
   const modelPickerCategory = selectedModel?.modelPickerCategory?.trim()
-  const useOfCredits = `Use of credits: ${formatModelPickerCategory(
-    modelPickerPriceCategory
-  )}`
+  const useOfCredits = tr(
+    'Use of credits: {0}',
+    formatModelPickerCategory(modelPickerPriceCategory)
+  )
 
   const summary =
     modelPickerCategory === undefined || modelPickerCategory.length === 0
       ? useOfCredits
-      : `${formatModelPickerCategoryHeader(
-          modelPickerCategory
-        )} model. ${useOfCredits}`
+      : tr(
+          '{0} model. {1}',
+          formatModelPickerCategoryHeader(modelPickerCategory),
+          useOfCredits
+        )
   const contextWindowTokenCount = getContextWindowTokenCount(
     tokenPrices.contextMax,
     selectedModel.capabilities.limits?.max_output_tokens,
@@ -223,7 +227,7 @@ const getCopilotModelAriaLabel = (item: ICopilotModelListItem) => {
 
 const getDisabledModelItem = (): ICopilotModelListItem => ({
   id: DisabledCopilotModel,
-  text: ['None (hide Copilot button)', DisabledCopilotModel],
+  text: [tr('None (hide Copilot button)'), DisabledCopilotModel],
   value: DisabledCopilotModel,
   name: 'None (hide Copilot button)',
   billing: undefined,
@@ -448,7 +452,9 @@ export class CopilotModelPicker extends React.Component<
   }
 
   private renderNoItems = () => {
-    return <div className="copilot-model-list-empty">No models found.</div>
+    return (
+      <div className="copilot-model-list-empty">{tr('No models found.')}</div>
+    )
   }
 
   private getItemAriaLabel = (item: ICopilotModelListItem) => {
@@ -479,16 +485,16 @@ export class CopilotModelPicker extends React.Component<
     )
     const buttonItem = this.getItemByValue(groups, this.props.value)
     const buttonAriaLabel = `${this.props.label}: ${
-      buttonItem === undefined ? 'None' : getCopilotModelTitle(buttonItem)
+      buttonItem === undefined ? tr('None') : getCopilotModelTitle(buttonItem)
     }`
     return (
       <PopoverDropdown
         className="copilot-model-picker"
-        contentTitle="Choose a model"
+        contentTitle={tr('Choose a model')}
         contentHeaderAccessory={
           this.props.onConfigureCustomProviders === undefined ? undefined : (
             <LinkButton onClick={this.onConfigureCustomProviders}>
-              Configure custom providers…
+              {tr('Configure custom providers…')}
             </LinkButton>
           )
         }
@@ -513,7 +519,7 @@ export class CopilotModelPicker extends React.Component<
           onSelectionChanged={this.onSelectionChanged}
           getItemAriaLabel={this.getItemAriaLabel}
           getGroupAriaLabel={this.getGroupAriaLabel}
-          placeholderText="Filter models"
+          placeholderText={tr('Filter models')}
           renderNoItems={this.renderNoItems}
         />
       </PopoverDropdown>

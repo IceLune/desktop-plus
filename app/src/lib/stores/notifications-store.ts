@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { NotificationCallback } from 'desktop-notifications/dist/notification-callback'
 import { Commit, shortenSHA } from '../../models/commit'
 import { PullRequest, getPullRequestCommitRef } from '../../models/pull-request'
@@ -198,7 +199,7 @@ export class NotificationsStore {
       return
     }
 
-    const title = `@${comment.user.login} commented on your pull request`
+    const title = tr('@{0} commented on your pull request', comment.user.login)
     const body = `${pullRequest.title} #${
       pullRequest.pullRequestNumber
     }\n${truncateWithEllipsis(comment.body, 50)}`
@@ -288,7 +289,11 @@ export class NotificationsStore {
     }
 
     const reviewVerb = getVerbForPullRequestReview(review)
-    const title = `@${review.user.login} ${reviewVerb} your pull request`
+    const title = tr(
+      '@{0} {1} your pull request',
+      review.user.login,
+      reviewVerb
+    )
     const body = `${pullRequest.title} #${
       pullRequest.pullRequestNumber
     }\n${truncateWithEllipsis(review.body, 50)}`
@@ -423,8 +428,15 @@ export class NotificationsStore {
       numberOfFailedChecks === 1 ? 'check was' : 'checks were'
 
     const shortSHA = shortenSHA(commitSHA)
-    const title = 'Pull Request checks failed'
-    const body = `${pullRequest.title} #${pullRequest.pullRequestNumber} (${shortSHA})\n${numberOfFailedChecks} ${pluralChecks} not successful.`
+    const title = tr('Pull Request checks failed')
+    const body = tr(
+      '{0} #{1} ({2})\n{3} {4} not successful.',
+      pullRequest.title,
+      pullRequest.pullRequestNumber,
+      shortSHA,
+      numberOfFailedChecks,
+      pluralChecks
+    )
     const onClick = () => {
       this.statsStore.increment('checksFailedNotificationClicked')
 

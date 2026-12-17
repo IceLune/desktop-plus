@@ -1,3 +1,5 @@
+import { LanguageContext } from '../lib/language-context'
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Account } from '../../models/account'
 import { IFilterListGroup } from '../lib/filter-list'
@@ -116,6 +118,8 @@ function findRepositoryForListItem(
 }
 
 export class CloneableRepositoryFilterList extends React.PureComponent<ICloneableRepositoryFilterListProps> {
+  public static contextType = LanguageContext
+
   /**
    * A memoized function for grouping repositories for display
    * in the FilterList. The group will not be recomputed as long
@@ -188,7 +192,7 @@ export class CloneableRepositoryFilterList extends React.PureComponent<ICloneabl
         renderPostFilter={this.renderPostFilter}
         renderPreFilter={this.props.renderPreFilter}
         onItemClick={this.props.onItemClicked ? this.onItemClick : undefined}
-        placeholderText={'Filter your repositories'}
+        placeholderText={tr('Filter your repositories')}
         getGroupAriaLabel={this.getGroupAriaLabelGetter(groups)}
       />
     )
@@ -222,7 +226,7 @@ export class CloneableRepositoryFilterList extends React.PureComponent<ICloneabl
   }
 
   private getYourRepositoriesLabel = () => {
-    return __DARWIN__ ? 'Your Repositories' : 'Your repositories'
+    return __DARWIN__ ? tr('Your Repositories') : tr('Your repositories')
   }
 
   private renderGroupHeader = (identifier: string) => {
@@ -252,13 +256,13 @@ export class CloneableRepositoryFilterList extends React.PureComponent<ICloneabl
         >
           <HighlightText text={item.text[0]} highlight={matches.title} />
         </TooltippedContent>
-        {item.archived && <div className="archived">Archived</div>}
+        {item.archived && <div className="archived">{tr('Archived')}</div>}
       </div>
     )
   }
 
   private renderPostFilter = () => {
-    const tooltip = 'Refresh the list of repositories'
+    const tooltip = tr('Refresh the list of repositories')
 
     return (
       <Button
@@ -280,7 +284,9 @@ export class CloneableRepositoryFilterList extends React.PureComponent<ICloneabl
 
     if (loading && (repositories === null || repositories.length === 0)) {
       return (
-        <div className="no-items loading">{`Loading repositories from ${account.friendlyEndpoint}…`}</div>
+        <div className="no-items loading">
+          {tr('Loading repositories from {0}…', account.friendlyEndpoint)}
+        </div>
       )
     }
 
@@ -288,7 +294,7 @@ export class CloneableRepositoryFilterList extends React.PureComponent<ICloneabl
       return (
         <div className="no-items no-results-found">
           <div>
-            Sorry, I can't find any repository matching{' '}
+            {tr("Sorry, I can't find any repository matching")}{' '}
             <Ref>{this.props.filterText}</Ref>
           </div>
         </div>
@@ -298,12 +304,14 @@ export class CloneableRepositoryFilterList extends React.PureComponent<ICloneabl
     return (
       <div className="no-items empty-repository-list">
         <div>
-          Looks like there are no repositories for{' '}
-          <Ref>{this.props.account.login}</Ref> on {account.friendlyEndpoint}.{' '}
+          {tr('Looks like there are no repositories for')}{' '}
+          <Ref>{this.props.account.login}</Ref>
+          {tr(' on ')}
+          {account.friendlyEndpoint}.{' '}
           <LinkButton onClick={this.refreshRepositories}>
-            Refresh this list
+            {tr('Refresh this list')}
           </LinkButton>{' '}
-          if you've created a repository recently.
+          {tr("if you've created a repository recently.")}
         </div>
       </div>
     )

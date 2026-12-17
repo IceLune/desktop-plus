@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { DialogContent } from '../dialog'
 import { LinkButton } from '../lib/link-button'
@@ -146,20 +147,20 @@ export class Integrations extends React.Component<
     const options = this.props.availableEditors
     return (
       <Select
-        aria-label="Custom external editor"
+        aria-label={tr('Custom external editor')}
         value={this.getSelectorValue()}
         onChange={this.onSelectedEditorChanged}
       >
         <option key={DoNotOverrideValue} value={DoNotOverrideValue}>
-          {__DARWIN__ ? 'Use Default Editor' : 'Use default editor'}
+          {__DARWIN__ ? tr('Use Default Editor') : tr('Use default editor')}
         </option>
         <option
           key={SystemDefaultProgramValue}
           value={SystemDefaultProgramValue}
         >
           {__DARWIN__
-            ? 'Use System Default Program'
-            : 'Use system default program'}
+            ? tr('Use System Default Program')
+            : tr('Use system default program')}
         </option>
         {options.map(n => (
           <option key={n} value={n}>
@@ -167,7 +168,9 @@ export class Integrations extends React.Component<
           </option>
         ))}
         <option key={CustomIntegrationValue} value={CustomIntegrationValue}>
-          {__DARWIN__ ? 'Configure Custom Editor…' : 'Configure custom editor…'}
+          {__DARWIN__
+            ? tr('Configure Custom Editor…')
+            : tr('Configure custom editor…')}
         </option>
       </Select>
     )
@@ -196,9 +199,10 @@ export class Integrations extends React.Component<
       <Row>
         <div className="no-options-found">
           <span>
-            No other editors found.{' '}
+            {tr('No other editors found.')}{' '}
             <LinkButton uri={suggestedExternalEditor.url}>
-              Install {suggestedExternalEditor.name}?
+              {tr('Install ')}
+              {suggestedExternalEditor.name}?
             </LinkButton>
           </span>
         </div>
@@ -249,7 +253,9 @@ export class Integrations extends React.Component<
         <fieldset className="advanced-section">
           <legend>
             <h2>
-              {__DARWIN__ ? 'Custom External Editor' : 'Custom external editor'}
+              {__DARWIN__
+                ? tr('Custom External Editor')
+                : tr('Custom external editor')}
             </h2>
           </legend>
           <Row>{this.renderExternalEditor()}</Row>

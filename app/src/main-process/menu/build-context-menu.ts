@@ -1,5 +1,6 @@
 import { ISerializableMenuItem } from '../../lib/menu-item'
 import { Menu, MenuItem } from 'electron'
+import { tr } from '../../lib/i18n'
 
 /**
  * Gets a value indicating whether or not two roles are considered
@@ -21,10 +22,23 @@ function getEditMenuItems(): ReadonlyArray<MenuItem> {
   // the world if we don't have edit menu items.
   const items = menu && menu.submenu ? menu.submenu.items : []
 
-  // We don't use styled inputs anywhere at the moment
-  // so let's skip this for now and when/if we do we
-  // can make it configurable from the callee
-  return items.filter(x => !roleEquals(x.role, 'pasteandmatchstyle'))
+  // Electron chooses default labels using the OS locale. Keep its ordering,
+  // role handlers and accelerators, but display the selected UI language.
+  const labels = new Map([
+    ['undo', tr('Undo')],
+    ['redo', tr('Redo')],
+    ['cut', tr('Cut')],
+    ['copy', tr('Copy')],
+    ['paste', tr('Paste')],
+    ['delete', tr('Delete')],
+    ['selectall', tr('Select All')],
+  ])
+  return items
+    .filter(x => !roleEquals(x.role, 'pasteandmatchstyle'))
+    .map(item => {
+      const label = item.role && labels.get(item.role.toLowerCase())
+      return label ? new MenuItem({ role: item.role, label }) : item
+    })
 }
 
 /**

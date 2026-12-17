@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import {
@@ -234,9 +235,10 @@ export class RefNameTextBox extends React.Component<
           id="branch-name-error"
           className="warning-helper-text"
           trackedUserInput={proposedValue}
-          ariaLiveMessage={`Error: ${proposedValue} is not a valid name.`}
+          ariaLiveMessage={tr('Error: {0} is not a valid name.', proposedValue)}
         >
-          <Ref>{proposedValue}</Ref> is not a valid name.
+          <Ref>{proposedValue}</Ref>
+          {tr(' is not a valid name.')}
         </InputError>
       )
     }
@@ -254,18 +256,21 @@ export class RefNameTextBox extends React.Component<
   }
 
   private getWarningMessageAsString(sanitizedValue: string): string {
-    return `Warning: Will be ${
-      this.props.warningMessageVerb ?? 'created '
-    } as ${sanitizedValue}. Spaces and invalid characters have been replaced by hyphens.`
+    return tr(
+      'Warning: Will be {0} as {1}. Spaces and invalid characters have been replaced by hyphens.',
+      this.props.warningMessageVerb ?? tr('created '),
+      sanitizedValue
+    )
   }
 
   private renderWarningMessage(sanitizedValue: string) {
     return (
       <>
-        Will be {this.props.warningMessageVerb ?? 'created'} as{' '}
-        <Ref>{sanitizedValue}</Ref>.{' '}
+        {tr('Will be ')}
+        {this.props.warningMessageVerb ?? tr('created')}
+        {tr(' as')} <Ref>{sanitizedValue}</Ref>.{' '}
         <span className="sr-only">
-          Spaces and invalid characters have been replaced by hyphens.
+          {tr('Spaces and invalid characters have been replaced by hyphens.')}
         </span>
       </>
     )

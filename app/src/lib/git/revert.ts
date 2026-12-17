@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { git, IGitStringExecutionOptions } from './core'
 
 import { Repository } from '../../models/repository'
@@ -77,7 +78,11 @@ export async function revertCommits(
         .map(c => `${c.shortSha} ${c.summary}`)
         .join('\n')
       throw new Error(
-        `${e.message}\n\nThe following commits were not reverted:\n${notRevertedList}`
+        tr(
+          '{0}\n\nThe following commits were not reverted:\n{1}',
+          e.message,
+          notRevertedList
+        )
       )
     }
   }

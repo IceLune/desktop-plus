@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import {
@@ -62,8 +63,10 @@ export class EditorError extends React.Component<IEditorErrorProps, {}> {
       return (
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Close"
-            cancelButtonText={__DARWIN__ ? 'Open Preferences' : 'Open options'}
+            okButtonText={tr('Close')}
+            cancelButtonText={
+              __DARWIN__ ? tr('Open Preferences') : tr('Open options')
+            }
             onCancelButtonClick={this.onShowPreferencesDialog}
           />
         </DialogFooter>
@@ -72,8 +75,8 @@ export class EditorError extends React.Component<IEditorErrorProps, {}> {
       return (
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Close"
-            cancelButtonText={`Download ${suggestedExternalEditor.name}`}
+            okButtonText={tr('Close')}
+            cancelButtonText={tr('Download {0}', suggestedExternalEditor.name)}
             onCancelButtonClick={this.onExternalLink}
           />
         </DialogFooter>
@@ -85,8 +88,8 @@ export class EditorError extends React.Component<IEditorErrorProps, {}> {
 
   public render() {
     const title = __DARWIN__
-      ? 'Unable to Open External Editor'
-      : 'Unable to open external editor'
+      ? tr('Unable to Open External Editor')
+      : tr('Unable to open external editor')
 
     return (
       <Dialog

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { SuccessBanner } from './success-banner'
 
@@ -11,8 +12,9 @@ export class SuccessfulSignIn extends React.Component<ISuccessfulSignInProps> {
   public render() {
     return (
       <SuccessBanner timeout={5000} onDismissed={this.props.onDismissed}>
-        Successfully signed in to {this.props.friendlyEndpoint} as{' '}
-        <strong>{this.props.login}</strong>.
+        {tr('Successfully signed in to ')}
+        {this.props.friendlyEndpoint}
+        {tr(' as')} <strong>{this.props.login}</strong>.
       </SuccessBanner>
     )
   }

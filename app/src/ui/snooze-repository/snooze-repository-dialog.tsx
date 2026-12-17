@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { addDays, addMonths, addWeeks } from 'date-fns'
 
@@ -30,14 +31,28 @@ export class SnoozeRepository extends React.Component<
   ISnoozeRepositoryState
 > {
   private readonly presets = [
-    { label: '1 day', onClick: () => this.usePreset(addDays(new Date(), 1)) },
-    { label: '1 week', onClick: () => this.usePreset(addWeeks(new Date(), 1)) },
     {
-      label: '2 weeks',
+      get label() {
+        return tr('1 day')
+      },
+      onClick: () => this.usePreset(addDays(new Date(), 1)),
+    },
+    {
+      get label() {
+        return tr('1 week')
+      },
+      onClick: () => this.usePreset(addWeeks(new Date(), 1)),
+    },
+    {
+      get label() {
+        return tr('2 weeks')
+      },
       onClick: () => this.usePreset(addWeeks(new Date(), 2)),
     },
     {
-      label: '1 month',
+      get label() {
+        return tr('1 month')
+      },
       onClick: () => this.usePreset(addMonths(new Date(), 1)),
     },
   ]
@@ -52,20 +67,24 @@ export class SnoozeRepository extends React.Component<
     return (
       <Dialog
         id="snooze-repository"
-        title={__DARWIN__ ? 'Snooze Repository' : 'Snooze repository'}
+        title={__DARWIN__ ? tr('Snooze Repository') : tr('Snooze repository')}
         ariaDescribedBy="snooze-repository-description"
         onDismissed={this.props.onDismissed}
         onSubmit={this.snooze}
       >
         <DialogContent>
           <p id="snooze-repository-description">
-            Snooze the repository "{nameOf(this.props.repository)}" until the
-            chosen date. Until then, it will be hidden from the repository list
-            and won't be refreshed in the background.
+            {tr('Snooze the repository "')}
+            {nameOf(this.props.repository)}
+            {tr(
+              '" until the chosen date. Until then, it will be hidden from the repository list and won\'t be refreshed in the background.'
+            )}
           </p>
           <Row>
             <div className="text-box-component">
-              <label htmlFor="snooze-repository-until">Snooze until</label>
+              <label htmlFor="snooze-repository-until">
+                {tr('Snooze until')}
+              </label>
               <input
                 id="snooze-repository-until"
                 type="datetime-local"
@@ -87,7 +106,7 @@ export class SnoozeRepository extends React.Component<
 
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Snooze"
+            okButtonText={tr('Snooze')}
             okButtonDisabled={this.getUntil() === null}
           />
         </DialogFooter>

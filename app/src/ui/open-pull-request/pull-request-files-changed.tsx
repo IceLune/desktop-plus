@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import * as Path from 'path'
 import { IDiff, ImageDiffType } from '../../models/diff'
@@ -144,16 +145,16 @@ export class PullRequestFilesChanged extends React.Component<
     switch (gitHubRepository.type) {
       case 'github':
         return gitHubRepository.endpoint !== getDotComAPIEndpoint()
-          ? 'View on GitHub Enterprise'
-          : 'View on GitHub'
+          ? tr('View on GitHub Enterprise')
+          : tr('View on GitHub')
       case 'bitbucket':
-        return 'View on Bitbucket'
+        return tr('View on Bitbucket')
       case 'gitlab':
-        return 'View on GitLab'
+        return tr('View on GitLab')
       case 'forgejo':
-        return `View on ${getForgejoName(gitHubRepository.endpoint)}`
+        return tr('View on {0}', getForgejoName(gitHubRepository.endpoint))
       case 'gitea':
-        return 'View on Gitea'
+        return tr('View on Gitea')
       default:
         assertNever(
           gitHubRepository.type,
@@ -197,8 +198,8 @@ export class PullRequestFilesChanged extends React.Component<
       showContextualMenu([
         {
           label: __DARWIN__
-            ? 'File Does Not Exist on Disk'
-            : 'File does not exist on disk',
+            ? tr('File Does Not Exist on Disk')
+            : tr('File does not exist on disk'),
           enabled: false,
         },
       ])
@@ -210,12 +211,12 @@ export class PullRequestFilesChanged extends React.Component<
     const canOpenWithDefaultProgram = getDefaultFileAction(fullPath) === 'open'
     const openInExternalEditor =
       externalEditorLabel !== undefined
-        ? `Open in ${externalEditorLabel}`
-        : DefaultEditorLabel
+        ? tr('Open in {0}', externalEditorLabel)
+        : tr(DefaultEditorLabel)
 
     const items: IMenuItem[] = [
       {
-        label: RevealInFileManagerLabel,
+        label: tr(RevealInFileManagerLabel),
         action: () => revealInFileManager(repository, file.path),
         enabled: fileExistsOnDisk,
       },
@@ -225,17 +226,17 @@ export class PullRequestFilesChanged extends React.Component<
         enabled: fileExistsOnDisk,
       },
       {
-        label: OpenWithDefaultProgramLabel,
+        label: tr(OpenWithDefaultProgramLabel),
         action: () => this.onOpenFile(file.path),
         enabled: canOpenWithDefaultProgram && fileExistsOnDisk,
       },
       { type: 'separator' },
       {
-        label: CopyFilePathLabel,
+        label: tr(CopyFilePathLabel),
         action: () => dispatcher.copyPathToClipboard(fullPath),
       },
       {
-        label: CopyRelativeFilePathLabel,
+        label: tr(CopyRelativeFilePathLabel),
         action: () => dispatcher.copyPathToClipboard(Path.normalize(file.path)),
       },
       { type: 'separator' },
@@ -247,7 +248,7 @@ export class PullRequestFilesChanged extends React.Component<
     items.push({
       label: gitHubRepository
         ? this.getViewOnGitHubLabel(gitHubRepository)
-        : 'No remote',
+        : tr('No remote'),
       action: () => this.onViewOnGitHub(file),
       enabled: nonLocalCommitSHA !== null && gitHubRepository !== null,
     })
@@ -283,7 +284,7 @@ export class PullRequestFilesChanged extends React.Component<
     return (
       <div className="files-changed-header">
         <div className="commits-displayed">
-          Showing changes from all commits
+          {tr('Showing changes from all commits')}
         </div>
         <DiffOptions
           isInteractiveDiff={false}
@@ -311,7 +312,7 @@ export class PullRequestFilesChanged extends React.Component<
         maximumWidth={fileListWidth.max}
         onResize={this.onFileListResize}
         onReset={this.onFileListSizeReset}
-        description="Pull request file list"
+        description={tr('Pull request file list')}
       >
         <FileList
           files={files}

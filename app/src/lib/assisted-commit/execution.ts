@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import {
   IAssistedCommitSnapshot,
   IValidatedAssistedCommitPlan,
@@ -78,7 +79,9 @@ export async function executeAssistedCommitRun(
   ) {
     throw new AssistedCommitError(
       'selection-changed',
-      'The first-click commit request changed. Review your selection and try again.'
+      tr(
+        'The first-click commit request changed. Review your selection and try again.'
+      )
     )
   }
   if (request.intent !== undefined) {
@@ -96,7 +99,9 @@ export async function executeAssistedCommitRun(
     if (!arrayEquals(run.inputVersions, verifiedVersions)) {
       throw new AssistedCommitError(
         'selection-changed',
-        'Selected files changed after the first-click request. Review and reselect current changes.'
+        tr(
+          'Selected files changed after the first-click request. Review and reselect current changes.'
+        )
       )
     }
     await context.assertFreshInputs(run)
@@ -104,7 +109,9 @@ export async function executeAssistedCommitRun(
   context.assertInputs(run)
   if (!(await context.copilot.isAssistedCommitRuntimeAvailable())) {
     throw new Error(
-      'Copilot runtime is unavailable. Restart GitHub Desktop or reinstall it before trying assisted commits.'
+      tr(
+        'Copilot runtime is unavailable. Restart GitHub Desktop or reinstall it before trying assisted commits.'
+      )
     )
   }
   await context.assertFreshInputs(run)
@@ -115,7 +122,7 @@ export async function executeAssistedCommitRun(
       await selections.certifyUncaptured(run)
       throw new AssistedCommitError(
         'cancelled',
-        'Assisted commit consent was declined'
+        tr('Assisted commit consent was declined')
       )
     }
   }
@@ -166,7 +173,7 @@ export async function executeAssistedCommitRun(
                 snapshot,
                 createSingleAssistedCommitPlan(snapshot, {
                   reason: 'empty-selection',
-                  title: 'Empty commit',
+                  title: tr('Empty commit'),
                 }),
                 options
               )
@@ -177,7 +184,9 @@ export async function executeAssistedCommitRun(
                   const account = run.account
                   if (account === undefined) {
                     throw new Error(
-                      'Sign in to an account with Copilot for Desktop enabled'
+                      tr(
+                        'Sign in to an account with Copilot for Desktop enabled'
+                      )
                     )
                   }
                   const response = await withoutRepositoryGitAccess(() =>
@@ -244,7 +253,7 @@ export async function executeAssistedCommitRun(
             ) {
               throw new AssistedCommitError(
                 'commit-failed',
-                'A commit hook changed the required Empty commit title'
+                tr('A commit hook changed the required Empty commit title')
               )
             }
             if (
@@ -269,7 +278,9 @@ export async function executeAssistedCommitRun(
               ) {
                 throw new AssistedCommitError(
                   'unsafe-plan',
-                  'The created commit message, author or committer does not meet repository rules'
+                  tr(
+                    'The created commit message, author or committer does not meet repository rules'
+                  )
                 )
               }
             }
@@ -343,7 +354,9 @@ async function validateAssistedCommitMessages(
   ) {
     throw new AssistedCommitError(
       'unsafe-plan',
-      "The commit author, committer or branch does not meet this repository's rules"
+      tr(
+        "The commit author, committer or branch does not meet this repository's rules"
+      )
     )
   }
   for (const [index, commit] of checked.plan.commits.entries()) {
@@ -352,7 +365,10 @@ async function validateAssistedCommitMessages(
     if (rules.commitMessagePatterns.getFailedRules(message).status === 'fail') {
       throw new AssistedCommitError(
         'unsafe-plan',
-        `The generated commit message "${commit.title}" does not meet this repository's rules`
+        tr(
+          'The generated commit message "{0}" does not meet this repository\'s rules',
+          commit.title
+        )
       )
     }
   }
@@ -366,7 +382,7 @@ export async function recordAssistedCommitStats(
   const plan = run.plan
   const snapshot = run.snapshot
   if (plan === undefined || snapshot === undefined) {
-    throw new Error('Completed assisted commit run has no validated plan')
+    throw new Error(tr('Completed assisted commit run has no validated plan'))
   }
   for (const commit of plan.plan.commits) {
     const partialIds = new Set(

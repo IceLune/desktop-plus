@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
@@ -170,14 +171,17 @@ export class CICheckRunRerunDialog extends React.Component<
       this.props.checkRuns.length === 1 ? (
         <strong>{this.props.checkRuns[0].name}</strong>
       ) : (
-        'these workflows'
+        tr('these workflows')
       )
-    const dependentAdj = this.props.checkRuns.length === 1 ? 'its' : 'their'
+    const dependentAdj =
+      this.props.checkRuns.length === 1 ? tr('its') : tr('their')
 
     return (
       <div className="re-run-dependents-message">
-        A new attempt of {name} will be started, including all of {dependentAdj}{' '}
-        dependents:
+        {tr('A new attempt of ')}
+        {name}
+        {tr(' will be started, including all of ')}
+        {dependentAdj} {tr('dependents:')}
       </div>
     )
   }
@@ -194,19 +198,25 @@ export class CICheckRunRerunDialog extends React.Component<
     const verb = this.state.nonRerunnable.length !== 1 ? 'are' : 'is'
     const warningPrefix =
       this.state.rerunnable.length === 0
-        ? `There are no ${
-            this.props.failedOnly ? 'failed ' : ''
-          }checks that can be re-run`
-        : `There ${verb} ${this.state.nonRerunnable.length} ${
-            this.props.failedOnly ? 'failed ' : ''
-          }${pluralize} that cannot be re-run`
+        ? tr(
+            'There are no {0}checks that can be re-run',
+            this.props.failedOnly ? tr('failed ') : ''
+          )
+        : tr(
+            'There {0?} {1} {2}{3?} that cannot be re-run',
+            verb,
+            this.state.nonRerunnable.length,
+            this.props.failedOnly ? tr('failed ') : '',
+            pluralize
+          )
     return (
       <div className="non-re-run-info warning-helper-text">
         <Octicon symbol={octicons.alert} />
 
-        {`${warningPrefix}. A check run cannot be re-run if the check is more than one month old,
-          the check or its dependent has not completed, or the check is not configured to be
-          re-run.`}
+        {tr(
+          '{0}. A check run cannot be re-run if the check is more than one month old,\n          the check or its dependent has not completed, or the check is not configured to be\n          re-run.',
+          warningPrefix
+        )}
       </div>
     )
   }
@@ -218,14 +228,14 @@ export class CICheckRunRerunDialog extends React.Component<
 
     let descriptor = ''
     if (showDescriptor && checkRuns.length === 1) {
-      descriptor = __DARWIN__ ? 'Single ' : 'single '
+      descriptor = __DARWIN__ ? tr('Single ') : tr('single ')
     }
 
     if (showDescriptor && failedOnly) {
-      descriptor = __DARWIN__ ? 'Failed ' : 'failed '
+      descriptor = __DARWIN__ ? tr('Failed ') : tr('failed ')
     }
 
-    return `Re-run ${descriptor}${c}heck${s}`
+    return tr('Re-run {0}{1?}heck{2?}', descriptor, c, s)
   }
 
   private renderDialogContent = () => {
@@ -233,9 +243,9 @@ export class CICheckRunRerunDialog extends React.Component<
       return (
         <div className="loading-rerun-checks">
           <img src={BlankSlateImage} className="blankslate-image" alt="" />
-          <div className="title">Please wait</div>
+          <div className="title">{tr('Please wait')}</div>
           <div className="call-to-action">
-            Determining which checks can be re-run.
+            {tr('Determining which checks can be re-run.')}
           </div>
         </div>
       )

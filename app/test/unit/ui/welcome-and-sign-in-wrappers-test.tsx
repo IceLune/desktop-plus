@@ -14,6 +14,7 @@ import {
 import type { Dispatcher } from '../../../src/ui/dispatcher'
 import { ConfigureGit } from '../../../src/ui/welcome/configure-git'
 import { SignInEnterprise } from '../../../src/ui/welcome/sign-in-enterprise'
+import { Start } from '../../../src/ui/welcome/start'
 import { SignIn } from '../../../src/ui/lib/sign-in'
 import { SignIn as SignInDialog } from '../../../src/ui/sign-in/sign-in'
 import { PopupType } from '../../../src/models/popup'
@@ -96,6 +97,23 @@ function createConfirmationState(): IAuthenticationState {
 }
 
 describe('welcome and sign-in wrappers', () => {
+  it('shows browser sign-in errors and cancels pending attempts', () => {
+    const dispatcher = new TestDispatcher()
+    const props = { advance: () => {}, dispatcher: toDispatcher(dispatcher) }
+    const view = render(
+      <Start
+        {...props}
+        loadingBrowserAuth={false}
+        browserAuthError={new Error('Callback unavailable')}
+      />
+    )
+    assert.equal(screen.getByRole('alert').textContent, 'Callback unavailable')
+    view.rerender(<Start {...props} loadingBrowserAuth={true} />)
+    assert.equal(screen.queryByRole('alert'), null)
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    assert.equal(dispatcher.resetCount, 1)
+  })
+
   it('only closes the sign-in popup on success, even after the callback closed both nested dialogs', t => {
     const dispatcher = new TestDispatcher()
     const popupStack = [

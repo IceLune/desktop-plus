@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Branch, BranchType } from '../../models/branch'
@@ -127,11 +128,13 @@ export class AddWorktreeDialog extends React.Component<
         <p className="branch-status-hint">
           {branch.type === BranchType.Remote ? (
             <>
-              Will check out remote branch <Ref>{effectiveName}</Ref>.
+              {tr('Will check out remote branch ')}
+              <Ref>{effectiveName}</Ref>.
             </>
           ) : (
             <>
-              Will check out existing branch <Ref>{effectiveName}</Ref>.
+              {tr('Will check out existing branch ')}
+              <Ref>{effectiveName}</Ref>.
             </>
           )}
         </p>
@@ -147,7 +150,8 @@ export class AddWorktreeDialog extends React.Component<
 
     return (
       <div id="add-worktree-path-msg">
-        Worktree will be created at <Ref>{fullPath}</Ref>.
+        {tr('Worktree will be created at ')}
+        <Ref>{fullPath}</Ref>.
       </div>
     )
   }
@@ -162,7 +166,7 @@ export class AddWorktreeDialog extends React.Component<
     return (
       <Dialog
         id="add-worktree"
-        title={__DARWIN__ ? 'Add Worktree' : 'Add worktree'}
+        title={__DARWIN__ ? tr('Add Worktree') : tr('Add worktree')}
         loading={this.state.creating}
         onSubmit={this.onSubmit}
         onDismissed={this.props.onDismissed}
@@ -174,14 +178,14 @@ export class AddWorktreeDialog extends React.Component<
             }
             onFullPathChanged={this.onFullPathChanged}
             onNameChanged={this.onWorktreeNameChanged}
-            nameLabel={__DARWIN__ ? 'Worktree Name' : 'Worktree name'}
-            namePlaceholder="worktree name"
-            pathPlaceholder="worktree path"
+            nameLabel={__DARWIN__ ? tr('Worktree Name') : tr('Worktree name')}
+            namePlaceholder={tr('worktree name')}
+            pathPlaceholder={tr('worktree path')}
           />
 
           <Row>
             <RefNameTextBox
-              label={__DARWIN__ ? 'Branch Name' : 'Branch name'}
+              label={__DARWIN__ ? tr('Branch Name') : tr('Branch name')}
               placeholder={branchPlaceholder}
               initialValue={this.state.branchName}
               onValueChange={this.onBranchNameChanged}
@@ -196,7 +200,9 @@ export class AddWorktreeDialog extends React.Component<
         <DialogFooter>
           {this.renderPathMessage()}
           <OkCancelButtonGroup
-            okButtonText={__DARWIN__ ? 'Create Worktree' : 'Create worktree'}
+            okButtonText={
+              __DARWIN__ ? tr('Create Worktree') : tr('Create worktree')
+            }
             okButtonDisabled={disabled}
           />
         </DialogFooter>

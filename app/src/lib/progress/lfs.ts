@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { getTempFilePath } from '../file-system'
 import { IGitProgress, IGitProgressInfo, IGitOutput } from './git'
 import { formatBytes } from '../../ui/lib/bytes'
@@ -103,7 +104,14 @@ export class GitLFSProgressParser {
       total: totalEstimated,
       percent: 0,
       done: false,
-      text: `${verb} ${fileName} (${finishedFiles} out of an estimated ${fileCount} completed, ${transferProgress})`,
+      text: tr(
+        '{0} {1} ({2} out of an estimated {3} completed, {4})',
+        verb,
+        fileName,
+        finishedFiles,
+        fileCount,
+        transferProgress
+      ),
     }
 
     return {
@@ -116,13 +124,13 @@ export class GitLFSProgressParser {
   private directionToHumanFacingVerb(direction: string): string {
     switch (direction) {
       case 'download':
-        return 'Downloading'
+        return tr('Downloading')
       case 'upload':
-        return 'Uploading'
+        return tr('Uploading')
       case 'checkout':
-        return 'Checking out'
+        return tr('Checking out')
       default:
-        return 'Downloading'
+        return tr('Downloading')
     }
   }
 }

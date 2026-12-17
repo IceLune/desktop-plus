@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import * as React from 'react'
 
 import { UiView } from './ui-view'
@@ -80,14 +81,14 @@ export class MissingRepository extends React.Component<
     if (!isPathUnsafe) {
       buttons.push(
         <Button key="locate" onClick={this.locate} type="submit">
-          Locate…
+          {tr('Locate…')}
         </Button>
       )
 
       if (this.canCloneAgain()) {
         buttons.push(
           <Button key="clone-again" onClick={this.cloneAgain}>
-            Clone Again
+            {tr('Clone Again')}
           </Button>
         )
       }
@@ -100,14 +101,14 @@ export class MissingRepository extends React.Component<
           disabled={this.state.isTrustingPath}
         >
           {this.state.isTrustingPath && <Loading />}
-          {__DARWIN__ ? 'Trust Repository' : 'Trust repository'}
+          {__DARWIN__ ? tr('Trust Repository') : tr('Trust repository')}
         </Button>
       )
     }
 
     buttons.push(
       <Button key="remove" onClick={this.remove}>
-        Remove
+        {tr('Remove')}
       </Button>
     )
 
@@ -116,17 +117,21 @@ export class MissingRepository extends React.Component<
         <UiView id="missing-repository-view">
           <div className="title-container">
             <div className="title">
-              {this.props.repository.name} is potentially unsafe
+              {this.props.repository.name}
+              {tr(' is potentially unsafe')}
             </div>
             <div className="details">
               <p>
-                The Git repository at <Ref>{unsafePath}</Ref> appears to be
-                owned by another user on your machine. Adding untrusted
-                repositories may automatically execute files in the repository.
+                {tr('The Git repository at ')}
+                <Ref>{unsafePath}</Ref>
+                {tr(
+                  ' appears to be owned by another user on your machine. Adding untrusted repositories may automatically execute files in the repository.'
+                )}
               </p>
               <p>
-                If you trust the owner of the directory you can add an exception
-                for this directory in order to continue.
+                {tr(
+                  'If you trust the owner of the directory you can add an exception for this directory in order to continue.'
+                )}
               </p>
             </div>
           </div>
@@ -139,11 +144,16 @@ export class MissingRepository extends React.Component<
     return (
       <UiView id="missing-repository-view">
         <div className="title-container">
-          <div className="title">Can't find "{this.props.repository.name}"</div>
+          <div className="title">
+            {tr('Can\'t find "')}
+            {this.props.repository.name}"
+          </div>
           <div className="details">
-            It was last seen at{' '}
+            {tr('It was last seen at')}{' '}
             <span className="path">{this.props.repository.path}</span>.{' '}
-            <LinkButton onClick={this.checkAgain}>Check&nbsp;again.</LinkButton>
+            <LinkButton onClick={this.checkAgain}>
+              {tr('Check&nbsp;again.')}
+            </LinkButton>
           </div>
         </div>
 

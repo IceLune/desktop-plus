@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { git, IGitStringExecutionOptions } from './core'
 import { ICloneProgress } from '../../models/progress'
 import { CloneOptions } from '../../models/clone-options'
@@ -189,14 +190,20 @@ export async function clone(
   )
   if (unsupportedProtocol !== undefined) {
     throw new Error(
-      `The "${unsupportedProtocol}" transport is not supported for cloning in ${__APP_NAME__}.`
+      tr(
+        'The "{0}" transport is not supported for cloning in {1}.',
+        unsupportedProtocol,
+        __APP_NAME__
+      )
     )
   }
 
   if (isClonePathSensitive(path)) {
     throw new Error(
-      `The clone destination "${path}" targets a sensitive system location. ` +
-        'Cloning into this directory is not allowed.'
+      tr(
+        'The clone destination "{0}" targets a sensitive system location. ',
+        path
+      ) + tr('Cloning into this directory is not allowed.')
     )
   }
 
@@ -250,7 +257,7 @@ async function cloneCore(
   if (progressCallback) {
     args.push('--progress')
 
-    const title = `Cloning into ${path}`
+    const title = tr('Cloning into {0}', path)
     const kind = 'clone'
 
     opts = await executionOptionsWithProgress(

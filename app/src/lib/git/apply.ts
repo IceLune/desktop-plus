@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { git } from './core'
 import {
   WorkingDirectoryFileChange,
@@ -74,11 +75,14 @@ export async function applyPatchToIndex(
       case DiffType.Submodule:
       case DiffType.Image:
         throw new Error(
-          `Can't create partial commit in binary file: ${file.path}`
+          tr("Can't create partial commit in binary file: {0}", file.path)
         )
       case DiffType.Unrenderable:
         throw new Error(
-          `File diff is too large to generate a partial commit: ${file.path}`
+          tr(
+            'File diff is too large to generate a partial commit: {0}',
+            file.path
+          )
         )
       default:
         assertNever(diff, `Unknown diff kind: ${kind}`)

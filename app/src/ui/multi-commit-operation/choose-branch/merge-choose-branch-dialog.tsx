@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import React from 'react'
 import { getAheadBehind, revSymmetricDifference } from '../../../lib/git'
 import { determineMergeability } from '../../../lib/git/merge-tree'
@@ -90,11 +91,13 @@ export class MergeChooseBranchDialog extends React.Component<
     )
     const squashPrefix =
       this.props.operation === MultiCommitOperationKind.Squash
-        ? 'Squash and '
+        ? tr('Squash and ')
         : null
     return (
       <>
-        {squashPrefix}Merge into <strong>{truncatedName}</strong>
+        {squashPrefix}
+        {tr('Merge into ')}
+        <strong>{truncatedName}</strong>
       </>
     )
   }
@@ -172,7 +175,7 @@ export class MergeChooseBranchDialog extends React.Component<
   }
 
   private renderLoadingMergeMessage() {
-    return <>Checking for ability to merge automatically...</>
+    return <>{tr('Checking for ability to merge automatically...')}</>
   }
 
   private renderCleanMergeMessage(
@@ -185,19 +188,20 @@ export class MergeChooseBranchDialog extends React.Component<
         <React.Fragment>
           <strong>{currentBranch.name}</strong>
           {` `}
-          is already up to date with <strong>{branch.name}</strong>
+          {tr('is already up to date with ')}
+          <strong>{branch.name}</strong>
         </React.Fragment>
       )
     }
 
-    const pluralized = commitCount === 1 ? 'commit' : 'commits'
+    const pluralized = commitCount === 1 ? tr('commit') : tr('commits')
     return (
       <React.Fragment>
-        This will merge
+        {tr('This will merge')}
         <strong>{` ${formatNumber(commitCount)} ${pluralized}`}</strong>
-        {` from `}
+        {tr(' from ')}
         <strong>{branch.name}</strong>
-        {` into `}
+        {tr(' into ')}
         <strong>{currentBranch.name}</strong>
       </React.Fragment>
     )
@@ -206,7 +210,7 @@ export class MergeChooseBranchDialog extends React.Component<
   private renderInvalidMergeMessage() {
     return (
       <React.Fragment>
-        Unable to merge unrelated histories in this repository
+        {tr('Unable to merge unrelated histories in this repository')}
       </React.Fragment>
     )
   }
@@ -216,14 +220,16 @@ export class MergeChooseBranchDialog extends React.Component<
     currentBranch: Branch,
     count: number
   ) {
-    const pluralized = count === 1 ? 'file' : 'files'
+    const pluralized = count === 1 ? tr('file') : tr('files')
     return (
       <React.Fragment>
-        There will be
-        <strong>{` ${formatNumber(count)} conflicted ${pluralized}`}</strong>
-        {` when merging `}
+        {tr('There will be')}
+        <strong>
+          {tr(' {0} conflicted {1?}', formatNumber(count), pluralized)}
+        </strong>
+        {tr(' when merging ')}
         <strong>{branch.name}</strong>
-        {` into `}
+        {tr(' into ')}
         <strong>{currentBranch.name}</strong>
       </React.Fragment>
     )

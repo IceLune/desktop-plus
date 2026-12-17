@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { IRemote } from '../../models/remote'
 import { TextBox } from '../lib/text-box'
@@ -34,29 +35,29 @@ export class Remote extends React.Component<IRemoteProps, {}> {
       <>
         <div className="config-row">
           <TextBox
-            placeholder="Remote URL"
+            placeholder={tr('Remote URL')}
             label={
               __DARWIN__
-                ? `Primary Remote Repository (${remote.name}) URL`
-                : `Primary remote repository (${remote.name}) URL`
+                ? tr('Primary Remote Repository ({0}) URL', remote.name)
+                : tr('Primary remote repository ({0}) URL', remote.name)
             }
             value={remote.url}
             onValueChanged={this.props.onRemoteUrlChanged}
           />
         </div>
         <div className="config-row">
-          <p>Override the remote's default branch</p>
+          <p>{tr("Override the remote's default branch")}</p>
           <TextBox
-            placeholder="Default branch"
+            placeholder={tr('Default branch')}
             value={defaultBranch}
             onValueChanged={this.props.onDefaultBranchChanged}
           />
         </div>
         <div className="config-row">
           <TextBox
-            placeholder="Endpoint"
+            placeholder={tr('Endpoint')}
             readOnly={true}
-            label="API Endpoint"
+            label={tr('API Endpoint')}
             value={endpoint}
           />
         </div>

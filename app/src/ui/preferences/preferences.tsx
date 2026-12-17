@@ -1,3 +1,4 @@
+import { getLanguagePreference, LanguagePreference, tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Account, isDotComAccount, isSameAccount } from '../../models/account'
 import { PreferencesTab } from '../../models/preferences'
@@ -158,6 +159,7 @@ interface IPreferencesProps {
 }
 
 interface IPreferencesState {
+  readonly language?: LanguagePreference
   readonly commitIdentityMode: CommitIdentityMode
   readonly manageExternalApplications: boolean
   readonly commitIdentityEdits: ReadonlyArray<ICommitIdentityEdit>
@@ -479,7 +481,7 @@ export class Preferences extends React.Component<
     return (
       <Dialog
         id="preferences"
-        title={__DARWIN__ ? 'Settings' : 'Options'}
+        title={__DARWIN__ ? tr('Settings') : tr('Options')}
         onDismissed={this.onCancel}
         onSubmit={this.onSave}
       >
@@ -492,11 +494,11 @@ export class Preferences extends React.Component<
           >
             <span id={this.getTabId(PreferencesTab.Accounts)}>
               <Octicon className="icon" symbol={octicons.home} />
-              Accounts
+              {tr('Accounts')}
             </span>
             <span id={this.getTabId(PreferencesTab.Integrations)}>
               <Octicon className="icon" symbol={octicons.person} />
-              Integrations
+              {tr('Integrations')}
             </span>
             <span id={this.getTabId(PreferencesTab.Copilot)}>
               <Octicon className="icon" symbol={octicons.copilot} />
@@ -508,23 +510,23 @@ export class Preferences extends React.Component<
             </span>
             <span id={this.getTabId(PreferencesTab.Appearance)}>
               <Octicon className="icon" symbol={octicons.paintbrush} />
-              Appearance
+              {tr('Appearance')}
             </span>
             <span id={this.getTabId(PreferencesTab.Notifications)}>
               <Octicon className="icon" symbol={octicons.bell} />
-              Notifications
+              {tr('Notifications')}
             </span>
             <span id={this.getTabId(PreferencesTab.Prompts)}>
               <Octicon className="icon" symbol={octicons.question} />
-              Prompts
+              {tr('Prompts')}
             </span>
             <span id={this.getTabId(PreferencesTab.Advanced)}>
               <Octicon className="icon" symbol={octicons.gear} />
-              Advanced
+              {tr('Advanced')}
             </span>
             <span id={this.getTabId(PreferencesTab.Accessibility)}>
               <Octicon className="icon" symbol={octicons.accessibility} />
-              Accessibility
+              {tr('Accessibility')}
             </span>
           </TabBar>
 
@@ -795,6 +797,8 @@ export class Preferences extends React.Component<
       case PreferencesTab.Appearance:
         View = (
           <Appearance
+            language={this.state.language ?? getLanguagePreference()}
+            onLanguageChanged={this.onLanguageChanged}
             selectedTheme={this.props.selectedTheme}
             onSelectedThemeChanged={this.onSelectedThemeChanged}
             selectedTabSize={this.props.selectedTabSize}
@@ -1063,7 +1067,7 @@ export class Preferences extends React.Component<
       committerNameEdited: true,
       disallowedCharactersMessage: gitAuthorNameIsValid(committerName)
         ? null
-        : InvalidGitAuthorNameMessage,
+        : tr(InvalidGitAuthorNameMessage),
     })
   }
 
@@ -1137,6 +1141,10 @@ export class Preferences extends React.Component<
     branchPresetScript: ICustomIntegration
   ) => {
     this.setState({ branchPresetScript })
+  }
+
+  private onLanguageChanged = (language: LanguagePreference) => {
+    this.setState({ language })
   }
 
   private onSelectedThemeChanged = (theme: ApplicationTheme) => {
@@ -1274,7 +1282,7 @@ export class Preferences extends React.Component<
     return (
       <DialogFooter>
         <OkCancelButtonGroup
-          okButtonText="Save"
+          okButtonText={tr('Save')}
           okButtonDisabled={hasDisabledError}
         />
       </DialogFooter>
@@ -1334,8 +1342,8 @@ export class Preferences extends React.Component<
       this.setState({
         selectedIndex: PreferencesTab.Integrations,
         copilotAppPathError: __DARWIN__
-          ? 'Choose the GitHub Copilot application (.app).'
-          : 'Choose the GitHub Copilot executable (github.exe).',
+          ? tr('Choose the GitHub Copilot application (.app).')
+          : tr('Choose the GitHub Copilot executable (github.exe).'),
       })
       return
     }
@@ -1600,6 +1608,19 @@ export class Preferences extends React.Component<
 
     if (this.state.preferAbsoluteDates !== undefined) {
       dispatcher.setPreferAbsoluteDates(this.state.preferAbsoluteDates)
+    }
+
+    const { language } = this.state
+    if (language !== undefined && language !== getLanguagePreference()) {
+      try {
+        await dispatcher.setLanguage(language)
+      } catch (error) {
+        log.error('Failed to save language preference', error)
+        dispatcher.postError(
+          new Error(tr('Failed to save language preference.'))
+        )
+        return
+      }
     }
 
     this.props.onDismissed()

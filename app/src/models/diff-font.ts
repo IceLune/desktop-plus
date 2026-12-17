@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { getInstalledMonospaceFontFamilies } from '../lib/fonts/monospace-font-filter'
 
 export type DiffFontFamily = string
@@ -23,7 +24,7 @@ function getFontFamilyName(fontFamily: DiffFontFamily): string | null {
 
 export function getDiffFontFamilyLabel(fontFamily: DiffFontFamily) {
   const name = getFontFamilyName(fontFamily)
-  return name === null ? 'Default monospace' : name
+  return name === null ? tr('Default monospace') : name
 }
 
 export function getDiffFontFamilyCssValue(fontFamily: DiffFontFamily) {

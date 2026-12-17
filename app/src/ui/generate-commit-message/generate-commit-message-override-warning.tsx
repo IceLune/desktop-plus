@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Repository } from '../../models/repository'
 import { WorkingDirectoryFileChange } from '../../models/status'
@@ -47,7 +48,7 @@ export class GenerateCommitMessageOverrideWarning extends React.Component<
 
     return (
       <Dialog
-        title="Commit message override"
+        title={tr('Commit message override')}
         id="generate-commit-message-override-warning"
         type="warning"
         onDismissed={this.props.onDismissed}
@@ -57,23 +58,24 @@ export class GenerateCommitMessageOverrideWarning extends React.Component<
       >
         <DialogContent>
           <Row id="generate-commit-message-override-warning-body">
-            The commit message you have entered will be overridden by the
-            generated commit message.
+            {tr(
+              'The commit message you have entered will be overridden by the generated commit message.'
+            )}
           </Row>
           {this.props.showCopilotInstructionsTip ? (
             <Row>
               <p id="generate-commit-message-override-warning-tip">
-                Tip: You can use{' '}
+                {tr('Tip: You can use')}{' '}
                 <LinkButton uri="https://gh.io/desktop-copilot-custom-instructions">
-                  Copilot Instructions
+                  {tr('Copilot Instructions')}
                 </LinkButton>{' '}
-                to customize how commit messages are generated.
+                {tr('to customize how commit messages are generated.')}
               </p>
             </Row>
           ) : null}
           <Row>
             <Checkbox
-              label="Do not show this message again"
+              label={tr('Do not show this message again')}
               value={
                 this.state.confirmCommitMessageOverride
                   ? CheckboxValue.Off
@@ -84,7 +86,10 @@ export class GenerateCommitMessageOverrideWarning extends React.Component<
           </Row>
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup destructive={true} okButtonText="Override" />
+          <OkCancelButtonGroup
+            destructive={true}
+            okButtonText={tr('Override')}
+          />
         </DialogFooter>
       </Dialog>
     )

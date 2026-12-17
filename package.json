@@ -8,6 +8,10 @@
   "description": "Desktop Plus build dependencies",
   "scripts": {
     "cli": "ts-node app/src/cli/main.ts",
+    "i18n:scan": "node script/i18n.mjs",
+    "i18n:check": "node script/i18n.mjs --check",
+    "i18n:report": "node script/i18n.mjs --report",
+    "i18n:test": "cross-env NODE_OPTIONS=--no-experimental-webstorage node script/test.mjs --test-concurrency=2 app/test/unit/i18n-test.ts app/test/unit/preview-test.ts app/test/unit/ui/appearance-test.tsx app/test/unit/repo-rules-test.ts app/test/unit/copilot-error-test.ts app/test/unit/ipc-contract-test.ts app/test/unit/main-process",
     "check:eslint": "tsc -P eslint-rules/",
     "test:eslint": "node script/test.mjs eslint-rules",
     "test:script": "node script/test.mjs script",
@@ -30,6 +34,7 @@
     "compile:dev": "cross-env NODE_ENV=development TS_NODE_PROJECT=script/tsconfig.json NODE_OPTIONS='--max_old_space_size=6144' webpack --config app/webpack.development.ts",
     "compile:prod": "cross-env NODE_ENV=production TS_NODE_PROJECT=script/tsconfig.json NODE_OPTIONS='--max_old_space_size=8192' webpack --config app/webpack.production.ts",
     "build:dev": "npm run compile:dev && cross-env NODE_ENV=development ts-node -P script/tsconfig.json script/build.ts",
+    "build:preview": "cross-env RELEASE_CHANNEL=preview npm run build:prod",
     "build:prod": "npm run compile:prod && cross-env NODE_ENV=production ts-node -P script/tsconfig.json script/build.ts",
     "package": "ts-node -P script/tsconfig.json script/package.ts",
     "generate-octicons": "ts-node -P script/tsconfig.json script/generate-octicons.ts",

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import {
   DropdownSelectButton,
@@ -154,7 +155,7 @@ export class DropdownSuggestedAction extends React.Component<
             id,
           }))}
           disabled={disabled}
-          dropdownAriaLabel="Suggested actions for this branch"
+          dropdownAriaLabel={tr('Suggested actions for this branch')}
           onCheckedOptionChange={this.onActionSelectionChange}
           onSubmit={this.onActionSubmitted}
         />

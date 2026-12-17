@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { getVersion } from '../ui/lib/app-proxy'
 import { probeEndpointVersion } from './api'
 import { isGHES, supportsShortLivedTokens } from './endpoint-capabilities'
@@ -45,13 +46,16 @@ export async function shouldRequestShortLivedTokens(
     })
     if (!response.ok) {
       throw new Error(
-        `The short-lived token rollout request failed (${response.status}).`
+        tr(
+          'The short-lived token rollout request failed ({0}).',
+          response.status
+        )
       )
     }
 
     const value: unknown = await response.json()
     if (!isRecord(value) || typeof value.enabled !== 'boolean') {
-      throw new Error('The short-lived token rollout response is invalid.')
+      throw new Error(tr('The short-lived token rollout response is invalid.'))
     }
 
     return value.enabled

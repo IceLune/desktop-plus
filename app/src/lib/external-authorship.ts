@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { createHash } from 'crypto'
 import {
   lstat,
@@ -82,7 +83,7 @@ function readInstallation(
   }
   const result = installationSchema.safeParse(JSON.parse(saved))
   if (!result.success) {
-    throw new Error('Unable to read the external authorship installation.')
+    throw new Error(tr('Unable to read the external authorship installation.'))
   }
   return result.data
 }
@@ -91,7 +92,7 @@ function readInstallation(
 function quoteSubsection(value: string) {
   if (/[\0\r\n]/.test(value)) {
     throw new Error(
-      'External authorship configuration cannot contain line breaks.'
+      tr('External authorship configuration cannot contain line breaks.')
     )
   }
   return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
@@ -113,7 +114,7 @@ async function optionalFile(path: string): Promise<Buffer | undefined> {
   try {
     const stat = await lstat(path)
     if (!stat.isFile()) {
-      throw new Error(`Expected a regular configuration file: ${path}`)
+      throw new Error(tr('Expected a regular configuration file: {0}', path))
     }
     return await readFile(path)
   } catch (error) {
@@ -138,7 +139,7 @@ async function replaceFile(
       !previous.toString('utf8').startsWith(header)
     ) {
       throw new Error(
-        `GitHub Desktop will not overwrite an unrecognized file: ${path}`
+        tr('GitHub Desktop will not overwrite an unrecognized file: {0}', path)
       )
     }
     const next = await transform(previous)
@@ -176,7 +177,7 @@ async function ensureIdentityDirectory(path: string) {
       : undefined
     if (marker?.toString('utf8') !== header) {
       throw new Error(
-        `GitHub Desktop will not use an unrecognized directory: ${path}`
+        tr('GitHub Desktop will not use an unrecognized directory: {0}', path)
       )
     }
     return
@@ -299,7 +300,9 @@ async function updateGlobalInclude(
         JSON.stringify(expected)
       ) {
         throw new Error(
-          'Unable to update external authorship without changing unrelated Git configuration.'
+          tr(
+            'Unable to update external authorship without changing unrelated Git configuration.'
+          )
         )
       }
       if (
@@ -307,7 +310,9 @@ async function updateGlobalInclude(
         !(await optionalFile(target))?.equals(contents)
       ) {
         throw new Error(
-          'The global Git configuration changed while updating external authorship. Please try again.'
+          tr(
+            'The global Git configuration changed while updating external authorship. Please try again.'
+          )
         )
       }
       return next
@@ -327,7 +332,10 @@ async function uninstallExternalAuthorship(globalPath: string) {
         header
     ) {
       throw new Error(
-        `GitHub Desktop will not use an unrecognized directory: ${directory}`
+        tr(
+          'GitHub Desktop will not use an unrecognized directory: {0}',
+          directory
+        )
       )
     }
   } catch (error) {
@@ -345,7 +353,7 @@ async function uninstallExternalAuthorship(globalPath: string) {
       !/^[a-f0-9]{64}\.gitconfig$/.test(entry)
     ) {
       throw new Error(
-        `GitHub Desktop will not delete an unrecognized file: ${path}`
+        tr('GitHub Desktop will not delete an unrecognized file: {0}', path)
       )
     }
     const contents = await optionalFile(path)
@@ -354,7 +362,7 @@ async function uninstallExternalAuthorship(globalPath: string) {
       !contents.toString('utf8').startsWith(header)
     ) {
       throw new Error(
-        `GitHub Desktop will not delete an unrecognized file: ${path}`
+        tr('GitHub Desktop will not delete an unrecognized file: {0}', path)
       )
     }
   }
@@ -399,7 +407,10 @@ async function resolveDirectories(
     !Path.isAbsolute(paths[2])
   ) {
     throw new Error(
-      `Unable to read Git directories for '${repository.name}'. External authorship paths must be absolute and cannot contain line breaks.`
+      tr(
+        "Unable to read Git directories for '{0}'. External authorship paths must be absolute and cannot contain line breaks.",
+        repository.name
+      )
     )
   }
   if (paths[3] !== '') {
@@ -469,7 +480,9 @@ export function createExternalAuthorshipManager(
     for (const identity of settings.identities) {
       if (!isValidManagedCommitIdentity(identity)) {
         throw new Error(
-          'Enter a valid managed commit name and email before enabling external authorship.'
+          tr(
+            'Enter a valid managed commit name and email before enabling external authorship.'
+          )
         )
       }
       const contents = `[user]\n\tname = ${quote(
@@ -482,7 +495,10 @@ export function createExternalAuthorshipManager(
       const accountKey = account === null ? null : getAccountKey(account)
       if (account !== null && !identities.has(getAccountKey(account))) {
         throw new Error(
-          `Sign in to @${account.login} once to initialize its managed commit identity.`
+          tr(
+            'Sign in to @{0} once to initialize its managed commit identity.',
+            account.login
+          )
         )
       }
       return { repository, accountKey }
@@ -524,7 +540,10 @@ export function createExternalAuthorshipManager(
         !previousRouter.toString('utf8').startsWith(header)
       ) {
         throw new Error(
-          `GitHub Desktop will not overwrite an unrecognized file: ${routerPath}`
+          tr(
+            'GitHub Desktop will not overwrite an unrecognized file: {0}',
+            routerPath
+          )
         )
       }
     }
@@ -595,14 +614,19 @@ export function createExternalAuthorshipManager(
       const commonDir = metadata?.commonDir ?? previousCommonDir
       if (commonDir === undefined) {
         throw new Error(
-          `Locate '${repository.name}' before enabling external authorship for it.`
+          tr(
+            "Locate '{0}' before enabling external authorship for it.",
+            repository.name
+          )
         )
       }
       const route = { id: repository.id, path: repository.path, commonDir }
       routes.push(route)
       const identityFile = identityFiles.get(accountKey)
       if (identityFile === undefined) {
-        throw new Error('Unable to find the generated managed identity file.')
+        throw new Error(
+          tr('Unable to find the generated managed identity file.')
+        )
       }
       contents += condition(literalPattern(route.commonDir), identityFile)
       contents += condition(

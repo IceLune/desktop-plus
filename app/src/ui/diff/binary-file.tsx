@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Repository } from '../../models/repository'
@@ -21,10 +22,12 @@ export class BinaryFile extends React.Component<IBinaryFileProps, {}> {
   public render() {
     return (
       <div className="panel binary" id="diff">
-        <div className="image-header">This binary file has changed.</div>
+        <div className="image-header">
+          {tr('This binary file has changed.')}
+        </div>
         <div className="image-header">
           <LinkButton onClick={this.reveal} disabled={this.props.disabled}>
-            {RevealInFileManagerLabel}
+            {tr(RevealInFileManagerLabel)}
           </LinkButton>
         </div>
       </div>

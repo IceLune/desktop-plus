@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import React from 'react'
 import { parseRepositoryIdentifier } from '../../lib/remote-parsing'
 import { ISubmoduleDiff } from '../../models/diff'
@@ -54,7 +55,7 @@ export class SubmoduleDiff extends React.Component<ISubmoduleDiffProps> {
         <div className="content">
           <div className="interstitial-header">
             <div className="text">
-              <h1>Submodule changes</h1>
+              <h1>{tr('Submodule changes')}</h1>
             </div>
           </div>
           {this.renderSubmoduleInfo()}
@@ -84,7 +85,7 @@ export class SubmoduleDiff extends React.Component<ISubmoduleDiffProps> {
     return this.renderSubmoduleDiffItem(
       { octicon: octicons.info, className: 'info-icon' },
       <>
-        This is a submodule based on the repository{' '}
+        {tr('This is a submodule based on the repository')}{' '}
         <LinkButton
           uri={`https://${repoIdentifier.hostname}/${repoIdentifier.owner}/${repoIdentifier.name}`}
         >
@@ -100,33 +101,37 @@ export class SubmoduleDiff extends React.Component<ISubmoduleDiffProps> {
     const { diff, readOnly } = this.props
     const { oldSHA, newSHA } = diff
 
-    const verb = readOnly ? 'was' : 'has been'
+    const verb = readOnly ? tr('was') : tr('has been')
     const suffix = readOnly
       ? ''
-      : ' This change can be committed to the parent repository.'
+      : tr(' This change can be committed to the parent repository.')
 
     if (oldSHA !== null && newSHA !== null) {
       return this.renderSubmoduleDiffItem(
         { octicon: octicons.diffModified, className: 'modified-icon' },
         <>
-          This submodule changed its commit from{' '}
-          {this.renderCommitSHA(oldSHA, 'previous')} to{' '}
-          {this.renderCommitSHA(newSHA, 'new')}.{suffix}
+          {tr('This submodule changed its commit from')}{' '}
+          {this.renderCommitSHA(oldSHA, 'previous')}
+          {tr(' to')} {this.renderCommitSHA(newSHA, 'new')}.{suffix}
         </>
       )
     } else if (oldSHA === null && newSHA !== null) {
       return this.renderSubmoduleDiffItem(
         { octicon: octicons.diffAdded, className: 'added-icon' },
         <>
-          This submodule {verb} added pointing at commit{' '}
-          {this.renderCommitSHA(newSHA)}.{suffix}
+          {tr('This submodule ')}
+          {verb}
+          {tr(' added pointing at commit')} {this.renderCommitSHA(newSHA)}.
+          {suffix}
         </>
       )
     } else if (oldSHA !== null && newSHA === null) {
       return this.renderSubmoduleDiffItem(
         { octicon: octicons.diffRemoved, className: 'removed-icon' },
         <>
-          This submodule {verb} removed while it was pointing at commit{' '}
+          {tr('This submodule ')}
+          {verb}
+          {tr(' removed while it was pointing at commit')}{' '}
           {this.renderCommitSHA(oldSHA)}.{suffix}
         </>
       )
@@ -142,7 +147,7 @@ export class SubmoduleDiff extends React.Component<ISubmoduleDiffProps> {
       <>
         <Ref>{shortenSHA(sha)}</Ref>
         <CopyButton
-          ariaLabel={`Copy the full${whichInfix} SHA`}
+          ariaLabel={tr('Copy the full{0} SHA', whichInfix)}
           copyContent={sha}
         />
       </>
@@ -158,17 +163,19 @@ export class SubmoduleDiff extends React.Component<ISubmoduleDiffProps> {
 
     const changes =
       diff.status.untrackedChanges && diff.status.modifiedChanges
-        ? 'modified and untracked'
+        ? tr('modified and untracked')
         : diff.status.untrackedChanges
-        ? 'untracked'
-        : 'modified'
+        ? tr('untracked')
+        : tr('modified')
 
     return this.renderSubmoduleDiffItem(
       { octicon: octicons.fileDiff, className: 'untracked-icon' },
       <>
-        This submodule has {changes} changes. Those changes must be committed
-        inside of the submodule before they can be part of the parent
-        repository.
+        {tr('This submodule has ')}
+        {changes}
+        {tr(
+          ' changes. Those changes must be committed inside of the submodule before they can be part of the parent repository.'
+        )}
       </>
     )
   }
@@ -196,9 +203,13 @@ export class SubmoduleDiff extends React.Component<ISubmoduleDiffProps> {
     return (
       <span>
         <SuggestedAction
-          title="Open this submodule on Desktop Plus"
-          description="You can open this submodule on Desktop Plus as a normal repository to manage and commit any changes in it."
-          buttonText={__DARWIN__ ? 'Open Repository' : 'Open repository'}
+          title={tr('Open this submodule on Desktop Plus')}
+          description={tr(
+            'You can open this submodule on Desktop Plus as a normal repository to manage and commit any changes in it.'
+          )}
+          buttonText={
+            __DARWIN__ ? tr('Open Repository') : tr('Open repository')
+          }
           icon={octicons.repo}
           type="primary"
           onClick={this.onOpenSubmoduleClick}

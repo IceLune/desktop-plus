@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { LinkButton } from '../lib/link-button'
@@ -20,29 +21,32 @@ export class AttributeMismatch extends React.Component<IAttributeMismatchProps> 
         id="lfs-attribute-mismatch"
         title={
           __DARWIN__
-            ? 'Update Existing Git LFS Filters?'
-            : 'Update existing Git LFS filters?'
+            ? tr('Update Existing Git LFS Filters?')
+            : tr('Update existing Git LFS filters?')
         }
         onDismissed={this.props.onDismissed}
         onSubmit={this.onSubmit}
       >
         <DialogContent>
           <p>
-            Git LFS filters are already configured in{' '}
+            {tr('Git LFS filters are already configured in')}{' '}
             <LinkButton onClick={this.props.onEditGlobalGitConfig}>
-              your global git config
+              {tr('your global git config')}
             </LinkButton>{' '}
-            but are not the values it expects. Would you like to update them
-            now?
+            {tr(
+              'but are not the values it expects. Would you like to update them now?'
+            )}
           </p>
         </DialogContent>
 
         <DialogFooter>
           <OkCancelButtonGroup
             okButtonText={
-              __DARWIN__ ? 'Update Existing Filters' : 'Update existing filters'
+              __DARWIN__
+                ? tr('Update Existing Filters')
+                : tr('Update existing filters')
             }
-            cancelButtonText={__DARWIN__ ? 'Not Now' : 'Not now'}
+            cancelButtonText={__DARWIN__ ? tr('Not Now') : tr('Not now')}
           />
         </DialogFooter>
       </Dialog>

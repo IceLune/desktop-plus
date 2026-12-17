@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { app, BrowserWindow, MenuItem } from 'electron'
 
 export async function buildSpellCheckMenu(
@@ -61,7 +62,7 @@ function getSpellCheckMenuItems(
   if (misspelledWord) {
     items.push(
       new MenuItem({
-        label: __DARWIN__ ? 'Add to Dictionary' : 'Add to dictionary',
+        label: __DARWIN__ ? tr('Add to Dictionary') : tr('Add to dictionary'),
         click: () =>
           webContents.session.addWordToSpellCheckerDictionary(misspelledWord),
       })
@@ -145,8 +146,8 @@ export function getSpellCheckLanguageMenuItemOptions(
 
   const label =
     languageCode === englishLanguageCode
-      ? SpellcheckEnglishLabel
-      : SpellcheckSystemLabel
+      ? tr(SpellcheckEnglishLabel)
+      : tr(SpellcheckSystemLabel)
 
   return {
     label,

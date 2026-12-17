@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { SuccessBanner } from './success-banner'
 
@@ -13,14 +14,14 @@ export function SuccessfulRebase({
   const message =
     baseBranch !== undefined ? (
       <span>
-        {'Successfully rebased '}
+        {tr('Successfully rebased ')}
         <strong>{targetBranch}</strong>
-        {' onto '}
+        {tr(' onto ')}
         <strong>{baseBranch}</strong>
       </span>
     ) : (
       <span>
-        {'Successfully rebased '}
+        {tr('Successfully rebased ')}
         <strong>{targetBranch}</strong>
       </span>
     )

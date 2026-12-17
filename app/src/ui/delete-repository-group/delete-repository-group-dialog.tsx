@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Checkbox, CheckboxValue } from '../lib/checkbox'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
@@ -42,7 +43,7 @@ export class DeleteRepositoryGroup extends React.Component<
         id="delete-repository-group"
         key="delete-repository-group-confirmation"
         type="warning"
-        title={__DARWIN__ ? 'Delete Group' : 'Delete group'}
+        title={__DARWIN__ ? tr('Delete Group') : tr('Delete group')}
         dismissDisabled={this.state.isDeletingGroup}
         loading={this.state.isDeletingGroup}
         disabled={this.state.isDeletingGroup}
@@ -51,17 +52,19 @@ export class DeleteRepositoryGroup extends React.Component<
       >
         <DialogContent>
           <p>
-            Are you sure you want to delete the group "{groupName}"? This will
-            move its {count} {count === 1 ? 'repository' : 'repositories'} to
-            their default groups.
+            {tr('Are you sure you want to delete the group "')}
+            {groupName}
+            {tr('"? This will move its ')}
+            {count} {count === 1 ? tr('repository') : tr('repositories')}
+            {tr(' to their default groups.')}
           </p>
 
           <div>
             <Checkbox
               label={
                 __DARWIN__
-                  ? `Also Remove These Repositories From Desktop Plus`
-                  : `Also remove these repositories from Desktop Plus`
+                  ? tr('Also Remove These Repositories From Desktop Plus')
+                  : tr('Also remove these repositories from Desktop Plus')
               }
               value={
                 this.state.removeRepositories
@@ -71,7 +74,9 @@ export class DeleteRepositoryGroup extends React.Component<
               onChange={this.onRemoveRepositoriesChanged}
             />
             <Checkbox
-              label={'Also move these repositories to ' + TrashNameLabel}
+              label={
+                tr('Also move these repositories to ') + tr(TrashNameLabel)
+              }
               value={
                 this.state.moveRepositoriesToTrash
                   ? CheckboxValue.On
@@ -83,7 +88,7 @@ export class DeleteRepositoryGroup extends React.Component<
           </div>
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup destructive={true} okButtonText="Delete" />
+          <OkCancelButtonGroup destructive={true} okButtonText={tr('Delete')} />
         </DialogFooter>
       </Dialog>
     )

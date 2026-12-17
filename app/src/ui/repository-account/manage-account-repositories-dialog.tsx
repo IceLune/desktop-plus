@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import memoizeOne from 'memoize-one'
 import {
@@ -60,14 +61,14 @@ export function describeRepositoryAccount(
 ): string {
   const identity = getRepositoryAccountIdentity(repository)
   if (identity === null) {
-    return 'Unassigned'
+    return tr('Unassigned')
   }
   if (isSameAccount(account, identity)) {
-    return `@${identity.login} (this account)`
+    return tr('@{0} (this account)', identity.login)
   }
   return accounts.some(a => isSameAccount(a, identity))
     ? `@${identity.login}`
-    : `@${identity.login} (signed out)`
+    : tr('@{0} (signed out)', identity.login)
 }
 
 function matchesFilter(
@@ -302,8 +303,10 @@ export class ManageAccountRepositoriesDialog extends React.Component<
   private renderEmpty() {
     return (
       <p>
-        There are no repositories on {this.props.account.friendlyEndpoint} to
-        assign to @{this.props.account.login}.
+        {tr('There are no repositories on ')}
+        {this.props.account.friendlyEndpoint}
+        {tr(' to assign to @')}
+        {this.props.account.login}.
       </p>
     )
   }
@@ -318,17 +321,19 @@ export class ManageAccountRepositoriesDialog extends React.Component<
     return (
       <>
         <p>
-          Choose the repositories on {account.friendlyEndpoint} that should use
-          @{account.login} for API requests and HTTPS authentication. This does
-          not change your Git remotes. If you&apos;ve configured a separate
-          commit name and email for each account in Git settings, this also
-          determines the name and email used for commits in these repositories.
+          {tr('Choose the repositories on ')}
+          {account.friendlyEndpoint}
+          {tr(' that should use @')}
+          {account.login}
+          {tr(
+            " for API requests and HTTPS authentication. This does not change your Git remotes. If you've configured a separate commit name and email for each account in Git settings, this also determines the name and email used for commits in these repositories."
+          )}
         </p>
         <TextBox
           className="account-repositories-filter"
           type="search"
-          placeholder="Filter repositories"
-          ariaLabel="Filter repositories"
+          placeholder={tr('Filter repositories')}
+          ariaLabel={tr('Filter repositories')}
           prefixedIcon={octicons.search}
           value={this.state.filterText}
           onValueChanged={this.onFilterTextChanged}
@@ -337,31 +342,37 @@ export class ManageAccountRepositoriesDialog extends React.Component<
         <div className="account-repositories-box">
           <div className="account-repositories-header">
             <span className="account-repositories-count">
-              {selectedCount} of {total} selected
+              {selectedCount}
+              {tr(' of ')}
+              {total}
+              {tr(' selected')}
             </span>
             <Button size="small" onClick={this.onSelectAll}>
-              Select all
+              {tr('Select all')}
             </Button>
             <Button size="small" onClick={this.onSelectNone}>
-              Select none
+              {tr('Select none')}
             </Button>
           </div>
           {repositories.length === 0 ? (
             <p className="account-repositories-no-matches">
-              No repositories match your filter.
+              {tr('No repositories match your filter.')}
             </p>
           ) : (
             <ul
               className="account-repositories-list"
-              aria-label={`Repositories on ${account.friendlyEndpoint}`}
+              aria-label={tr('Repositories on {0}', account.friendlyEndpoint)}
             >
               {repositories.map(this.renderRepository)}
             </ul>
           )}
         </div>
         <p className="account-repositories-note">
-          Unselecting a repository assigned to @{account.login} leaves it
-          unassigned; other unselected repositories keep their current account.
+          {tr('Unselecting a repository assigned to @')}
+          {account.login}
+          {tr(
+            ' leaves it unassigned; other unselected repositories keep their current account.'
+          )}
         </p>
       </>
     )
@@ -373,7 +384,7 @@ export class ManageAccountRepositoriesDialog extends React.Component<
     return (
       <Dialog
         id="manage-account-repositories"
-        title={`Manage repositories for @${this.props.account.login}`}
+        title={tr('Manage repositories for @{0}', this.props.account.login)}
         onDismissed={this.props.onDismissed}
         onSubmit={isEmpty ? this.props.onDismissed : this.onSubmit}
         loading={isSubmitting}
@@ -388,7 +399,7 @@ export class ManageAccountRepositoriesDialog extends React.Component<
         ) : (
           <DialogFooter>
             <OkCancelButtonGroup
-              okButtonText="Assign selected"
+              okButtonText={tr('Assign selected')}
               okButtonDisabled={!this.hasChanges}
             />
           </DialogFooter>

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter, DialogError } from '../dialog'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
@@ -71,10 +72,10 @@ class ModelRow extends React.Component<IModelRowProps> {
         ? model.name
         : model.id !== ''
         ? model.id
-        : 'Untitled model'
+        : tr('Untitled model')
     const reasoningLabel =
       model.reasoningEffort !== undefined
-        ? `Reasoning: ${formatReasoningEffort(model.reasoningEffort)}`
+        ? tr('Reasoning: {0}', formatReasoningEffort(model.reasoningEffort))
         : null
     return (
       <li className="copilot-byok-entry">
@@ -88,10 +89,10 @@ class ModelRow extends React.Component<IModelRowProps> {
           </span>
         </div>
         <div className="copilot-byok-entry-actions">
-          <Button onClick={this.onEdit} ariaLabel={`Edit ${heading}`}>
+          <Button onClick={this.onEdit} ariaLabel={tr('Edit {0}', heading)}>
             <Octicon symbol={octicons.pencil} />
           </Button>
-          <Button onClick={this.onRemove} ariaLabel={`Remove ${heading}`}>
+          <Button onClick={this.onRemove} ariaLabel={tr('Remove {0}', heading)}>
             <Octicon symbol={octicons.trash} />
           </Button>
         </div>
@@ -147,11 +148,11 @@ export class EditCopilotBYOKProviderDialog extends React.Component<
     const isEditing = this.props.provider !== null
     const title = isEditing
       ? __DARWIN__
-        ? 'Edit Custom Provider'
-        : 'Edit custom provider'
+        ? tr('Edit Custom Provider')
+        : tr('Edit custom provider')
       : __DARWIN__
-      ? 'Add Custom Provider'
-      : 'Add custom provider'
+      ? tr('Add Custom Provider')
+      : tr('Add custom provider')
 
     return (
       <Dialog
@@ -169,7 +170,9 @@ export class EditCopilotBYOKProviderDialog extends React.Component<
           {this.renderModelsSection()}
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup okButtonText={isEditing ? 'Save' : 'Add'} />
+          <OkCancelButtonGroup
+            okButtonText={isEditing ? tr('Save') : tr('Add')}
+          />
         </DialogFooter>
       </Dialog>
     )
@@ -178,31 +181,31 @@ export class EditCopilotBYOKProviderDialog extends React.Component<
   private renderProviderSection() {
     return (
       <fieldset className="copilot-byok-fieldset">
-        <legend>Provider</legend>
+        <legend>{tr('Provider')}</legend>
         <Row>
           <TextBox
-            label="Name"
+            label={tr('Name')}
             value={this.state.name}
             onValueChanged={this.onNameChanged}
-            placeholder="My provider"
+            placeholder={tr('My provider')}
             required={true}
             autoFocus={true}
           />
         </Row>
         <Row>
           <Select
-            label="Type"
+            label={tr('Type')}
             value={this.state.type}
             onChange={this.onTypeChanged}
           >
-            <option value="openai">OpenAI / OpenAI-compatible</option>
+            <option value="openai">{tr('OpenAI / OpenAI-compatible')}</option>
             <option value="azure">Azure</option>
             <option value="anthropic">Anthropic</option>
           </Select>
         </Row>
         <Row>
           <TextBox
-            label={__DARWIN__ ? 'Base URL' : 'Base URL'}
+            label={__DARWIN__ ? tr('Base URL') : tr('Base URL')}
             value={this.state.baseUrl}
             onValueChanged={this.onBaseUrlChanged}
             placeholder={getBaseUrlPlaceholder(this.state.type)}
@@ -212,19 +215,25 @@ export class EditCopilotBYOKProviderDialog extends React.Component<
         {this.state.type === 'openai' && (
           <Row>
             <Select
-              label={__DARWIN__ ? 'API Format' : 'API format'}
+              label={__DARWIN__ ? tr('API Format') : tr('API format')}
               value={this.state.wireApi}
               onChange={this.onWireApiChanged}
             >
-              <option value="completions">Chat completions (default)</option>
-              <option value="responses">Responses (GPT-5 series)</option>
+              <option value="completions">
+                {tr('Chat completions (default)')}
+              </option>
+              <option value="responses">
+                {tr('Responses (GPT-5 series)')}
+              </option>
             </Select>
           </Row>
         )}
         {this.state.type === 'azure' && (
           <Row>
             <TextBox
-              label={__DARWIN__ ? 'Azure API Version' : 'Azure API version'}
+              label={
+                __DARWIN__ ? tr('Azure API Version') : tr('Azure API version')
+              }
               value={this.state.azureApiVersion}
               onValueChanged={this.onAzureApiVersionChanged}
               placeholder="2024-10-21"
@@ -235,8 +244,8 @@ export class EditCopilotBYOKProviderDialog extends React.Component<
           <TextBox
             label={
               __DARWIN__
-                ? 'Request Timeout (seconds)'
-                : 'Request timeout (seconds)'
+                ? tr('Request Timeout (seconds)')
+                : tr('Request timeout (seconds)')
             }
             value={this.state.requestTimeoutSeconds}
             onValueChanged={this.onRequestTimeoutChanged}
@@ -252,31 +261,33 @@ export class EditCopilotBYOKProviderDialog extends React.Component<
       <fieldset className="copilot-byok-fieldset">
         <Row>
           <Select
-            label="Authentication"
+            label={tr('Authentication')}
             value={this.state.authKind}
             onChange={this.onAuthKindChanged}
           >
-            <option value="apiKey">API key</option>
-            <option value="bearer">Bearer token</option>
-            <option value="none">None</option>
+            <option value="apiKey">{tr('API key')}</option>
+            <option value="bearer">{tr('Bearer token')}</option>
+            <option value="none">{tr('None')}</option>
           </Select>
         </Row>
         {this.state.authKind !== 'none' && (
           <Row>
             <TextBox
               label={
-                this.state.authKind === 'bearer' ? 'Bearer token' : 'API key'
+                this.state.authKind === 'bearer'
+                  ? tr('Bearer token')
+                  : tr('API key')
               }
               type="password"
               value={this.state.secret}
               onValueChanged={this.onSecretChanged}
-              placeholder={isEditing ? '(unchanged)' : ''}
+              placeholder={isEditing ? tr('(unchanged)') : ''}
             />
           </Row>
         )}
         {this.state.authKind === 'none' && (
           <p className="copilot-byok-section-hint">
-            No credentials will be sent with requests to this provider.
+            {tr('No credentials will be sent with requests to this provider.')}
           </p>
         )}
       </fieldset>
@@ -286,14 +297,15 @@ export class EditCopilotBYOKProviderDialog extends React.Component<
   private renderModelsSection() {
     return (
       <fieldset className="copilot-byok-fieldset copilot-byok-models">
-        <legend>Models</legend>
+        <legend>{tr('Models')}</legend>
         <p className="copilot-byok-section-hint">
-          Tell Desktop which models this provider offers. Each one will appear
-          in the model picker for Copilot features.
+          {tr(
+            'Tell Desktop which models this provider offers. Each one will appear in the model picker for Copilot features.'
+          )}
         </p>
         {this.state.models.length === 0 ? (
           <p className="copilot-byok-empty">
-            No models yet. Add at least one to use this provider.
+            {tr('No models yet. Add at least one to use this provider.')}
           </p>
         ) : (
           <ul className="copilot-byok-entry-list">
@@ -309,7 +321,7 @@ export class EditCopilotBYOKProviderDialog extends React.Component<
           </ul>
         )}
         <Button onClick={this.onAddModel}>
-          {__DARWIN__ ? 'Add Model…' : 'Add model…'}
+          {__DARWIN__ ? tr('Add Model…') : tr('Add model…')}
         </Button>
       </fieldset>
     )
@@ -433,27 +445,29 @@ export class EditCopilotBYOKProviderDialog extends React.Component<
 
   private validate(): string | null {
     if (this.state.name.trim() === '') {
-      return 'Please enter a name.'
+      return tr('Please enter a name.')
     }
 
     const trimmedUrl = this.state.baseUrl.trim()
     if (trimmedUrl === '') {
-      return 'Please enter a base URL.'
+      return tr('Please enter a base URL.')
     }
     if (!isValidBYOKBaseUrl(trimmedUrl)) {
-      return 'Base URL must be an https URL, or an http URL pointing at the local machine.'
+      return tr(
+        'Base URL must be an https URL, or an http URL pointing at the local machine.'
+      )
     }
 
     const trimmedModels = this.state.models.filter(m => m.id.trim() !== '')
     if (trimmedModels.length === 0) {
-      return 'Please add at least one model.'
+      return tr('Please add at least one model.')
     }
 
     const ids = new Set<string>()
     for (const model of trimmedModels) {
       const id = model.id.trim()
       if (ids.has(id)) {
-        return `Duplicate model ID '${id}'.`
+        return tr("Duplicate model ID '{0}'.", id)
       }
       ids.add(id)
     }
@@ -464,15 +478,15 @@ export class EditCopilotBYOKProviderDialog extends React.Component<
       requiresNewBYOKSecret(this.state.authKind, existing)
     ) {
       return this.state.authKind === 'bearer'
-        ? 'Please enter a bearer token.'
-        : 'Please enter an API key.'
+        ? tr('Please enter a bearer token.')
+        : tr('Please enter an API key.')
     }
 
     const trimmedTimeout = this.state.requestTimeoutSeconds.trim()
     if (trimmedTimeout !== '') {
       const timeout = Number(trimmedTimeout)
       if (!Number.isFinite(timeout) || timeout <= 0) {
-        return 'Request timeout must be a positive number of seconds.'
+        return tr('Request timeout must be a positive number of seconds.')
       }
     }
 

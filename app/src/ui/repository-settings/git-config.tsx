@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { DialogContent } from '../dialog'
 import { Account } from '../../models/account'
@@ -63,9 +64,9 @@ export class GitConfig extends React.Component<IGitConfigProps> {
   private renderUpdateBranchStrategyLabel = (key: UpdateBranchStrategy) => {
     switch (key) {
       case UpdateBranchStrategy.Merge:
-        return 'Merge the default branch into my current branch'
+        return tr('Merge the default branch into my current branch')
       case UpdateBranchStrategy.Rebase:
-        return 'Rebase my current branch onto the default branch'
+        return tr('Rebase my current branch onto the default branch')
       default:
         return assertNever(key, `Unknown update branch strategy: ${key}`)
     }
@@ -74,9 +75,9 @@ export class GitConfig extends React.Component<IGitConfigProps> {
   private renderConfigOptionLabel = (key: GitConfigLocation) => {
     switch (key) {
       case GitConfigLocation.Global:
-        return 'Use my global Git config'
+        return tr('Use my global Git config')
       case GitConfigLocation.Local:
-        return 'Use a local Git config'
+        return tr('Use a local Git config')
       default:
         return assertNever(key, `Unknown git config location: ${key}`)
     }
@@ -86,7 +87,7 @@ export class GitConfig extends React.Component<IGitConfigProps> {
     return (
       <div className="advanced-section update-branch-strategy">
         <h2 id="update-branch-strategy-heading">
-          When updating from the default branch, I wish to
+          {tr('When updating from the default branch, I wish to')}
         </h2>
         <Row>
           <RadioGroup<UpdateBranchStrategy>
@@ -112,11 +113,14 @@ export class GitConfig extends React.Component<IGitConfigProps> {
       return (
         <DialogContent>
           {this.renderUpdateBranchStrategy()}
-          <h2>GitHub Desktop manages this repository's commit identity</h2>
+          <h2>
+            {tr("GitHub Desktop manages this repository's commit identity")}
+          </h2>
           {identity === undefined ? (
             <p role="alert">
-              Sign in to this repository's account once to initialize its commit
-              identity.
+              {tr(
+                "Sign in to this repository's account once to initialize its commit identity."
+              )}
             </p>
           ) : (
             <p>
@@ -124,10 +128,11 @@ export class GitConfig extends React.Component<IGitConfigProps> {
             </p>
           )}
           <p className="settings-description">
-            Edit this account's identity in{' '}
-            {__DARWIN__ ? 'Preferences' : 'Options'} &gt; Git. External
-            applications continue using the repository's existing Git
-            configuration.
+            {tr("Edit this account's identity in")}{' '}
+            {__DARWIN__ ? tr('Preferences') : tr('Options')}
+            {tr(
+              " > Git. External applications continue using the repository's existing Git configuration."
+            )}
           </p>
         </DialogContent>
       )
@@ -141,7 +146,7 @@ export class GitConfig extends React.Component<IGitConfigProps> {
       <DialogContent className="git-config-tab">
         {this.renderUpdateBranchStrategy()}
         <div className="advanced-section">
-          <h2 id="git-config-heading">For this repository I wish to</h2>
+          <h2 id="git-config-heading">{tr('For this repository I wish to')}</h2>
           <Row>
             <RadioGroup<GitConfigLocation>
               ariaLabelledBy="git-config-heading"
@@ -202,10 +207,11 @@ export class GitConfig extends React.Component<IGitConfigProps> {
           {key} = {origin.value}
         </div>
         <div className="config-origin-detail">
-          Scope: {formatConfigScope(origin)}
+          {tr('Scope: ')}
+          {formatConfigScope(origin)}
         </div>
         <div className="config-origin-detail">
-          File:{' '}
+          {tr('File:')}{' '}
           <LinkButton onClick={onReveal}>
             {formatConfigPath(origin, repoPath)}
           </LinkButton>
@@ -222,7 +228,7 @@ export class GitConfig extends React.Component<IGitConfigProps> {
 
     return (
       <div className="config-origin-hint">
-        <h2>Resolved effective identity</h2>
+        <h2>{tr('Resolved effective identity')}</h2>
         {nameOrigin &&
           this.renderOriginEntry(
             'user.name',

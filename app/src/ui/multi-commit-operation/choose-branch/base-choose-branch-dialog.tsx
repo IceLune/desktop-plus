@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import * as React from 'react'
 import { Branch } from '../../../models/branch'
 import { Repository } from '../../../models/repository'
@@ -270,7 +271,7 @@ export class ChooseBranchDialog extends React.Component<
             options={getMergeOptions()}
             disabled={!canStartOperation}
             ariaDescribedBy="merge-status-preview"
-            dropdownAriaLabel="Merge options"
+            dropdownAriaLabel={tr('Merge options')}
             tooltip={submitButtonTooltip}
             onCheckedOptionChange={this.onOperationChange}
           />

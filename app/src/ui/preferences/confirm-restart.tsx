@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import {
   Dialog,
@@ -28,7 +29,9 @@ export class ConfirmRestart extends React.Component<IConfirmRestartProps> {
         type="warning"
       >
         <DialogContent>
-          <p>Restart Desktop Plus to apply the title bar settings change?</p>
+          <p>
+            {tr('Restart Desktop Plus to apply the title bar settings change?')}
+          </p>
         </DialogContent>
         {this.renderFooter()}
       </Dialog>
@@ -39,8 +42,8 @@ export class ConfirmRestart extends React.Component<IConfirmRestartProps> {
     return (
       <DialogFooter>
         <OkCancelButtonGroup
-          okButtonText="Restart"
-          cancelButtonText="Not Now"
+          okButtonText={tr('Restart')}
+          cancelButtonText={tr('Not Now')}
           onCancelButtonClick={this.onNotNow}
         />
       </DialogFooter>

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Dispatcher } from '../dispatcher'
@@ -39,8 +40,8 @@ export class DeleteUnusedLocalBranches extends React.Component<
         id="delete-unused-local-branches"
         title={
           __DARWIN__
-            ? 'Delete Unused Local Branches'
-            : 'Delete unused local branches'
+            ? tr('Delete Unused Local Branches')
+            : tr('Delete unused local branches')
         }
         type="warning"
         onSubmit={this.deleteBranches}
@@ -53,8 +54,8 @@ export class DeleteUnusedLocalBranches extends React.Component<
         <DialogContent>
           <div id="delete-unused-local-branches-message">
             <p>
-              Delete the following {count}{' '}
-              {count === 1 ? 'local branch' : 'local branches'}?
+              {tr('Delete the following ')}
+              {count} {count === 1 ? tr('local branch') : tr('local branches')}?
             </p>
             <ul className="delete-unused-local-branches-list">
               {this.props.branches.map(branch => (
@@ -63,11 +64,11 @@ export class DeleteUnusedLocalBranches extends React.Component<
                 </li>
               ))}
             </ul>
-            <p>This action cannot be undone.</p>
+            <p>{tr('This action cannot be undone.')}</p>
           </div>
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup destructive={true} okButtonText="Delete" />
+          <OkCancelButtonGroup destructive={true} okButtonText={tr('Delete')} />
         </DialogFooter>
       </Dialog>
     )

@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../../dialog'
 import { OkCancelButtonGroup } from '../../dialog/ok-cancel-button-group'
@@ -29,23 +30,27 @@ export class CopilotConflictResolutionAlwaysNudge extends React.Component<ICopil
         id="copilot-conflict-resolution-always-nudge"
         title={
           __DARWIN__
-            ? 'Always Use Copilot for Conflict Resolution?'
-            : 'Always use Copilot for conflict resolution?'
+            ? tr('Always Use Copilot for Conflict Resolution?')
+            : tr('Always use Copilot for conflict resolution?')
         }
         onSubmit={this.onYes}
         onDismissed={this.props.onDismissed}
       >
         <DialogContent>
           <p>
-            Would you like to automatically start with Copilot whenever
-            conflicts are detected? You can change this anytime in{' '}
-            {__DARWIN__ ? 'Settings → Copilot' : 'File → Options → Copilot'}.
+            {tr(
+              'Would you like to automatically start with Copilot whenever conflicts are detected? You can change this anytime in'
+            )}{' '}
+            {__DARWIN__
+              ? tr('Settings → Copilot')
+              : tr('File → Options → Copilot')}
+            .
           </p>
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Yes"
-            cancelButtonText="No"
+            okButtonText={tr('Yes')}
+            cancelButtonText={tr('No')}
             onCancelButtonClick={this.onNo}
           />
         </DialogFooter>

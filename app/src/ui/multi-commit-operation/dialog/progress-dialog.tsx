@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import * as React from 'react'
 import { formatRebaseValue } from '../../../lib/rebase'
 import { RichText } from '../../lib/rich-text'
@@ -32,7 +33,7 @@ export class ProgressDialog extends React.Component<IProgressDialogProps> {
       <Dialog
         dismissDisabled={true}
         id="multi-commit-progress"
-        title={`${operation} in progress`}
+        title={tr('{0} in progress', operation)}
       >
         <DialogContent>
           <div>
@@ -44,7 +45,10 @@ export class ProgressDialog extends React.Component<IProgressDialogProps> {
               </div>
               <div className="summary">
                 <div className="message">
-                  Commit {position} of {totalCommitCount}
+                  {tr('Commit ')}
+                  {position}
+                  {tr(' of ')}
+                  {totalCommitCount}
                 </div>
                 <div className="detail">
                   <RichText emoji={emoji} text={currentCommitSummary || ''} />

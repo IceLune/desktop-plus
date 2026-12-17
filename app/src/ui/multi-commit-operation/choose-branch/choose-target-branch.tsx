@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import * as React from 'react'
 import { Branch } from '../../../models/branch'
 import { IMatches } from '../../../lib/fuzzy-find'
@@ -161,8 +162,8 @@ export class ChooseTargetBranchDialog extends React.Component<
   ): string => {
     const label = getDefaultAriaLabelForBranch(item, authorDate)
     return this.isBranchChecked(item.branch)
-      ? `${label}, checked`
-      : `${label}, not checked`
+      ? tr('{0}, checked', label)
+      : tr('{0}, not checked', label)
   }
 
   private onItemClick = (branch: Branch, source: ClickSource) => {
@@ -213,19 +214,30 @@ export class ChooseTargetBranchDialog extends React.Component<
 
     if (isCreateBranchState) {
       return __DARWIN__
-        ? 'Cherry-pick to New Branch'
-        : 'Cherry-pick to new branch'
+        ? tr('Cherry-pick to New Branch')
+        : tr('Cherry-pick to new branch')
     }
 
-    const pluralize = this.props.commitCount > 1 ? 'commits' : 'commit'
-    const okButtonText = `Cherry-pick ${this.props.commitCount} ${pluralize}`
+    const pluralize = this.props.commitCount > 1 ? tr('commits') : tr('commit')
+    const okButtonText = tr(
+      'Cherry-pick {0} {1?}',
+      this.props.commitCount,
+      pluralize
+    )
 
     const { checkedBranches } = this.state
     if (checkedBranches.length > 1) {
       return (
         <>
-          <span>{okButtonText} to</span>{' '}
-          <strong>{checkedBranches.length} branches</strong>…
+          <span>
+            {okButtonText}
+            {tr(' to')}
+          </span>{' '}
+          <strong>
+            {checkedBranches.length}
+            {tr(' branches')}
+          </strong>
+          …
         </>
       )
     }
@@ -233,7 +245,10 @@ export class ChooseTargetBranchDialog extends React.Component<
     if (checkedBranches.length === 1) {
       return (
         <>
-          <span>{okButtonText} to</span>{' '}
+          <span>
+            {okButtonText}
+            {tr(' to')}
+          </span>{' '}
           <strong>{checkedBranches[0].name}</strong>…
         </>
       )
@@ -242,7 +257,11 @@ export class ChooseTargetBranchDialog extends React.Component<
     if (selectedBranch !== null) {
       return (
         <>
-          <span>{okButtonText} to</span> <strong>{selectedBranch.name}</strong>…
+          <span>
+            {okButtonText}
+            {tr(' to')}
+          </span>{' '}
+          <strong>{selectedBranch.name}</strong>…
         </>
       )
     }
@@ -263,10 +282,10 @@ export class ChooseTargetBranchDialog extends React.Component<
     const tooltip =
       this.state.checkedBranches.length === 0 &&
       this.selectedBranchIsCurrentBranch()
-        ? 'You are not able to cherry-pick from and to the same branch'
+        ? tr('You are not able to cherry-pick from and to the same branch')
         : undefined
 
-    const pluralize = this.props.commitCount > 1 ? 'commits' : 'commit'
+    const pluralize = this.props.commitCount > 1 ? tr('commits') : tr('commit')
     return (
       <Dialog
         id="cherry-pick"
@@ -274,7 +293,9 @@ export class ChooseTargetBranchDialog extends React.Component<
         onSubmit={this.onSubmit}
         title={
           <strong>
-            Cherry-pick {this.props.commitCount} {pluralize} to a branch
+            {tr('Cherry-pick ')}
+            {this.props.commitCount} {pluralize}
+            {tr(' to a branch')}
           </strong>
         }
       >

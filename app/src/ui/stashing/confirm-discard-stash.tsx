@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { Repository } from '../../models/repository'
@@ -36,7 +37,7 @@ export class ConfirmDiscardStashDialog extends React.Component<
   }
 
   public render() {
-    const title = __DARWIN__ ? 'Discard Stash?' : 'Discard stash?'
+    const title = __DARWIN__ ? tr('Discard Stash?') : tr('Discard stash?')
 
     return (
       <Dialog
@@ -52,11 +53,11 @@ export class ConfirmDiscardStashDialog extends React.Component<
       >
         <DialogContent>
           <Row id="discard-stash-warning-message">
-            Are you sure you want to discard these stashed changes?
+            {tr('Are you sure you want to discard these stashed changes?')}
           </Row>
           <Row>
             <Checkbox
-              label="Do not show this message again"
+              label={tr('Do not show this message again')}
               value={
                 this.state.confirmDiscardStash
                   ? CheckboxValue.Off
@@ -67,7 +68,10 @@ export class ConfirmDiscardStashDialog extends React.Component<
           </Row>
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup destructive={true} okButtonText="Discard" />
+          <OkCancelButtonGroup
+            destructive={true}
+            okButtonText={tr('Discard')}
+          />
         </DialogFooter>
       </Dialog>
     )

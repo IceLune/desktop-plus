@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Tooltip, TooltipDirection } from '../lib/tooltip'
@@ -28,11 +29,11 @@ export class WholeFileToggle extends React.Component<IWholeFileToggleProps> {
     const { enabled, showWholeFile } = this.props
     const buttonLabel = showWholeFile
       ? __DARWIN__
-        ? 'Show Compact Diff'
-        : 'Show compact diff'
+        ? tr('Show Compact Diff')
+        : tr('Show compact diff')
       : __DARWIN__
-      ? 'Show Whole File'
-      : 'Show whole file'
+      ? tr('Show Whole File')
+      : tr('Show whole file')
 
     return (
       <div className="diff-whole-file-toggle-component">

@@ -11,7 +11,8 @@ const version = getVersion()
 const projectRoot = Path.join(__dirname, '..')
 
 export function getDistRoot() {
-  return Path.join(projectRoot, 'dist')
+  const dist = Path.join(projectRoot, 'dist')
+  return getChannel() === 'preview' ? Path.join(dist, 'preview') : dist
 }
 
 export function getDistPath() {
@@ -105,7 +106,7 @@ export function getWindowsReleaseNugetPackageName(arch: string, kind: string) {
 }
 
 export function getWindowsIdentifierName() {
-  return 'DesktopPlus'
+  return getChannel() === 'preview' ? 'DesktopPlusPreview' : 'DesktopPlus'
 }
 
 export function getBundleSizes() {

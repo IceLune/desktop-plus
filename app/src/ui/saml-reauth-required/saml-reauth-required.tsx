@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { Dispatcher } from '../dispatcher'
@@ -5,7 +6,8 @@ import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 import { RetryAction } from '../../models/retry-actions'
 import { SignInResult } from '../../lib/stores'
 
-const okButtonText = __DARWIN__ ? 'Continue in Browser' : 'Continue in browser'
+const okButtonText = () =>
+  __DARWIN__ ? tr('Continue in Browser') : tr('Continue in browser')
 
 interface ISAMLReauthRequiredDialogProps {
   readonly dispatcher: Dispatcher
@@ -38,7 +40,9 @@ export class SAMLReauthRequiredDialog extends React.Component<
     return (
       <Dialog
         title={
-          __DARWIN__ ? 'Re-authorization Required' : 'Re-authorization required'
+          __DARWIN__
+            ? tr('Re-authorization Required')
+            : tr('Re-authorization required')
         }
         loading={this.state.loading}
         onDismissed={this.props.onDismissed}
@@ -47,18 +51,20 @@ export class SAMLReauthRequiredDialog extends React.Component<
       >
         <DialogContent>
           <p>
-            The "{this.props.organizationName}" organization has enabled or
-            enforced SAML SSO. To access this repository, you must sign in again
-            and grant Desktop Plus permission to access the organization's
-            repositories.
+            {tr('The "')}
+            {this.props.organizationName}
+            {tr(
+              '" organization has enabled or enforced SAML SSO. To access this repository, you must sign in again and grant Desktop Plus permission to access the organization\'s repositories.'
+            )}
           </p>
           <p>
-            Would you like to open a browser to grant Desktop Plus permission to
-            access the repository?
+            {tr(
+              'Would you like to open a browser to grant Desktop Plus permission to access the repository?'
+            )}
           </p>
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup okButtonText={okButtonText} />
+          <OkCancelButtonGroup okButtonText={okButtonText()} />
         </DialogFooter>
       </Dialog>
     )

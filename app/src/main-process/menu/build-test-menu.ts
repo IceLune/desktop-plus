@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { MenuItemConstructorOptions } from 'electron'
 import { enableTestMenuItems } from '../../lib/feature-flag'
 import { emit, separator } from './build-default-menu'
@@ -11,14 +12,14 @@ export function buildTestMenu() {
 
   if (__WIN32__) {
     testMenuItems.push(separator, {
-      label: 'Command Line Tool',
+      label: tr('Command Line Tool'),
       submenu: [
         {
-          label: 'Install',
+          label: tr('Install'),
           click: emit('install-windows-cli'),
         },
         {
-          label: 'Uninstall',
+          label: tr('Uninstall'),
           click: emit('uninstall-windows-cli'),
         },
       ],
@@ -27,73 +28,73 @@ export function buildTestMenu() {
 
   const errorDialogsSubmenu: MenuItemConstructorOptions[] = [
     {
-      label: 'Confirm Committing Conflicted Files',
+      label: tr('Confirm Committing Conflicted Files'),
       click: emit('test-confirm-committing-conflicted-files'),
     },
     {
-      label: 'Discarded Changes Will Be Unrecoverable',
+      label: tr('Discarded Changes Will Be Unrecoverable'),
       click: emit('test-discarded-changes-will-be-unrecoverable'),
     },
     {
-      label: 'Do you want to fork this repository?',
+      label: tr('Do you want to fork this repository?'),
       click: emit('test-do-you-want-fork-this-repository'),
     },
     {
-      label: 'Newer Commits On Remote',
+      label: tr('Newer Commits On Remote'),
       click: emit('test-newer-commits-on-remote'),
     },
     {
-      label: 'Files Too Large',
+      label: tr('Files Too Large'),
       click: emit('test-files-too-large'),
     },
     {
-      label: 'Generic Git Authentication',
+      label: tr('Generic Git Authentication'),
       click: emit('test-generic-git-authentication'),
     },
     {
-      label: 'Invalidated Account Token',
+      label: tr('Invalidated Account Token'),
       click: emit('test-invalidated-account-token'),
     },
   ]
 
   if (__DARWIN__) {
     errorDialogsSubmenu.push({
-      label: 'Move to Application Folder',
+      label: tr('Move to Application Folder'),
       click: emit('test-move-to-application-folder'),
     })
   }
 
   errorDialogsSubmenu.push(
     {
-      label: 'Push Rejected',
+      label: tr('Push Rejected'),
       click: emit('test-push-rejected'),
     },
     {
-      label: 'Re-Authorization Required',
+      label: tr('Re-Authorization Required'),
       click: emit('test-re-authorization-required'),
     },
     {
-      label: 'Unable to Locate Git',
+      label: tr('Unable to Locate Git'),
       click: emit('test-unable-to-locate-git'),
     },
     {
-      label: 'Unable to Open External Editor',
+      label: tr('Unable to Open External Editor'),
       click: emit('test-no-external-editor'),
     },
     {
-      label: 'Unable to Open Shell',
+      label: tr('Unable to Open Shell'),
       click: emit('test-unable-to-open-shell'),
     },
     {
-      label: 'Untrusted Server',
+      label: tr('Untrusted Server'),
       click: emit('test-untrusted-server'),
     },
     {
-      label: 'Update Existing Git LFS Filters?',
+      label: tr('Update Existing Git LFS Filters?'),
       click: emit('test-update-existing-git-lfs-filters'),
     },
     {
-      label: 'Upstream Already Exists',
+      label: tr('Upstream Already Exists'),
       click: emit('test-upstream-already-exists'),
     }
   )
@@ -101,111 +102,114 @@ export function buildTestMenu() {
   testMenuItems.push(
     separator,
     {
-      label: 'Crash main process…',
+      label: tr('Crash main process…'),
       click() {
         throw new Error('Boomtown!')
       },
     },
     {
-      label: 'Crash renderer process…',
+      label: tr('Crash renderer process…'),
       click: emit('boomtown'),
     },
     {
-      label: 'Prune branches',
+      label: tr('Prune branches'),
       click: emit('test-prune-branches'),
     },
     {
-      label: 'Show notification',
+      label: tr('Show notification'),
       click: emit('test-notification'),
     },
     {
-      label: 'Dispatch CLI action',
+      label: tr('Dispatch CLI action'),
       click: emit('test-cli-action'),
     },
     {
-      label: 'Send stats',
+      label: tr('Send stats'),
       click: emit('test-send-stats'),
     },
     {
-      label: 'Show popup',
+      label: tr('Show popup'),
       submenu: [
         {
-          label: 'Release notes',
+          label: tr('Release notes'),
           click: emit('test-release-notes-popup'),
         },
         {
-          label: 'Thank you',
+          label: tr('Thank you'),
           click: emit('test-thank-you-popup'),
         },
         {
-          label: 'Show App Error',
+          label: tr('Show App Error'),
           click: emit('test-app-error'),
         },
         {
-          label: 'Octicons',
+          label: tr('Octicons'),
           click: emit('test-icons'),
         },
         {
-          label: 'About dialog (test mode)',
+          label: tr('About dialog (test mode)'),
           click: emit('test-about-dialog'),
         },
         {
-          label: 'Copilot snapshot card',
+          label: tr('Copilot snapshot card'),
           click: emit('test-copilot-snapshot-card'),
         },
         {
-          label: 'Token expiration',
+          label: tr('Token expiration'),
           click: emit('test-token-expiration'),
         },
       ],
     },
     {
-      label: 'Show banner',
+      label: tr('Show banner'),
       submenu: [
         {
-          label: 'Update banner',
+          label: tr('Update banner'),
           click: emit('test-update-banner'),
         },
         {
-          label: 'Update banner (priority)',
+          label: tr('Update banner (priority)'),
           click: emit('test-prioritized-update-banner'),
         },
         {
-          label: `Showcase Update banner`,
+          label: tr('Showcase Update banner'),
           click: emit('test-showcase-update-banner'),
         },
         {
-          label: `${__DARWIN__ ? 'Apple silicon' : 'Arm64'} banner`,
+          label: tr(
+            '{0} banner',
+            __DARWIN__ ? tr('Apple silicon') : tr('Arm64')
+          ),
           click: emit('test-arm64-banner'),
         },
         {
-          label: 'Thank you',
+          label: tr('Thank you'),
           click: emit('test-thank-you-banner'),
         },
         {
-          label: 'Reorder Successful',
+          label: tr('Reorder Successful'),
           click: emit('test-reorder-banner'),
         },
         {
-          label: 'Reorder Undone',
+          label: tr('Reorder Undone'),
           click: emit('test-undone-banner'),
         },
         {
-          label: 'Cherry Pick Conflicts',
+          label: tr('Cherry Pick Conflicts'),
           click: emit('test-cherry-pick-conflicts-banner'),
         },
         {
-          label: 'Merge Successful',
+          label: tr('Merge Successful'),
           click: emit('test-merge-successful-banner'),
         },
         {
-          label: 'OS Version No Longer Supported',
+          label: tr('OS Version No Longer Supported'),
           click: emit('test-os-version-no-longer-supported'),
         },
       ],
     },
     {
-      label: 'Show Error Dialogs',
+      label: tr('Show Error Dialogs'),
       submenu: errorDialogsSubmenu,
     }
   )

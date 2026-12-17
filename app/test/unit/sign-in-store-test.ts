@@ -120,6 +120,36 @@ describe('SignInStore', () => {
   })
 
   describe('beginDotComSignIn', () => {
+    it('stops before opening a browser when the preview callback is unavailable', async t => {
+      const previous = { __WIN32__, __RELEASE_CHANNEL__ }
+      t.after(() => {
+        Object.assign(globalThis, previous)
+      })
+      Object.assign(globalThis, {
+        __WIN32__: true,
+        __RELEASE_CHANNEL__: 'preview',
+      })
+      const open = t.mock.method(shell, 'openExternal', async () => true)
+      signInStore.beginDotComSignIn()
+      await signInStore.authenticateWithBrowser()
+      const state = signInStore.getState()
+      assert.ok(state?.kind === SignInStep.Authentication)
+      assert.equal(state.loading, false)
+      assert.match(state.error?.message ?? '', /x-github-desktop-dev-auth/)
+      assert.equal(open.mock.callCount(), 0)
+    })
+
+    it('stops waiting when Windows cannot open the browser', async t => {
+      t.mock.method(shell, 'openExternal', async () => false)
+      signInStore.beginDotComSignIn()
+      await signInStore.authenticateWithBrowser()
+      await new Promise<void>(resolve => setImmediate(resolve))
+      const state = signInStore.getState()
+      assert.ok(state?.kind === SignInStep.Authentication)
+      assert.equal(state.loading, false)
+      assert.match(state.error?.message ?? '', /default browser/)
+    })
+
     it('retains a second login and refreshes a repeated login after authentication', async () => {
       const first = createDotComAccount()
       const second = createDotComAccount('second-user')

@@ -1,3 +1,5 @@
+import { LanguageContext } from '../lib/language-context'
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { APICheckConclusion } from '../../lib/api'
 import { IRefCheck } from '../../lib/ci-checks/ci-checks'
@@ -14,6 +16,8 @@ interface ICICheckReRunButtonProps {
 }
 
 export class CICheckReRunButton extends React.PureComponent<ICICheckReRunButtonProps> {
+  public static contextType = LanguageContext
+
   private get failedChecksExist() {
     return this.props.checkRuns.some(
       cr => cr.conclusion === APICheckConclusion.Failure
@@ -28,11 +32,13 @@ export class CICheckReRunButton extends React.PureComponent<ICICheckReRunButtonP
 
     const items: IMenuItem[] = [
       {
-        label: __DARWIN__ ? 'Re-run Failed Checks' : 'Re-run failed checks',
+        label: __DARWIN__
+          ? tr('Re-run Failed Checks')
+          : tr('Re-run failed checks'),
         action: () => this.props.onRerunChecks(true),
       },
       {
-        label: __DARWIN__ ? 'Re-run All Checks' : 'Re-run all checks',
+        label: __DARWIN__ ? tr('Re-run All Checks') : tr('Re-run all checks'),
         action: () => this.props.onRerunChecks(false),
       },
     ]
@@ -54,10 +60,11 @@ export class CICheckReRunButton extends React.PureComponent<ICICheckReRunButtonP
     const text =
       this.props.canReRunFailed && this.failedChecksExist ? (
         <>
-          Re-run <Octicon symbol={octicons.triangleDown} />
+          {tr('Re-run ')}
+          <Octicon symbol={octicons.triangleDown} />
         </>
       ) : (
-        'Re-run Checks'
+        tr('Re-run Checks')
       )
     return (
       <Button

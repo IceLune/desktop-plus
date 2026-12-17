@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { git, IGitStringExecutionOptions } from './core'
 import { GitError } from 'dugite'
 
@@ -52,7 +53,7 @@ export async function getRemotes(
     const separator = entry.indexOf('\n')
     // A valueless setting has no LF, unlike an explicitly empty URL value.
     if (separator === -1) {
-      throw new Error('Remote URL configuration is missing a value')
+      throw new Error(tr('Remote URL configuration is missing a value'))
     }
 
     const name = entry.slice('remote.'.length, separator - '.url'.length)

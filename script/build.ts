@@ -231,6 +231,11 @@ async function packageApp() {
     // Electron zip is already in its cache, so validating it would defeat the
     // prepopulated cache that offline builds (Flatpak) rely on.
     download: { unsafelyDisableChecksums: isOfflineBuild },
+    // Optionally reuse a locally verified Electron archive for standalone previews.
+    electronZipDir:
+      getChannel() === 'preview'
+        ? process.env.DESKTOP_ELECTRON_ZIP_DIR
+        : undefined,
     ignore: [
       new RegExp('/node_modules/electron($|/)'),
       new RegExp('/node_modules/@electron/packager($|/)'),
@@ -274,8 +279,9 @@ async function packageApp() {
     // Windows
     win32metadata: {
       CompanyName: getCompanyName(),
-      FileDescription: '',
-      OriginalFilename: '',
+      FileDescription: getChannel() === 'preview' ? getProductName() : '',
+      OriginalFilename:
+        getChannel() === 'preview' ? `${getExecutableName()}.exe` : '',
       ProductName: getProductName(),
       InternalName: getProductName(),
     },
@@ -358,7 +364,10 @@ function moveAnalysisFiles() {
 }
 
 function copyDependencies() {
-  const pkg: Package = require(path.join(projectRoot, 'app', 'package.json'))
+  // Do not mutate the cached module read by getProductName() during packaging.
+  const pkg: Package = {
+    ...require(path.join(projectRoot, 'app', 'package.json')),
+  }
 
   const filterExternals = (dependencies: Record<string, string>) =>
     Object.fromEntries(

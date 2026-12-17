@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { getAbsoluteUrl, getUserAgent } from './http'
 import { isRecord } from './is-record'
 
@@ -20,7 +21,7 @@ export interface IOAuthToken {
 /** An OAuth response that cannot safely be used as credentials. */
 export class OAuthTokenResponseError extends Error {
   public constructor() {
-    super('The OAuth token response is invalid.')
+    super(tr('The OAuth token response is invalid.'))
     this.name = 'OAuthTokenResponseError'
   }
 }
@@ -28,7 +29,7 @@ export class OAuthTokenResponseError extends Error {
 /** The server explicitly rejected a refresh token. */
 export class OAuthRefreshRejectedError extends Error {
   public constructor() {
-    super('The OAuth refresh token was rejected.')
+    super(tr('The OAuth refresh token was rejected.'))
     this.name = 'OAuthRefreshRejectedError'
   }
 }
@@ -52,8 +53,8 @@ export class OAuthTokenRequestError extends Error {
     super(
       message ??
         (kind === 'timeout'
-          ? 'The OAuth token request timed out.'
-          : 'The OAuth token request failed.')
+          ? tr('The OAuth token request timed out.')
+          : tr('The OAuth token request failed.'))
     )
   }
 }
@@ -238,13 +239,17 @@ async function requestOAuthToken(
         if (value.error === 'unverified_user_email') {
           throw new OAuthTokenRequestError(
             'otherOAuth',
-            'Your GitHub account must have a verified primary email address. Please verify your primary email address in your GitHub settings and try again.'
+            tr(
+              'Your GitHub account must have a verified primary email address. Please verify your primary email address in your GitHub settings and try again.'
+            )
           )
         }
         if (!refreshing && value.error === 'bad_verification_code') {
           throw new OAuthTokenRequestError(
             'otherOAuth',
-            'The sign-in authorization code is invalid or has expired. Please try signing in again.'
+            tr(
+              'The sign-in authorization code is invalid or has expired. Please try signing in again.'
+            )
           )
         }
         throw new OAuthTokenRequestError('otherOAuth')

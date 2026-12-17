@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import {
   IAssistedCommitHead,
   IAssistedCommitSnapshot,
@@ -144,7 +145,9 @@ export class AssistedCommitSelection {
       if (authority === undefined) {
         throw new AssistedCommitError(
           'selection-changed',
-          'Restored selected changes no longer match their verified diff. Review and reselect current changes.'
+          tr(
+            'Restored selected changes no longer match their verified diff. Review and reselect current changes.'
+          )
         )
       }
       if (authority.text === null) {
@@ -171,7 +174,9 @@ export class AssistedCommitSelection {
       ) {
         throw new AssistedCommitError(
           'selection-changed',
-          'Restored selected changes no longer match their verified diff. Review and reselect current changes.'
+          tr(
+            'Restored selected changes no longer match their verified diff. Review and reselect current changes.'
+          )
         )
       }
       if (file.selection.getSelectionType() === DiffSelectionType.Partial) {
@@ -204,7 +209,9 @@ export class AssistedCommitSelection {
     ) {
       throw new AssistedCommitError(
         'selection-changed',
-        'Restored selected files changed before refresh or commit admission. Review and reselect current changes.'
+        tr(
+          'Restored selected files changed before refresh or commit admission. Review and reselect current changes.'
+        )
       )
     }
     return certified
@@ -224,7 +231,9 @@ export class AssistedCommitSelection {
     ) {
       throw new AssistedCommitError(
         'selection-changed',
-        'Restored selected changes changed before manual commit admission. Review and reselect current changes.'
+        tr(
+          'Restored selected changes changed before manual commit admission. Review and reselect current changes.'
+        )
       )
     }
     const restored = files.filter(
@@ -247,7 +256,9 @@ export class AssistedCommitSelection {
       ) {
         throw new AssistedCommitError(
           'selection-changed',
-          'Restored selected changes changed before manual commit admission. Review and reselect current changes.'
+          tr(
+            'Restored selected changes changed before manual commit admission. Review and reselect current changes.'
+          )
         )
       }
     }
@@ -285,7 +296,9 @@ export class AssistedCommitSelection {
             ) {
               throw new AssistedCommitError(
                 'selection-changed',
-                'The original partial selection became whole-file selection during refresh. Review and reselect current changes.'
+                tr(
+                  'The original partial selection became whole-file selection during refresh. Review and reselect current changes.'
+                )
               )
             }
             const basis =
@@ -301,7 +314,9 @@ export class AssistedCommitSelection {
             ) {
               throw new AssistedCommitError(
                 'selection-changed',
-                'The selected partial diff no longer matches its original basis. Review and reselect current changes.'
+                tr(
+                  'The selected partial diff no longer matches its original basis. Review and reselect current changes.'
+                )
               )
             }
           }
@@ -312,7 +327,9 @@ export class AssistedCommitSelection {
           if (!arrayEquals(versions, current)) {
             throw new AssistedCommitError(
               'selection-changed',
-              'Selected files changed while their selection was being verified. Review and reselect current changes.'
+              tr(
+                'Selected files changed while their selection was being verified. Review and reselect current changes.'
+              )
             )
           }
           return versions
@@ -337,7 +354,9 @@ export class AssistedCommitSelection {
     ) {
       throw new AssistedCommitError(
         'selection-changed',
-        'Selected files changed while waiting. Retry refresh and reselect current changes.'
+        tr(
+          'Selected files changed while waiting. Retry refresh and reselect current changes.'
+        )
       )
     }
     const head = await readAssistedCommitHead(run.repository)
@@ -360,7 +379,9 @@ export class AssistedCommitSelection {
         ) {
           throw new AssistedCommitError(
             'selection-changed',
-            'The original partial diff could not be verified. Review and reselect current changes.'
+            tr(
+              'The original partial diff could not be verified. Review and reselect current changes.'
+            )
           )
         }
         bases.set(file.selection, { index, text: diff.text })
@@ -377,7 +398,9 @@ export class AssistedCommitSelection {
     if (!arrayEquals(versions, latestVersions)) {
       throw new AssistedCommitError(
         'selection-changed',
-        'Selected files changed while checking cancellation. Retry refresh and reselect current changes.'
+        tr(
+          'Selected files changed while checking cancellation. Retry refresh and reselect current changes.'
+        )
       )
     }
     for (const [selection, basis] of bases) {
@@ -434,7 +457,9 @@ export class AssistedCommitSelection {
     ) {
       throw new AssistedCommitError(
         'selection-changed',
-        'Repository or selected files changed during refresh. Retry refresh before committing.'
+        tr(
+          'Repository or selected files changed during refresh. Retry refresh before committing.'
+        )
       )
     }
   }
@@ -588,7 +613,9 @@ export class AssistedCommitSelection {
     ) {
       throw new AssistedCommitError(
         'repository-changed',
-        'HEAD changed while restoring selection. Retry refresh after repository changes stop.'
+        tr(
+          'HEAD changed while restoring selection. Retry refresh after repository changes stop.'
+        )
       )
     }
     const latestVersions = await getAssistedCommitInputVersions(
@@ -598,7 +625,9 @@ export class AssistedCommitSelection {
     if (!arrayEquals(versions, latestVersions)) {
       throw new AssistedCommitError(
         'selection-changed',
-        'Selected files changed while restoring selection. Retry refresh after editing stops.'
+        tr(
+          'Selected files changed while restoring selection. Retry refresh after editing stops.'
+        )
       )
     }
     for (const [selection, basis] of bases) {
@@ -714,7 +743,9 @@ export class AssistedCommitSelection {
     ) {
       throw new AssistedCommitError(
         'repository-changed',
-        'The intended branch or HEAD changed before capture. Review the repository and try again.'
+        tr(
+          'The intended branch or HEAD changed before capture. Review the repository and try again.'
+        )
       )
     }
   }

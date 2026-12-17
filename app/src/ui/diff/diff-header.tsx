@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { PathLabel } from '../lib/path-label'
 import { AppFileStatus } from '../../models/status'
@@ -66,7 +67,7 @@ export class DiffHeader extends React.Component<IDiffHeaderProps, {}> {
         <Octicon
           symbol={iconForStatus(status)}
           className={'status status-' + fileStatus.toLowerCase()}
-          title={fileStatus}
+          title={tr(fileStatus)}
         />
       </div>
     )

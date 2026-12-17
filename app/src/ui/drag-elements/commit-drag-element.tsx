@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import classNames from 'classnames'
 import { Disposable } from 'event-kit'
 import * as React from 'react'
@@ -86,7 +87,7 @@ export class CommitDragElement extends React.Component<
           <>
             {copyToPlus}
             <span>
-              <span className="copy-to">Copy to</span>
+              <span className="copy-to">{tr('Copy to')}</span>
               <span className="branch-name">
                 {currentDropTarget.branchName}
               </span>
@@ -99,7 +100,11 @@ export class CommitDragElement extends React.Component<
         const commitsBeingSquashedCount = this.props.selectedCommits.length + 1
         toolTipContents = (
           <>
-            <span>Squash {commitsBeingSquashedCount} commits</span>
+            <span>
+              {tr('Squash ')}
+              {commitsBeingSquashedCount}
+              {tr(' commits')}
+            </span>
           </>
         )
         break
@@ -107,17 +112,19 @@ export class CommitDragElement extends React.Component<
         if (currentDropTarget.data.type !== DragType.Commit) {
           toolTipContents = (
             <>
-              <span>'Insert here'</span>
+              <span>{tr("'Insert here'")}</span>
             </>
           )
           break
         }
 
         const pluralized =
-          currentDropTarget.data.commits.length === 1 ? 'commit' : 'commits'
+          currentDropTarget.data.commits.length === 1
+            ? tr('commit')
+            : tr('commits')
         toolTipContents = (
           <>
-            <span>{`Move ${pluralized} here`}</span>
+            <span>{tr('Move {0} here', pluralized)}</span>
           </>
         )
         break

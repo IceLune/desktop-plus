@@ -1,3 +1,4 @@
+import { applyLanguage, LanguagePreference, tr } from '../i18n'
 import { storePushAfterCommit } from './helpers/commit-push-storage'
 import { verifyRepositoryGitSpawnFence } from '../git/repository-operation'
 import { AssistedCommitCoordinator } from '../assisted-commit/coordinator'
@@ -1316,6 +1317,12 @@ export class AppStore extends TypedBaseStore<IAppState> {
 
     ipcRenderer.on('zoom-factor-changed', (event: any, zoomFactor: number) => {
       this.onWindowZoomFactorChanged(zoomFactor)
+    })
+
+    ipcRenderer.on('language-changed', (_, selected, systemLocale) => {
+      applyLanguage(selected, systemLocale)
+      this.updateMenuLabelsForSelectedRepository()
+      this.emitUpdate()
     })
 
     ipcRenderer.on('app-menu', (_, menu) => this.setAppMenu(menu))
@@ -3519,6 +3526,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
     })
 
     const mainProcessConfig = await getMainProcessConfig()
+    applyLanguage(mainProcessConfig.language, mainProcessConfig.systemLocale)
     this.titleBarStyle = mainProcessConfig.titleBarStyle
     this.hideWindowOnQuit = mainProcessConfig.hideWindowOnQuit
 
@@ -3870,7 +3878,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
         ? selectedRepository.customEditorOverride.useCustomEditor
         : this.useCustomEditor)
     const selectedExternalEditor = useSystemDefaultProgram
-      ? SystemDefaultProgramLabel
+      ? tr(SystemDefaultProgramLabel)
       : hasEditorOverride
       ? selectedRepository.customEditorOverride.selectedExternalEditor
       : this.selectedExternalEditor
@@ -4661,7 +4669,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
   ): Promise<void> {
     const status = await this._loadStatus(repository, clearPartialState, true)
     if (status === null) {
-      throw new Error('Could not refresh the repository after assisted commits')
+      throw new Error(
+        tr('Could not refresh the repository after assisted commits')
+      )
     }
     if (clearPartialState) {
       this.repositoryStateCache.updateChangesState(repository, changes => ({
@@ -5759,7 +5769,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
     const identity = settings.identities.find(i => isSameAccount(i, account))
     if (identity === undefined) {
       throw new Error(
-        'Sign in to the repository account once to initialize its managed commit identity.'
+        tr(
+          'Sign in to the repository account once to initialize its managed commit identity.'
+        )
       )
     }
     return identity
@@ -6394,8 +6406,11 @@ export class AppStore extends TypedBaseStore<IAppState> {
   ) {
     this.updateCheckoutProgress(repository, {
       kind: 'checkout',
-      title: `Refreshing ${__DARWIN__ ? 'Repository' : 'repository'}`,
-      description: 'Checking out',
+      title: tr(
+        'Refreshing {0}',
+        __DARWIN__ ? tr('Repository') : tr('repository')
+      ),
+      description: tr('Checking out'),
       value: 1,
       target: commitish,
     })
@@ -7070,7 +7085,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
           // This is based on the branches ref. It should not be null for a
           // remote branch
           throw new Error(
-            `Could not determine remote name from: ${branch.ref}.`
+            tr('Could not determine remote name from: {0}.', branch.ref)
           )
         }
 
@@ -7081,7 +7096,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
             .catch(e => log.debug(`Could not get remote URL`, e)))
 
         if (remote === undefined) {
-          throw new Error(`Could not determine remote url from: ${branch.ref}.`)
+          throw new Error(
+            tr('Could not determine remote url from: {0}.', branch.ref)
+          )
         }
 
         await gitStore.performFailableOperation(() =>
@@ -7198,7 +7215,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
           .catch(e => log.debug(`Could not get remote URL`, e)))
 
       if (!remote) {
-        throw new Error(`Could not determine remote url from: ${branch.ref}.`)
+        throw new Error(
+          tr('Could not determine remote url from: {0}.', branch.ref)
+        )
       }
 
       await deleteRemoteBranch(repository, remote, branch.upstreamWithoutRemote)
@@ -7227,7 +7246,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
 
     if (branchToCheckout === undefined) {
       throw new Error(
-        `It's not possible to delete the only existing branch in a repository.`
+        tr(
+          "It's not possible to delete the only existing branch in a repository."
+        )
       )
     }
 
@@ -7350,13 +7371,15 @@ export class AppStore extends TypedBaseStore<IAppState> {
         `refs/heads/${status.currentBranch}` !== branchRef
       ) {
         throw new Error(
-          'Commits were saved locally, but the branch changed before automatic push. Review the current branch and use Push.'
+          tr(
+            'Commits were saved locally, but the branch changed before automatic push. Review the current branch and use Push.'
+          )
         )
       }
       const branch = this.getBranchToPush(repository)
       if (branch === undefined || branch.ref !== branchRef) {
         throw new Error(
-          'Commits were saved locally. Refresh the repository and use Push.'
+          tr('Commits were saved locally. Refresh the repository and use Push.')
         )
       }
       return branch
@@ -7388,11 +7411,11 @@ export class AppStore extends TypedBaseStore<IAppState> {
     const { tip } = state.branchesState
 
     if (tip.kind === TipState.Unborn) {
-      throw new Error('The current branch is unborn.')
+      throw new Error(tr('The current branch is unborn.'))
     }
 
     if (tip.kind === TipState.Detached) {
-      throw new Error('The current repository is in a detached HEAD state.')
+      throw new Error(tr('The current repository is in a detached HEAD state.'))
     }
 
     if (tip.kind === TipState.Valid) {
@@ -7511,7 +7534,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
       this.emitError(
         new ErrorWithMetadata(
           new Error(
-            'The repository is busy. Wait for the current operation to finish and try pushing again.'
+            tr(
+              'The repository is busy. Wait for the current operation to finish and try pushing again.'
+            )
           ),
           {
             repository,
@@ -7531,7 +7556,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
     target?: IPushTarget
   ): Promise<void> {
     const gitStore = this.gitStoreCache.get(repository)
-    const pushTitle = `Pushing to ${remote.name}`
+    const pushTitle = tr('Pushing to {0}', remote.name)
     const pushWeight = (2.5 / 3.5) * 0.9
     const fetchWeight = (1 / 3.5) * 0.9
     this.updatePushPullFetchProgress(repository, {
@@ -7588,11 +7613,13 @@ export class AppStore extends TypedBaseStore<IAppState> {
         value: pushWeight + progress.value * fetchWeight,
       })
     })
-    const title = __DARWIN__ ? 'Refreshing Repository' : 'Refreshing repository'
+    const title = __DARWIN__
+      ? tr('Refreshing Repository')
+      : tr('Refreshing repository')
     this.updatePushPullFetchProgress(repository, {
       kind: 'generic',
       title,
-      description: 'Fast-forwarding branches',
+      description: tr('Fast-forwarding branches'),
       value: pushWeight + fetchWeight,
     })
     await this.fastForwardBranches(repository)
@@ -7775,7 +7802,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
     if (defaultBranch === null) {
       this.emitError(
         new Error(
-          `Unable to switch '${repository.name}' to its default branch because it could not be determined.`
+          tr(
+            "Unable to switch '{0}' to its default branch because it could not be determined.",
+            repository.name
+          )
         )
       )
       return
@@ -7864,18 +7894,20 @@ export class AppStore extends TypedBaseStore<IAppState> {
       const remote = gitStore.currentRemote
 
       if (!remote) {
-        throw new Error('The repository has no remotes.')
+        throw new Error(tr('The repository has no remotes.'))
       }
 
       const state = this.repositoryStateCache.get(repository)
       const tip = state.branchesState.tip
 
       if (tip.kind === TipState.Unborn) {
-        throw new Error('The current branch is unborn.')
+        throw new Error(tr('The current branch is unborn.'))
       }
 
       if (tip.kind === TipState.Detached) {
-        throw new Error('The current repository is in a detached HEAD state.')
+        throw new Error(
+          tr('The current repository is in a detached HEAD state.')
+        )
       }
 
       if (tip.kind === TipState.Unknown && allowRetry) {
@@ -7904,11 +7936,11 @@ export class AppStore extends TypedBaseStore<IAppState> {
           }
         } else {
           throw new Error(
-            `This branch (${tip.branch.name}) has not been published yet.`
+            tr('This branch ({0}) has not been published yet.', tip.branch.name)
           )
         }
 
-        const title = `Pulling ${remote.name}`
+        const title = tr('Pulling {0}', remote.name)
         const kind = 'pull'
         this.updatePushPullFetchProgress(repository, {
           kind,
@@ -7978,13 +8010,13 @@ export class AppStore extends TypedBaseStore<IAppState> {
 
           const refreshStartProgress = pullWeight + fetchWeight
           const refreshTitle = __DARWIN__
-            ? 'Refreshing Repository'
-            : 'Refreshing repository'
+            ? tr('Refreshing Repository')
+            : tr('Refreshing repository')
 
           this.updatePushPullFetchProgress(repository, {
             kind: 'generic',
             title: refreshTitle,
-            description: 'Fast-forwarding branches',
+            description: tr('Fast-forwarding branches'),
             value: refreshStartProgress,
           })
 
@@ -8611,7 +8643,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
     branch: Branch
   ): Promise<void> {
     if (branch.upstream === null || branch.isGone) {
-      throw new Error(`The branch '${branch.name}' has not been published yet.`)
+      throw new Error(
+        tr("The branch '{0}' has not been published yet.", branch.name)
+      )
     }
     this.overrideProgressTitle = `Fetching ${branch.name}`
     await this._fetch(repository, FetchType.UserInitiatedTask)
@@ -8621,7 +8655,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
     const stillDiffers = stillDifferingBranches.some(b => b.ref === branch.ref)
     if (stillDiffers) {
       throw new Error(
-        `The branch '${branch.name}' cannot be fast-forwarded. Switch to it and pull it manually.`
+        tr(
+          "The branch '{0}' cannot be fast-forwarded. Switch to it and pull it manually.",
+          branch.name
+        )
       )
     }
   }
@@ -8680,13 +8717,13 @@ export class AppStore extends TypedBaseStore<IAppState> {
         }
 
         const refreshTitle = __DARWIN__
-          ? 'Refreshing Repository'
-          : 'Refreshing repository'
+          ? tr('Refreshing Repository')
+          : tr('Refreshing repository')
 
         this.updatePushPullFetchProgress(repository, {
           kind: 'generic',
           title: refreshTitle,
-          description: 'Fast-forwarding branches',
+          description: tr('Fast-forwarding branches'),
           value: fetchWeight,
         })
 
@@ -8806,7 +8843,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
           worktree => worktree.path === Path.normalize(canonicalPath)
         )
         if (worktree === undefined) {
-          throw new Error('Failed to find the newly created worktree')
+          throw new Error(tr('Failed to find the newly created worktree'))
         }
         this.statsStore.increment('worktreeCreatedCount')
         await this._switchWorktree(repository, worktree)
@@ -8853,7 +8890,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
 
     if (type.kind !== 'regular' && type.kind !== 'unsafe') {
       throw new Error(
-        `The worktree path '${worktree.path}' does not appear to be a valid Git repository.`
+        tr(
+          "The worktree path '{0}' does not appear to be a valid Git repository.",
+          worktree.path
+        )
       )
     }
 
@@ -8954,7 +8994,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
           const name = Path.basename(worktreePath)
           this.emitError(
             new Error(
-              `The worktree ${name} is available again and was left in place.`
+              tr(
+                'The worktree {0} is available again and was left in place.',
+                name
+              )
             )
           )
         }
@@ -8973,7 +9016,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
         worktrees.find(wt => wt.path === repository.path) ?? null
 
       if (main === undefined) {
-        throw new Error('Could not find main worktree')
+        throw new Error(tr('Could not find main worktree'))
       }
 
       // Switch to the main worktree before deleting the current one since the
@@ -9032,7 +9075,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
       (this.isRepositoryBusy(repository) || this.movingWorktrees.has(key))
     ) {
       throw new Error(
-        'The worktree cannot be renamed while an operation is in progress. Please try again once it has finished.'
+        tr(
+          'The worktree cannot be renamed while an operation is in progress. Please try again once it has finished.'
+        )
       )
     }
     if (isCurrentWorktree) {
@@ -9388,14 +9433,14 @@ export class AppStore extends TypedBaseStore<IAppState> {
       return {
         ourLabel: conflictState.currentBranch,
         ourRef: conflictState.currentBranch,
-        theirLabel: theirBranch ?? 'incoming branch',
+        theirLabel: theirBranch ?? tr('incoming branch'),
         theirRef: theirBranch,
       }
     }
 
     if (isRebaseConflictState(conflictState)) {
       return {
-        ourLabel: conflictState.baseBranch ?? 'current branch',
+        ourLabel: conflictState.baseBranch ?? tr('current branch'),
         ourRef: conflictState.baseBranch,
         theirLabel: conflictState.targetBranch,
         theirRef: conflictState.targetBranch,
@@ -10745,7 +10790,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
         if (match === null) {
           this.emitError(
             new ExternalEditorError(
-              `No suitable editors installed for Desktop Plus to launch. Install ${suggestedExternalEditor.name} for your platform and restart Desktop Plus to try again.`,
+              tr(
+                'No suitable editors installed for Desktop Plus to launch. Install {0} for your platform and restart Desktop Plus to try again.',
+                suggestedExternalEditor.name
+              ),
               { suggestDefaultEditor: true }
             )
           )
@@ -10785,7 +10833,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
       )
       this.emitError(
         new Error(
-          `Unable to open file ${fullPath} in an external program. Please check you have a program associated with this file extension`
+          tr(
+            'Unable to open file {0} in an external program. Please check you have a program associated with this file extension',
+            fullPath
+          )
         )
       )
     }
@@ -10801,7 +10852,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
       if (appPath === undefined) {
         throw new CopilotAppError(
           'not-found',
-          'GitHub Copilot could not be found.'
+          tr('GitHub Copilot could not be found.')
         )
       }
 
@@ -10849,7 +10900,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
       if (match === null) {
         this.emitError(
           new ExternalEditorError(
-            `No suitable editors installed for Desktop Plus to launch. Install ${suggestedExternalEditor.name} for your platform and restart Desktop Plus to try again.`,
+            tr(
+              'No suitable editors installed for Desktop Plus to launch. Install {0} for your platform and restart Desktop Plus to try again.',
+              suggestedExternalEditor.name
+            ),
             { suggestDefaultEditor: true }
           )
         )
@@ -11419,7 +11473,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
         repository.gitHubRepository?.endpoint
     ) {
       throw new Error(
-        'The repository changed while choosing its account. Please try again.'
+        tr(
+          'The repository changed while choosing its account. Please try again.'
+        )
       )
     }
     const accountEndpoint = current.gitHubRepository?.endpoint ?? endpoint
@@ -11430,7 +11486,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
           isSameAccount(a, { endpoint: accountEndpoint, login })
         ))
     ) {
-      throw new Error('The selected repository account is not signed in.')
+      throw new Error(tr('The selected repository account is not signed in.'))
     }
     const updated = await this.repositoriesStore.updateRepositoryAccount(
       current,
@@ -11522,7 +11578,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
     const accounts = await this.accountsStore.getAll()
     if (!accounts.some(a => isSameAccount(a, account))) {
       throw new Error(
-        `@${account.login} is no longer signed in. Sign in again to assign repositories to it.`
+        tr(
+          '@{0} is no longer signed in. Sign in again to assign repositories to it.',
+          account.login
+        )
       )
     }
     const current = (await this.repositoriesStore.getAll()).filter(r =>
@@ -11647,7 +11706,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
       r => r.id === repository.id
     )
     if (current === undefined) {
-      throw new Error('The repository is no longer available.')
+      throw new Error(tr('The repository is no longer available.'))
     }
     return current
   }
@@ -11687,7 +11746,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
       )
       if (signedInAccount === undefined) {
         throw new Error(
-          'The selected repository account is no longer signed in.'
+          tr('The selected repository account is no longer signed in.')
         )
       }
       this.accounts = accounts
@@ -11778,7 +11837,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
       )
       this.tutorialAssessor.onNewTutorialRepository()
     } else {
-      const error = new Error(`${path} isn't a git repository.`)
+      const error = new Error(tr("{0} isn't a git repository.", path))
       this.emitError(error)
     }
   }
@@ -12065,7 +12124,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
 
           this.emitError(
             new Error(
-              `Failed to move the repository directory to ${TrashNameLabel}.\n\nA common reason for this is that the directory or one of its files is open in another program.`
+              tr(
+                'Failed to move the repository directory to {0}.\n\nA common reason for this is that the directory or one of its files is open in another program.',
+                tr(TrashNameLabel)
+              )
             )
           )
           return
@@ -12135,17 +12197,19 @@ export class AppStore extends TypedBaseStore<IAppState> {
     invalidPaths: ReadonlyArray<string>
   ): string {
     if (invalidPaths.length === 1) {
-      return `${invalidPaths} isn't a Git repository.`
+      return tr("{0} isn't a Git repository.", invalidPaths)
     }
 
-    return `The following paths aren't Git repositories:\n\n${invalidPaths
-      .slice(0, MaxInvalidFoldersToDisplay)
-      .map(path => `- ${path}`)
-      .join('\n')}${
+    return tr(
+      "The following paths aren't Git repositories:\n\n{0}{1}",
+      invalidPaths
+        .slice(0, MaxInvalidFoldersToDisplay)
+        .map(path => `- ${path}`)
+        .join('\n'),
       invalidPaths.length > MaxInvalidFoldersToDisplay
         ? `\n\n(and ${invalidPaths.length - MaxInvalidFoldersToDisplay} more)`
         : ''
-    }`
+    )
   }
 
   private async withRefreshedGitHubRepository<T>(
@@ -12709,7 +12773,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
       } catch (e) {
         this.emitError(
           new Error(
-            `Couldn't find PR branch, adding remote failed: ${e.message}`
+            tr("Couldn't find PR branch, adding remote failed: {0}", e.message)
           )
         )
         return
@@ -12750,9 +12814,15 @@ export class AppStore extends TypedBaseStore<IAppState> {
     if (existingBranch === undefined) {
       this.emitError(
         new Error(
-          `Couldn't find branch '${headRefName}' in remote '${remote.name}'. ` +
-            `A common reason for this is that the PR author has deleted their ` +
-            `branch or their forked repository.`
+          tr(
+            "Couldn't find branch '{0}' in remote '{1}'. ",
+            headRefName,
+            remote.name
+          ) +
+            tr(
+              'A common reason for this is that the PR author has deleted their '
+            ) +
+            tr('branch or their forked repository.')
         )
       )
       return
@@ -12887,6 +12957,11 @@ export class AppStore extends TypedBaseStore<IAppState> {
     }
     this.titleBarStyle = titleBarStyle
     return updateMainProcessConfig({ titleBarStyle })
+  }
+
+  /** This shouldn't be called directly. See 'Dispatcher'. */
+  public _setLanguage(language: LanguagePreference) {
+    return updateMainProcessConfig({ language })
   }
 
   public _setHideWindowOnQuit(hideWindowOnQuit: boolean) {
@@ -13279,7 +13354,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
       } else {
         this.emitError(
           new Error(
-            `Failed creating the tutorial repository.\n\n${err.message}`
+            tr('Failed creating the tutorial repository.\n\n{0}', err.message)
           )
         )
       }
@@ -13295,7 +13370,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
   ) {
     // This shouldn't happen... but in case throw error.
     const lastCommit = forceUnwrap(
-      'Unable to initialize cherry-pick progress. No commits provided.',
+      tr('Unable to initialize cherry-pick progress. No commits provided.'),
       commits.at(-1)
     )
 
@@ -14812,18 +14887,20 @@ export class AppStore extends TypedBaseStore<IAppState> {
       } catch (e) {
         const message = e instanceof Error ? e.message : String(e)
         throw new Error(
-          `Could not read the credential for the custom Copilot provider ` +
-            `'${provider.name}' from the OS keychain: ${message}`
+          tr('Could not read the credential for the custom Copilot provider ') +
+            tr("'{0}' from the OS keychain: {1}", provider.name, message)
         )
       }
     }
 
     if (provider.authKind !== 'none' && (secret === null || secret === '')) {
       throw new Error(
-        `No ${
-          provider.authKind === 'bearer' ? 'bearer token' : 'API key'
-        } is stored for the custom Copilot provider '${provider.name}'. ` +
-          `Open Settings → Copilot → Providers and re-enter the credential.`
+        tr(
+          "No {0} is stored for the custom Copilot provider '{1}'. ",
+          provider.authKind === 'bearer' ? 'bearer token' : 'API key',
+          provider.name
+        ) +
+          tr('Open Settings → Copilot → Providers and re-enter the credential.')
       )
     }
 

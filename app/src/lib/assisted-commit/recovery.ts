@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { AssistedCommitRunOutcome } from '../../models/assisted-commit-run'
 import { Repository } from '../../models/repository'
 import {
@@ -69,10 +70,10 @@ export function createAssistedCommitRecovery(
       const failure = ownedError
         ? new AggregateError(
             [state.error, error],
-            'Desktop could not present the settled assisted commit error'
+            tr('Desktop could not present the settled assisted commit error')
           )
         : new Error(
-            'Desktop could not present the settled assisted commit changes',
+            tr('Desktop could not present the settled assisted commit changes'),
             { cause: error }
           )
       const metadata = new ErrorWithMetadata(failure, {
@@ -176,7 +177,7 @@ export function createAssistedCommitRecovery(
               })
             } else {
               throw new Error(
-                'The retained assisted cleanup capability is unavailable'
+                tr('The retained assisted cleanup capability is unavailable')
               )
             }
             run.cleanupPending = false
@@ -263,7 +264,7 @@ export function createAssistedCommitRecovery(
         run,
         new AggregateError(
           [baseError, error],
-          'Assisted commit recovery still needs attention'
+          tr('Assisted commit recovery still needs attention')
         ),
         run.recoveryCapability !== undefined || run.cleanupPending
           ? 'recovery'
@@ -348,7 +349,7 @@ export function createAssistedCommitRecovery(
       owner.fail(
         run,
         new Error(
-          'Commits were accepted locally, but Desktop presentation failed',
+          tr('Commits were accepted locally, but Desktop presentation failed'),
           { cause: originalError }
         ),
         'refresh',
@@ -370,7 +371,7 @@ export function createAssistedCommitRecovery(
         } catch (selectionError) {
           error = new AggregateError(
             [originalError, selectionError],
-            'Selected files changed before the assisted run could start'
+            tr('Selected files changed before the assisted run could start')
           )
           uncapturedSelectionFailed = true
         }
@@ -397,7 +398,7 @@ export function createAssistedCommitRecovery(
           run.recovery = getAssistedCommitRecovery(recoveryError)
           error = new AggregateError(
             [originalError, recoveryError],
-            'Assisted commit failed and recovery needs attention'
+            tr('Assisted commit failed and recovery needs attention')
           )
         }
       } else {
@@ -434,7 +435,9 @@ export function createAssistedCommitRecovery(
           reconciliationFailed = true
           error = new AggregateError(
             [error, refreshError],
-            'Assisted commit stopped, but Desktop could not refresh the changes'
+            tr(
+              'Assisted commit stopped, but Desktop could not refresh the changes'
+            )
           )
         }
       }
@@ -504,7 +507,9 @@ export function createAssistedCommitRecovery(
               run,
               run.finalized
                 ? new Error(
-                    'Commits were accepted locally, but Desktop could not refresh them',
+                    tr(
+                      'Commits were accepted locally, but Desktop could not refresh them'
+                    ),
                     { cause: error }
                   )
                 : error,
@@ -586,7 +591,9 @@ export function createAssistedCommitRecovery(
         await recordAssistedCommitStats(run, host)
       } catch (error) {
         const failure = new Error(
-          'Commits were created locally, but their usage statistics could not be recorded',
+          tr(
+            'Commits were created locally, but their usage statistics could not be recorded'
+          ),
           { cause: error }
         )
         log.error(failure.message, failure)
@@ -609,7 +616,9 @@ export function createAssistedCommitRecovery(
           owner.fail(
             run,
             new Error(
-              'Commits were accepted locally, but Desktop notification failed',
+              tr(
+                'Commits were accepted locally, but Desktop notification failed'
+              ),
               { cause: error }
             ),
             null,

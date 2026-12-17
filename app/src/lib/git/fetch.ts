@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { git, IGitStringExecutionOptions } from './core'
 import { Repository } from '../../models/repository'
 import { IFetchProgress } from '../../models/progress'
@@ -49,7 +50,7 @@ export async function fetch(
   }
 
   if (progressCallback) {
-    const title = `Fetching ${remote.name}`
+    const title = tr('Fetching {0}', remote.name)
     const kind = 'fetch'
 
     opts = await executionOptionsWithProgress(

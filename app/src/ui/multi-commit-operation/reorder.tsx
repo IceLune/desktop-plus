@@ -1,8 +1,9 @@
+import { tr } from '../../lib/i18n'
 import { MultiCommitOperationKind } from '../../models/multi-commit-operation'
 import { BaseRebase } from './base-rebase'
 
 export abstract class Reorder extends BaseRebase {
-  protected conflictDialogOperationPrefix = 'reordering commits on'
+  protected conflictDialogOperationPrefix = tr('reordering commits on')
   protected rebaseKind = MultiCommitOperationKind.Reorder
 
   protected onBeginOperation = () => {

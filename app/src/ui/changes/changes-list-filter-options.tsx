@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import {
   Popover,
@@ -159,11 +160,11 @@ export class ChangesListFilterOptions extends React.Component<
         onClickOutside={this.closeFilterOptions}
       >
         <div className="filter-popover-header">
-          <h3 id="filter-options-header">Filter Options</h3>
+          <h3 id="filter-options-header">{tr('Filter Options')}</h3>
           <button
             className="close"
             onClick={this.closeFilterOptions}
-            aria-label="Close"
+            aria-label={tr('Close')}
           >
             <Octicon symbol={octicons.x} />
           </button>
@@ -176,7 +177,7 @@ export class ChangesListFilterOptions extends React.Component<
                 : CheckboxValue.Off
             }
             onChange={this.onFilterToIncludedInCommit}
-            label={`Included in commit (${includedFilesCount})`}
+            label={tr('Included in commit ({0})', includedFilesCount)}
           />
           <Checkbox
             value={
@@ -185,7 +186,7 @@ export class ChangesListFilterOptions extends React.Component<
                 : CheckboxValue.Off
             }
             onChange={this.onFilterExcludedFiles}
-            label={`Excluded from commit (${excludedFilesCount})`}
+            label={tr('Excluded from commit ({0})', excludedFilesCount)}
           />
           <Checkbox
             value={
@@ -194,7 +195,7 @@ export class ChangesListFilterOptions extends React.Component<
                 : CheckboxValue.Off
             }
             onChange={this.onFilterNewFiles}
-            label={`New files (${newFilesCount})`}
+            label={tr('New files ({0})', newFilesCount)}
           />
           <Checkbox
             value={
@@ -203,7 +204,7 @@ export class ChangesListFilterOptions extends React.Component<
                 : CheckboxValue.Off
             }
             onChange={this.onFilterModifiedFiles}
-            label={`Modified files (${modifiedFilesCount})`}
+            label={tr('Modified files ({0})', modifiedFilesCount)}
           />
           <Checkbox
             value={
@@ -212,12 +213,14 @@ export class ChangesListFilterOptions extends React.Component<
                 : CheckboxValue.Off
             }
             onChange={this.onFilterDeletedFiles}
-            label={`Deleted files (${deletedFilesCount})`}
+            label={tr('Deleted files ({0})', deletedFilesCount)}
           />
         </div>
         {filtersActive && (
           <div className="filter-options-footer">
-            <Button onClick={this.onClearAllFilters}>Clear filters</Button>
+            <Button onClick={this.onClearAllFilters}>
+              {tr('Clear filters')}
+            </Button>
           </div>
         )}
       </Popover>
@@ -233,9 +236,10 @@ export class ChangesListFilterOptions extends React.Component<
       this.props.fileListFilter
     )
     const hasActiveFilters = activeFiltersCount > 0
-    const buttonTextLabel = `Filter Options ${
-      hasActiveFilters ? `(${activeFiltersCount} applied)` : ''
-    }`
+    const buttonTextLabel = tr(
+      'Filter Options {0}',
+      hasActiveFilters ? tr('({0} applied)', activeFiltersCount) : ''
+    )
 
     return (
       <>

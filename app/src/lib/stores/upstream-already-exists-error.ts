@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { Repository } from '../../models/repository'
 import { IRemote } from '../../models/remote'
 
@@ -10,7 +11,7 @@ export class UpstreamAlreadyExistsError extends Error {
   public readonly existingRemote: IRemote
 
   public constructor(repository: Repository, existingRemote: IRemote) {
-    super(`The remote '${existingRemote.name}' already exists`)
+    super(tr("The remote '{0}' already exists", existingRemote.name))
 
     this.repository = repository
     this.existingRemote = existingRemote

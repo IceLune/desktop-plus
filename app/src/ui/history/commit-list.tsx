@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import * as Path from 'path'
 import memoize from 'memoize-one'
@@ -297,17 +298,24 @@ export class CommitList extends React.Component<
 
         const insertionPoint =
           row < this.props.commitSHAs.length
-            ? `before commit ${row + 1}`
-            : `after commit ${row}`
+            ? tr('before commit {0}', row + 1)
+            : tr('after commit {0}', row)
 
         this.setState({
-          reorderingMessage: `Press Enter to insert the selected commit${plural} ${insertionPoint} or Escape to cancel.`,
+          reorderingMessage: tr(
+            'Press Enter to insert the selected commit{0?} {1} or Escape to cancel.',
+            plural,
+            insertionPoint
+          ),
         })
         return
       }
 
       this.setState({
-        reorderingMessage: `Use the Up and Down arrow keys to choose a new location for the selected commit${plural}, then press Enter to confirm or Escape to cancel.`,
+        reorderingMessage: tr(
+          'Use the Up and Down arrow keys to choose a new location for the selected commit{0?}, then press Enter to confirm or Escape to cancel.',
+          plural
+        ),
       })
     },
     500
@@ -439,13 +447,15 @@ export class CommitList extends React.Component<
     numUnpushedTags: number
   ) {
     if (isLocalCommit) {
-      return 'This commit has not been pushed to the remote repository'
+      return tr('This commit has not been pushed to the remote repository')
     }
 
     if (numUnpushedTags > 0) {
-      return `This commit has ${numUnpushedTags} tag${
+      return tr(
+        'This commit has {0} tag{1?} to push',
+        numUnpushedTags,
         numUnpushedTags > 1 ? 's' : ''
-      } to push`
+      )
     }
 
     return undefined
@@ -588,7 +598,7 @@ export class CommitList extends React.Component<
 
   private renderExpandedAuthor(user: IAvatarUser): string | JSX.Element {
     if (!user) {
-      return 'Unknown user'
+      return tr('Unknown user')
     }
 
     if (user.name) {
@@ -647,7 +657,7 @@ export class CommitList extends React.Component<
       <div className="commit-list-item-tooltip list-item-tooltip">
         {authorList}
         <div>
-          <div className="label">Date: </div>
+          <div className="label">{tr('Date: ')}</div>
           {absoluteDate}
         </div>
         {showUnpushedIndicator ? (
@@ -694,7 +704,7 @@ export class CommitList extends React.Component<
     if (commitSHAs.length === 0) {
       return (
         <div className="panel blankslate">
-          {emptyListMessage ?? 'No commits to list'}
+          {emptyListMessage ?? tr('No commits to list')}
         </div>
       )
     }
@@ -713,7 +723,7 @@ export class CommitList extends React.Component<
       <div id="commit-list" className={classes} ref={this.containerRef}>
         {this.renderReorderCommitsHint()}
         <List
-          ariaLabel="Commits"
+          ariaLabel={tr('Commits')}
           role={this.props.isInformationalView === true ? 'list' : 'listbox'}
           ref={this.listRef}
           rowCount={commitSHAs.length}
@@ -776,8 +786,8 @@ export class CommitList extends React.Component<
 
     const containerWidth = this.containerRef.current?.clientWidth ?? 0
     const reorderCommitsHintTitle = __DARWIN__
-      ? 'Reorder Commits'
-      : 'Reorder commits'
+      ? tr('Reorder Commits')
+      : tr('Reorder commits')
 
     return (
       <Popover
@@ -793,12 +803,15 @@ export class CommitList extends React.Component<
       >
         <h4>{reorderCommitsHintTitle}</h4>
         <p>
-          Use <KeyboardShortcut darwinKeys={['↑']} keys={['↑']} />
-          <KeyboardShortcut darwinKeys={['↓']} keys={['↓']} /> to choose a new
-          location.
+          {tr('Use ')}
+          <KeyboardShortcut darwinKeys={['↑']} keys={['↑']} />
+          <KeyboardShortcut darwinKeys={['↓']} keys={['↓']} />
+          {tr(' to choose a new location.')}
         </p>
         <p>
-          Press <KeyboardShortcut darwinKeys={['⏎']} keys={['⏎']} /> to confirm.
+          {tr('Press ')}
+          <KeyboardShortcut darwinKeys={['⏎']} keys={['⏎']} />
+          {tr(' to confirm.')}
         </p>
       </Popover>
     )
@@ -895,14 +908,14 @@ export class CommitList extends React.Component<
 
     if (canBeAmended) {
       items.push({
-        label: __DARWIN__ ? 'Amend Commit…' : 'Amend commit…',
+        label: __DARWIN__ ? tr('Amend Commit…') : tr('Amend commit…'),
         action: () => this.props.onAmendCommit?.(commit, isLocal),
       })
     }
 
     if (canBeUndone) {
       items.push({
-        label: __DARWIN__ ? 'Undo Commit…' : 'Undo commit…',
+        label: __DARWIN__ ? tr('Undo Commit…') : tr('Undo commit…'),
         action: () => {
           if (this.props.onUndoCommit) {
             this.props.onUndoCommit(commit)
@@ -913,7 +926,7 @@ export class CommitList extends React.Component<
     }
 
     items.push({
-      label: __DARWIN__ ? 'Reset to Commit…' : 'Reset to commit…',
+      label: __DARWIN__ ? tr('Reset to Commit…') : tr('Reset to commit…'),
       action: () => {
         if (this.props.onResetToCommit) {
           this.props.onResetToCommit(commit)
@@ -923,7 +936,7 @@ export class CommitList extends React.Component<
     })
 
     items.push({
-      label: __DARWIN__ ? 'Checkout Commit' : 'Checkout commit',
+      label: __DARWIN__ ? tr('Checkout Commit') : tr('Checkout commit'),
       action: () => {
         this.props.onCheckoutCommit?.(commit)
       },
@@ -931,7 +944,7 @@ export class CommitList extends React.Component<
     })
 
     items.push({
-      label: __DARWIN__ ? 'Reorder Commit' : 'Reorder commit',
+      label: __DARWIN__ ? tr('Reorder Commit') : tr('Reorder commit'),
       action: () => {
         this.props.onKeyboardReorder?.([commit])
       },
@@ -941,8 +954,8 @@ export class CommitList extends React.Component<
     items.push(
       {
         label: __DARWIN__
-          ? 'Revert Changes in Commit'
-          : 'Revert changes in commit',
+          ? tr('Revert Changes in Commit')
+          : tr('Revert changes in commit'),
         action: () => {
           if (this.props.onRevertCommit) {
             this.props.onRevertCommit(commit)
@@ -953,8 +966,8 @@ export class CommitList extends React.Component<
       { type: 'separator' },
       {
         label: __DARWIN__
-          ? 'Create Branch from Commit'
-          : 'Create branch from commit',
+          ? tr('Create Branch from Commit')
+          : tr('Create branch from commit'),
         action: () => {
           if (this.props.onCreateBranch) {
             this.props.onCreateBranch(commit)
@@ -962,7 +975,7 @@ export class CommitList extends React.Component<
         },
       },
       {
-        label: 'Create Tag…',
+        label: tr('Create Tag…'),
         action: () => this.props.onCreateTag?.(commit.sha),
         enabled: this.props.onCreateTag !== undefined,
       }
@@ -978,17 +991,21 @@ export class CommitList extends React.Component<
         deleteTagsMenuItem
       )
     }
-    const darwinTagsLabel = commit.tags.length > 1 ? 'Copy Tags' : 'Copy Tag'
-    const windowTagsLabel = commit.tags.length > 1 ? 'Copy tags' : 'Copy tag'
+    const darwinTagsLabel =
+      commit.tags.length > 1 ? tr('Copy Tags') : tr('Copy Tag')
+    const windowTagsLabel =
+      commit.tags.length > 1 ? tr('Copy tags') : tr('Copy tag')
     items.push(
       {
-        label: __DARWIN__ ? 'Cherry-pick Commit…' : 'Cherry-pick commit…',
+        label: __DARWIN__
+          ? tr('Cherry-pick Commit…')
+          : tr('Cherry-pick commit…'),
         action: () => this.props.onCherryPick?.(this.selectedCommits),
         enabled: this.canCherryPick(),
       },
       { type: 'separator' },
       {
-        label: 'Copy SHA',
+        label: tr('Copy SHA'),
         action: () => writeClipboardText(commit.sha),
       },
       {
@@ -999,7 +1016,7 @@ export class CommitList extends React.Component<
       {
         label: gitHubRepository
           ? this.getViewOnGitHubLabel(gitHubRepository)
-          : 'Not uploaded to GitHub',
+          : tr('Not uploaded to GitHub'),
         action: () => this.props.onViewCommitOnGitHub?.(commit.sha),
         enabled: !isLocal && !!gitHubRepository,
       }
@@ -1012,16 +1029,16 @@ export class CommitList extends React.Component<
     switch (gitHubRepository.type) {
       case 'github':
         return gitHubRepository.endpoint === getDotComAPIEndpoint()
-          ? 'View on GitHub'
-          : 'View on GitHub Enterprise'
+          ? tr('View on GitHub')
+          : tr('View on GitHub Enterprise')
       case 'bitbucket':
-        return 'View on Bitbucket'
+        return tr('View on Bitbucket')
       case 'gitlab':
-        return 'View on GitLab'
+        return tr('View on GitLab')
       case 'forgejo':
-        return `View on ${getForgejoName(gitHubRepository.endpoint)}`
+        return tr('View on {0}', getForgejoName(gitHubRepository.endpoint))
       case 'gitea':
-        return 'View on Gitea'
+        return tr('View on Gitea')
       default:
         assertNever(
           gitHubRepository.type,
@@ -1073,7 +1090,7 @@ export class CommitList extends React.Component<
 
       const unpushed = unpushedTags.includes(tagName)
       return {
-        label: `Delete tag ${tagName}`,
+        label: tr('Delete tag {0}', tagName),
         action: () => onDeleteTag(tagName, unpushed),
       }
     }
@@ -1082,7 +1099,7 @@ export class CommitList extends React.Component<
     const unpushedTagsSet = new Set(unpushedTags)
 
     return {
-      label: 'Delete tag…',
+      label: tr('Delete tag…'),
       submenu: commit.tags.map(tagName => {
         const unpushed = unpushedTagsSet.has(tagName)
         return {
@@ -1099,29 +1116,29 @@ export class CommitList extends React.Component<
     return [
       {
         label: __DARWIN__
-          ? `Cherry-pick ${count} Commits…`
-          : `Cherry-pick ${count} commits…`,
+          ? tr('Cherry-pick {0} Commits…', count)
+          : tr('Cherry-pick {0} commits…', count),
         action: () => this.props.onCherryPick?.(this.selectedCommits),
         enabled: this.canCherryPick(),
       },
       {
         label: __DARWIN__
-          ? `Squash ${count} Commits…`
-          : `Squash ${count} commits…`,
+          ? tr('Squash {0} Commits…', count)
+          : tr('Squash {0} commits…', count),
         action: () => this.onSquash(this.selectedCommits, commit, true),
         enabled: this.canSquash(),
       },
       {
         label: __DARWIN__
-          ? `Reorder ${count} Commits…`
-          : `Reorder ${count} commits…`,
+          ? tr('Reorder {0} Commits…', count)
+          : tr('Reorder {0} commits…', count),
         action: () => this.props.onKeyboardReorder?.(this.selectedCommits),
         enabled: this.canReorder(),
       },
       {
         label: __DARWIN__
-          ? `Revert Changes in ${count} Commits`
-          : `Revert changes in ${count} commits`,
+          ? tr('Revert Changes in {0} Commits', count)
+          : tr('Revert changes in {0} commits', count),
         action: this.onRevertSelectedCommits,
         enabled:
           this.props.onRevertCommits !== undefined &&

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import {
   IFilterListGroup,
@@ -135,9 +136,9 @@ export class PullRequestList extends React.Component<
     const numPullRequests = this.props.pullRequests.length
     const plural = numPullRequests === 1 ? '' : 's'
     const screenReaderStateMessage = loadingStarted
-      ? 'Hang Tight. Loading pull requests as fast as I can!'
+      ? tr('Hang Tight. Loading pull requests as fast as I can!')
       : loadingComplete
-      ? `${numPullRequests} pull request${plural} found`
+      ? tr('{0} pull request{1?} found', numPullRequests, plural)
       : null
 
     this.setState({
@@ -148,7 +149,7 @@ export class PullRequestList extends React.Component<
   }
 
   private getListAriaLabel = () => {
-    return `Pull requests in ${this.getRepositoryName()}`
+    return tr('Pull requests in {0}', this.getRepositoryName())
   }
 
   public render() {
@@ -325,7 +326,8 @@ export class PullRequestList extends React.Component<
   private renderListHeader = () => {
     return (
       <div className="filter-list-group-header">
-        Pull requests in {this.getRepositoryName()}
+        {tr('Pull requests in ')}
+        {this.getRepositoryName()}
       </div>
     )
   }
@@ -335,7 +337,7 @@ export class PullRequestList extends React.Component<
   }
 
   private renderPostFilter = () => {
-    const tooltip = 'Refresh the list of pull requests'
+    const tooltip = tr('Refresh the list of pull requests')
 
     return (
       <Button

@@ -70,6 +70,7 @@ declare const __SHA__: string
 /** The channel for which the release was created. */
 declare const __RELEASE_CHANNEL__:
   | 'production'
+  | 'preview'
   | 'beta'
   | 'test'
   | 'development'

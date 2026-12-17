@@ -28,7 +28,11 @@ export function initializeDesktopNotifications() {
     return
   }
 
-  windowsToastActivatorClsid = findToastActivatorClsid()
+  // The standalone preview has no Start menu shortcut of its own.
+  windowsToastActivatorClsid =
+    __RELEASE_CHANNEL__ === 'preview'
+      ? '{656AF38C-5BDA-4464-8072-D9EB986D1855}'
+      : findToastActivatorClsid()
 
   if (windowsToastActivatorClsid === undefined) {
     log.error(

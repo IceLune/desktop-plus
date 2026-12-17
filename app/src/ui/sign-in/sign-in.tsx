@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dispatcher } from '../dispatcher'
 import {
@@ -41,17 +42,18 @@ interface ISignInState {
   readonly token: string
 }
 
-const SignInWithBrowserTitle = __DARWIN__
-  ? 'Sign in Using Your Browser'
-  : 'Sign in using your browser'
+const SignInWithBrowserTitle = () =>
+  __DARWIN__
+    ? tr('Sign in Using Your Browser')
+    : tr('Sign in using your browser')
 
-const DefaultTitle = 'Sign in'
+const DefaultTitle = () => tr('Sign in')
 
-const browserSignInInfoContent = (
+const browserSignInInfoContent = () => (
   <p>
-    Your browser will redirect you back to Desktop Plus once you've signed in.
-    If your browser asks for your permission to launch Desktop Plus, please
-    allow it.
+    {tr(
+      "Your browser will redirect you back to Desktop Plus once you've signed in. If your browser asks for your permission to launch Desktop Plus, please allow it."
+    )}
   </p>
 )
 
@@ -135,20 +137,20 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
     let primaryButtonText: string
     const stepKind = state.kind
     const continueWithBrowserLabel = __DARWIN__
-      ? 'Continue With Browser'
-      : 'Continue with browser'
+      ? tr('Continue With Browser')
+      : tr('Continue with browser')
 
     switch (state.kind) {
       case SignInStep.EndpointEntry:
         disableSubmit = this.state.endpoint.length === 0
-        primaryButtonText = 'Continue'
+        primaryButtonText = tr('Continue')
         break
       case SignInStep.Authentication:
         primaryButtonText = continueWithBrowserLabel
         break
       case SignInStep.TokenEntry:
         disableSubmit = this.state.token.length === 0
-        primaryButtonText = __DARWIN__ ? 'Sign In' : 'Sign in'
+        primaryButtonText = __DARWIN__ ? tr('Sign In') : tr('Sign in')
         break
       default:
         return assertNever(state, `Unknown sign in step ${stepKind}`)
@@ -171,7 +173,7 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
       <DialogContent>
         <Row>
           <TextBox
-            label="Enterprise address"
+            label={tr('Enterprise address')}
             value={this.state.endpoint}
             onValueChanged={this.onEndpointChanged}
             placeholder="https://example.ghe.com"
@@ -186,7 +188,7 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
       <DialogContent>
         <Row>
           <TextBox
-            label={`${friendlySelfHostedName(apiType)} address`}
+            label={tr('{0} address', friendlySelfHostedName(apiType))}
             value={this.state.endpoint}
             onValueChanged={this.onEndpointChanged}
             placeholder="https://git.example.com"
@@ -202,11 +204,13 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
     return (
       <DialogContent>
         <p>
-          Signing in to <Ref>{webBaseUrl}</Ref> with a personal access token.
+          {tr('Signing in to ')}
+          <Ref>{webBaseUrl}</Ref>
+          {tr(' with a personal access token.')}
         </p>
         <Row>
           <PasswordTextBox
-            label="Personal access token"
+            label={tr('Personal access token')}
             value={this.state.token}
             onValueChanged={this.onTokenChanged}
             ariaDescribedBy="sign-in-token-description"
@@ -214,12 +218,14 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
         </Row>
         <Row>
           <div id="sign-in-token-description">
-            Create a token with the scopes{' '}
-            <Ref>{selfHostedTokenScopes[apiType].join(', ')}</Ref> in your{' '}
+            {tr('Create a token with the scopes')}{' '}
+            <Ref>{selfHostedTokenScopes[apiType].join(', ')}</Ref>
+            {tr(' in your')}{' '}
             <LinkButton
               uri={getSelfHostedTokenSettingsURL(webBaseUrl, apiType)}
             >
-              {friendlySelfHostedName(apiType)} settings
+              {friendlySelfHostedName(apiType)}
+              {tr(' settings')}
             </LinkButton>
             .
           </div>
@@ -233,7 +239,7 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
       return (
         <DialogContent>
           <EnterpriseServerConfirmation endpoint={state.endpoint} />
-          {browserSignInInfoContent}
+          {browserSignInInfoContent()}
         </DialogContent>
       )
     }
@@ -242,11 +248,13 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
       <DialogContent>
         {state.expectedLogin !== undefined && (
           <p>
-            Sign in as <Ref>{state.expectedLogin}</Ref> on{' '}
-            <Ref>{new URL(getHTMLURL(state.endpoint)).host}</Ref> to continue.
+            {tr('Sign in as ')}
+            <Ref>{state.expectedLogin}</Ref>
+            {tr(' on')} <Ref>{new URL(getHTMLURL(state.endpoint)).host}</Ref>
+            {tr(' to continue.')}
           </p>
         )}
-        {browserSignInInfoContent}
+        {browserSignInInfoContent()}
       </DialogContent>
     )
   }
@@ -294,8 +302,8 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
 
     const title =
       state.kind === SignInStep.Authentication
-        ? SignInWithBrowserTitle
-        : DefaultTitle
+        ? SignInWithBrowserTitle()
+        : DefaultTitle()
 
     const confirmationDialogProps =
       state.kind === SignInStep.Authentication &&

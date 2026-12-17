@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
@@ -39,7 +40,7 @@ export class Banner extends React.Component<IBannerProps, {}> {
 
     return (
       <div className="close">
-        <button onClick={onDismissed} aria-label="Dismiss this message">
+        <button onClick={onDismissed} aria-label={tr('Dismiss this message')}>
           <Octicon symbol={octicons.x} />
         </button>
       </div>

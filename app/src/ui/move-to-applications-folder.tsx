@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import * as React from 'react'
 import {
   Dialog,
@@ -35,7 +36,7 @@ export class MoveToApplicationsFolder extends React.Component<
   public render() {
     return (
       <Dialog
-        title="Move Desktop Plus to the Applications folder?"
+        title={tr('Move Desktop Plus to the Applications folder?')}
         id="move-to-applications-folder"
         backdropDismissable={false}
         onDismissed={this.props.onDismissed}
@@ -44,17 +45,18 @@ export class MoveToApplicationsFolder extends React.Component<
       >
         <DialogContent>
           <p>
-            We've detected that you're not running Desktop Plus from the
-            Applications folder of your machine. This could cause problems with
-            the app, including impacting your ability to sign in.
+            {tr(
+              "We've detected that you're not running Desktop Plus from the Applications folder of your machine. This could cause problems with the app, including impacting your ability to sign in."
+            )}
           </p>
           <p>
-            Do you want to move Desktop Plus to the Applications folder now?
-            This will also restart the app.
+            {tr(
+              'Do you want to move Desktop Plus to the Applications folder now? This will also restart the app.'
+            )}
           </p>
           <div>
             <Checkbox
-              label="Do not show this message again"
+              label={tr('Do not show this message again')}
               value={
                 this.state.askToMoveToApplicationsFolder
                   ? CheckboxValue.Off
@@ -73,9 +75,11 @@ export class MoveToApplicationsFolder extends React.Component<
     return (
       <DialogFooter>
         <OkCancelButtonGroup
-          okButtonText="Move and Restart"
-          okButtonTitle="This will move Desktop Plus to the Applications folder in your machine and restart the app."
-          cancelButtonText="Not Now"
+          okButtonText={tr('Move and Restart')}
+          okButtonTitle={tr(
+            'This will move Desktop Plus to the Applications folder in your machine and restart the app.'
+          )}
+          cancelButtonText={tr('Not Now')}
           onCancelButtonClick={this.onNotNow}
         />
       </DialogFooter>

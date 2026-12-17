@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { CommittedFileChange } from '../../models/status'
@@ -47,7 +48,7 @@ export class CommittedFileItem extends React.Component<ICommittedFileItemProps> 
         <TooltippedContent
           ancestorFocused={focused}
           openOnFocus={true}
-          tooltip={fileStatus}
+          tooltip={tr(fileStatus)}
           direction={TooltipDirection.NORTH}
         >
           <Octicon

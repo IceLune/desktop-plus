@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { git } from './core'
 import { directoryExists } from '../directory-exists'
 import { dirname, resolve } from 'path'
@@ -74,7 +75,9 @@ export async function getRepositoryType(path: string): Promise<RepositoryType> {
         const parent = dirname(candidate)
         if (parent === candidate) {
           throw new Error(
-            'Unable to determine the repository directory for the ownership exception.'
+            tr(
+              'Unable to determine the repository directory for the ownership exception.'
+            )
           )
         }
         candidate = parent

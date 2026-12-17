@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import * as Path from 'path'
 
@@ -46,11 +47,11 @@ export class DeleteWorktreeDialog extends React.Component<
 
     const title = isMissing
       ? __DARWIN__
-        ? 'Remove Missing Worktree'
-        : 'Remove missing worktree'
+        ? tr('Remove Missing Worktree')
+        : tr('Remove missing worktree')
       : __DARWIN__
-      ? 'Delete Worktree'
-      : 'Delete worktree'
+      ? tr('Delete Worktree')
+      : tr('Delete worktree')
 
     return (
       <Dialog
@@ -68,18 +69,20 @@ export class DeleteWorktreeDialog extends React.Component<
           <p id="delete-worktree-confirmation">
             {isMissing ? (
               <>
-                The folder for the worktree <Ref>{name}</Ref> no longer exists.
-                Remove it from this repository?
+                {tr('The folder for the worktree ')}
+                <Ref>{name}</Ref>
+                {tr(' no longer exists. Remove it from this repository?')}
               </>
             ) : (
               <>
-                Are you sure you want to delete the worktree <Ref>{name}</Ref>?
+                {tr('Are you sure you want to delete the worktree ')}
+                <Ref>{name}</Ref>?
               </>
             )}
           </p>
           {!isMissing && (
             <Checkbox
-              label="Do not show this message again"
+              label={tr('Do not show this message again')}
               value={
                 this.state.confirmWorktreeRemoval
                   ? CheckboxValue.Off
@@ -92,7 +95,7 @@ export class DeleteWorktreeDialog extends React.Component<
         <DialogFooter>
           <OkCancelButtonGroup
             destructive={true}
-            okButtonText={isMissing ? 'Remove' : 'Delete'}
+            okButtonText={isMissing ? tr('Remove') : tr('Delete')}
           />
         </DialogFooter>
       </Dialog>

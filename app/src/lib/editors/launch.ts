@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { spawn, SpawnOptions } from 'child_process'
 import { pathExists } from '../helpers/linux'
 import { ExternalEditorError, FoundEditor } from './shared'
@@ -14,10 +15,15 @@ async function launchEditor(
   spawnAsDarwinApp: boolean
 ) {
   const exists = await pathExists(editorPath)
-  const label = __DARWIN__ ? 'Settings' : 'Options'
+  const label = __DARWIN__ ? tr('Settings') : tr('Options')
   if (!exists) {
     throw new ExternalEditorError(
-      `Could not find executable for ${editorName} at path '${editorPath}'. Please open ${label} and select an available editor.`,
+      tr(
+        "Could not find executable for {0} at path '{1}'. Please open {2} and select an available editor.",
+        editorName,
+        editorPath,
+        label
+      ),
       { openPreferences: true }
     )
   }
@@ -52,8 +58,16 @@ async function launchEditor(
     )
     throw new ExternalEditorError(
       e && typeof e === 'object' && 'code' in e && e.code === 'EACCES'
-        ? `Desktop Plus doesn't have the proper permissions to start ${editorName}. Please open ${label} and try another editor.`
-        : `Something went wrong while trying to start ${editorName}. Please open ${label} and try another editor.`,
+        ? tr(
+            "Desktop Plus doesn't have the proper permissions to start {0}. Please open {1} and try another editor.",
+            editorName,
+            label
+          )
+        : tr(
+            'Something went wrong while trying to start {0}. Please open {1} and try another editor.',
+            editorName,
+            label
+          ),
       { openPreferences: true }
     )
   })
@@ -83,7 +97,10 @@ async function launchExecutableAndReturnStdout(
       e instanceof Error ? e : undefined
     )
     throw new ExternalEditorError(
-      `Something went wrong while trying to start ${path}. Please open Options and try another editor.`,
+      tr(
+        'Something went wrong while trying to start {0}. Please open Options and try another editor.',
+        path
+      ),
       { openPreferences: true }
     )
   })
@@ -117,7 +134,7 @@ export const launchCustomExternalEditor = (
   // which will open the right executable file for us, we only need the path
   // to the editor .app folder.
   const spawnAsDarwinApp = __DARWIN__ && customEditor.bundleID !== undefined
-  const editorName = `custom editor at path '${customEditor.path}'`
+  const editorName = tr("custom editor at path '{0}'", customEditor.path)
 
   return launchEditor(customEditor.path, args, editorName, spawnAsDarwinApp)
 }

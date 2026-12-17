@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { ChildProcess } from 'child_process'
 
 import * as Darwin from './darwin'
@@ -95,9 +96,14 @@ export async function launchShell(
   // platform-specific build targets.
   const exists = await pathExists(shell.path)
   if (!exists) {
-    const label = __DARWIN__ ? 'Settings' : 'Options'
+    const label = __DARWIN__ ? tr('Settings') : tr('Options')
     throw new ShellError(
-      `Could not find executable for '${shell.shell}' at path '${shell.path}'.  Please open ${label} and select an available shell.`
+      tr(
+        "Could not find executable for '{0}' at path '{1}'.  Please open {2} and select an available shell.",
+        shell.shell,
+        shell.path,
+        label
+      )
     )
   }
 
@@ -132,9 +138,13 @@ export async function launchCustomShell(
   // platform-specific build targets.
   const exists = await pathExists(customShell.path)
   if (!exists) {
-    const label = __DARWIN__ ? 'Settings' : 'Options'
+    const label = __DARWIN__ ? tr('Settings') : tr('Options')
     throw new ShellError(
-      `Could not find executable for custom shell at path '${customShell.path}'.  Please open ${label} and select an available shell.`
+      tr(
+        "Could not find executable for custom shell at path '{0}'.  Please open {1} and select an available shell.",
+        customShell.path,
+        label
+      )
     )
   }
 

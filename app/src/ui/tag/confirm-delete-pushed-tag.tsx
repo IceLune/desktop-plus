@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { Repository } from '../../models/repository'
@@ -31,7 +32,9 @@ export class ConfirmDeletePushedTagDialog extends React.Component<
   }
 
   public render() {
-    const title = __DARWIN__ ? 'Delete Pushed Tag?' : 'Delete pushed tag?'
+    const title = __DARWIN__
+      ? tr('Delete Pushed Tag?')
+      : tr('Delete pushed tag?')
 
     return (
       <Dialog
@@ -47,12 +50,13 @@ export class ConfirmDeletePushedTagDialog extends React.Component<
       >
         <DialogContent>
           <Row id="delete-pushed-tag-confirmation">
-            This tag has already been pushed to the remote. Are you sure you
-            want to delete it locally?
+            {tr(
+              'This tag has already been pushed to the remote. Are you sure you want to delete it locally?'
+            )}
           </Row>
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup destructive={true} okButtonText="Delete" />
+          <OkCancelButtonGroup destructive={true} okButtonText={tr('Delete')} />
         </DialogFooter>
       </Dialog>
     )

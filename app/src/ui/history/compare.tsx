@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Commit, CommitOneLine, ICommitContext } from '../../models/commit'
@@ -193,11 +194,13 @@ export class CompareSidebar extends React.Component<
       <div id="compare-view" role="tabpanel" aria-labelledby="compare-tab">
         <div className="commit-search-form">
           <FancyTextBox
-            ariaLabel="Commit filter"
+            ariaLabel={tr('Commit filter')}
             type="search"
             symbol={this.state.isSearching ? syncClockwise : octicons.search}
             symbolClassName={this.state.isSearching ? 'spin' : undefined}
-            placeholder={__DARWIN__ ? 'Search Commits' : 'Search commits'}
+            placeholder={
+              __DARWIN__ ? tr('Search Commits') : tr('Search commits')
+            }
             value={commitSearchQuery}
             onValueChanged={this.onCommitSearchQueryChanged}
           />
@@ -216,7 +219,7 @@ export class CompareSidebar extends React.Component<
       <div id="compare-view" role="tabpanel" aria-labelledby="compare-tab">
         <div className="compare-form">
           <FancyTextBox
-            ariaLabel="Branch filter"
+            ariaLabel={tr('Branch filter')}
             symbol={octicons.gitBranch}
             displayClearButton={true}
             placeholder={placeholderText}
@@ -270,19 +273,22 @@ export class CompareSidebar extends React.Component<
 
     let emptyListMessage: string | JSX.Element
     if (formState.kind === HistoryTabMode.History) {
-      emptyListMessage = commitSearchQuery ? 'No results found' : 'No history'
+      emptyListMessage = commitSearchQuery
+        ? tr('No results found')
+        : tr('No history')
     } else {
       const currentlyComparedBranchName = formState.comparisonBranch.name
 
       emptyListMessage =
         formState.comparisonMode === ComparisonMode.Ahead ? (
           <p>
-            The compared branch (<Ref>{currentlyComparedBranchName}</Ref>) is up
-            to date with your branch
+            {tr('The compared branch (')}
+            <Ref>{currentlyComparedBranchName}</Ref>
+            {tr(') is up to date with your branch')}
           </p>
         ) : (
           <p>
-            Your branch is up to date with the compared branch (
+            {tr('Your branch is up to date with the compared branch (')}
             <Ref>{currentlyComparedBranchName}</Ref>)
           </p>
         )
@@ -386,7 +392,9 @@ export class CompareSidebar extends React.Component<
     ) {
       defaultErrorHandler(
         new Error(
-          `Unable to reorder. Reordering replays all commits up to the last one required for the reorder. A merge commit cannot exist among those commits.`
+          tr(
+            'Unable to reorder. Reordering replays all commits up to the last one required for the reorder. A merge commit cannot exist among those commits.'
+          )
         ),
         this.props.dispatcher
       )
@@ -498,10 +506,12 @@ export class CompareSidebar extends React.Component<
     return (
       <div className="compare-content">
         <TabBar selectedIndex={selectedTab} onTabClicked={this.onTabClicked}>
-          <span>{`Behind (${formatNumber(
-            formState.aheadBehind.behind
-          )})`}</span>
-          <span>{`Ahead (${formatNumber(formState.aheadBehind.ahead)})`}</span>
+          <span>
+            {tr('Behind ({0})', formatNumber(formState.aheadBehind.behind))}
+          </span>
+          <span>
+            {tr('Ahead ({0})', formatNumber(formState.aheadBehind.ahead))}
+          </span>
         </TabBar>
         {this.renderActiveTab(formState)}
       </div>
@@ -824,7 +834,9 @@ export class CompareSidebar extends React.Component<
     ) {
       defaultErrorHandler(
         new Error(
-          `Unable to squash. Squashing replays all commits up to the last one required for the squash. A merge commit cannot exist among those commits.`
+          tr(
+            'Unable to squash. Squashing replays all commits up to the last one required for the squash. A merge commit cannot exist among those commits.'
+          )
         ),
         this.props.dispatcher
       )
@@ -843,8 +855,8 @@ export class CompareSidebar extends React.Component<
         description: squashedDescription,
         timestamp: Date.now(),
       },
-      dialogTitle: `Squash ${allCommitsInSquash.length} Commits`,
-      dialogButtonText: `Squash ${allCommitsInSquash.length} Commits`,
+      dialogTitle: tr('Squash {0} Commits', allCommitsInSquash.length),
+      dialogButtonText: tr('Squash {0} Commits', allCommitsInSquash.length),
       prepopulateCommitSummary: true,
       onSubmitCommitMessage: async (context: ICommitContext) => {
         this.props.dispatcher.closePopup(PopupType.CommitMessage)
@@ -866,18 +878,20 @@ function getPlaceholderText(state: ICompareState) {
   const { branches } = state
 
   if (!branches.some(b => !b.isDesktopForkRemoteBranch)) {
-    return __DARWIN__ ? 'No Branches to Compare' : 'No branches to compare'
+    return __DARWIN__
+      ? tr('No Branches to Compare')
+      : tr('No branches to compare')
   } else {
     return __DARWIN__
-      ? 'Select Branch to Compare…'
-      : 'Select branch to compare…'
+      ? tr('Select Branch to Compare…')
+      : tr('Select branch to compare…')
   }
 }
 
 function getNoBranchesMessage(state: ICompareState) {
   const { branches } = state
   if (!branches.some(b => !b.isDesktopForkRemoteBranch)) {
-    return 'Create a new branch to start comparing commits.'
+    return tr('Create a new branch to start comparing commits.')
   } else {
     return undefined
   }

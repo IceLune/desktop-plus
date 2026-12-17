@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import {
   git,
   gitRebaseArguments,
@@ -44,7 +45,7 @@ export async function pull(
   // separator. Reject leading dashes here even though direct fetch and push
   // can handle them with a separator.
   if (remote.name.startsWith('-')) {
-    throw new Error("Cannot pull from a remote whose name starts with '-'.")
+    throw new Error(tr("Cannot pull from a remote whose name starts with '-'."))
   }
 
   let opts: IGitStringExecutionOptions = {
@@ -64,7 +65,7 @@ export async function pull(
   }
 
   if (options?.progressCallback) {
-    const title = `Pulling ${remote.name}`
+    const title = tr('Pulling {0}', remote.name)
     const kind = 'pull'
 
     opts = await executionOptionsWithProgress(

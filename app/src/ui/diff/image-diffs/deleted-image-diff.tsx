@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import * as React from 'react'
 
 import { Image } from '../../../models/diff'
@@ -45,7 +46,7 @@ export class DeletedImageDiff extends React.Component<
       return (
         <div className="panel image" id="diff">
           <div className="image-diff-previous">
-            <div className="image-diff-header">Deleted</div>
+            <div className="image-diff-header">{tr('Deleted')}</div>
             <ImageContainer image={this.props.previous} />
           </div>
         </div>
@@ -62,8 +63,8 @@ export class DeletedImageDiff extends React.Component<
             onTabClicked={this.onTabClicked}
             type={TabBarType.Switch}
           >
-            <span>Code</span>
-            <span>Image</span>
+            <span>{tr('Code')}</span>
+            <span>{tr('Image')}</span>
           </TabBar>
           {renderCodeDiff()}
         </div>
@@ -77,11 +78,11 @@ export class DeletedImageDiff extends React.Component<
           onTabClicked={this.onTabClicked}
           type={TabBarType.Switch}
         >
-          <span>Code</span>
-          <span>Image</span>
+          <span>{tr('Code')}</span>
+          <span>{tr('Image')}</span>
         </TabBar>
         <div className="image-diff-previous">
-          <div className="image-diff-header">Deleted</div>
+          <div className="image-diff-header">{tr('Deleted')}</div>
           <ImageContainer image={this.props.previous} />
         </div>
       </div>

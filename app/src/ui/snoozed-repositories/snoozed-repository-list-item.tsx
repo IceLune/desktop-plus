@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { nameOf, Repository } from '../../models/repository'
@@ -23,20 +24,23 @@ export class SnoozedRepositoryListItem extends React.Component<ISnoozedRepositor
   public render() {
     const name = nameOf(this.props.repository)
     const until = formatDate(new Date(this.props.until))
-    const unsnoozeLabel = `Unsnooze "${name}"`
+    const unsnoozeLabel = tr('Unsnooze "{0}"', name)
 
     return (
       <li className="snoozed-repository-list-item">
         <Octicon className="icon" symbol={octicons.repo} />
         <span className="name">{name}</span>
-        <span className="until">Until {until}</span>
+        <span className="until">
+          {tr('Until ')}
+          {until}
+        </span>
         <Button
           className="unsnooze-button"
           tooltip={unsnoozeLabel}
           ariaLabel={unsnoozeLabel}
           onClick={this.onUnsnoozeClick}
         >
-          Unsnooze
+          {tr('Unsnooze')}
         </Button>
       </li>
     )

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { Repository } from '../../models/repository'
@@ -41,7 +42,9 @@ export class UpstreamAlreadyExists extends React.Component<IUpstreamAlreadyExist
     return (
       <Dialog
         title={
-          __DARWIN__ ? 'Upstream Already Exists' : 'Upstream already exists'
+          __DARWIN__
+            ? tr('Upstream Already Exists')
+            : tr('Upstream already exists')
         }
         onDismissed={this.props.onDismissed}
         onSubmit={this.onUpdate}
@@ -49,25 +52,31 @@ export class UpstreamAlreadyExists extends React.Component<IUpstreamAlreadyExist
       >
         <DialogContent>
           <p>
-            The repository <Ref>{name}</Ref> is a fork of{' '}
-            <Ref>{parentName}</Ref>, but its <Ref>{UpstreamRemoteName}</Ref>{' '}
-            remote points elsewhere.
+            {tr('The repository ')}
+            <Ref>{name}</Ref>
+            {tr(' is a fork of')} <Ref>{parentName}</Ref>
+            {tr(', but its ')}
+            <Ref>{UpstreamRemoteName}</Ref> {tr('remote points elsewhere.')}
           </p>
           <ul>
             <li>
-              Current: <Ref>{existingURL}</Ref>
+              {tr('Current: ')}
+              <Ref>{existingURL}</Ref>
             </li>
             <li>
-              Expected: <Ref>{replacementURL}</Ref>
+              {tr('Expected: ')}
+              <Ref>{replacementURL}</Ref>
             </li>
           </ul>
-          <p>Would you like to update the remote to use the expected URL?</p>
+          <p>
+            {tr('Would you like to update the remote to use the expected URL?')}
+          </p>
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
             destructive={true}
-            okButtonText="Update"
-            cancelButtonText="Ignore"
+            okButtonText={tr('Update')}
+            cancelButtonText={tr('Ignore')}
             onCancelButtonClick={this.onIgnore}
           />
         </DialogFooter>

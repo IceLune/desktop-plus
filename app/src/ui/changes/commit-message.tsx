@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import classNames from 'classnames'
 import {
@@ -106,14 +107,23 @@ const commitModeOptions: ReadonlyArray<
 > = [
   {
     id: 'manual',
-    label: 'Commit',
-    description: 'Write the commit summary and description yourself.',
+    get label() {
+      return tr('Commit')
+    },
+    get description() {
+      return tr('Write the commit summary and description yourself.')
+    },
   },
   {
     id: 'copilot',
-    label: 'Commit with Copilot',
-    description:
-      'Copilot groups the selected changes into one or more commits and writes a message for each.',
+    get label() {
+      return tr('Commit with Copilot')
+    },
+    get description() {
+      return tr(
+        'Copilot groups the selected changes into one or more commits and writes a message for each.'
+      )
+    },
   },
 ]
 
@@ -121,7 +131,8 @@ function renderScopeValue(origin: IConfigValueOrigin): JSX.Element {
   if (isConditionalInclude(origin)) {
     return (
       <span>
-        global, via <em>[includeIf]</em>
+        {tr('global, via ')}
+        <em>[includeIf]</em>
       </span>
     )
   }
@@ -135,9 +146,9 @@ function renderConfigOriginSource(
 ): JSX.Element {
   return (
     <>
-      <span className="config-origin-tooltip-label">Scope:</span>
+      <span className="config-origin-tooltip-label">{tr('Scope:')}</span>
       {renderScopeValue(origin)}
-      <span className="config-origin-tooltip-label">File:</span>
+      <span className="config-origin-tooltip-label">{tr('File:')}</span>
       <LinkButton onClick={onRevealFile}>
         {formatConfigPath(origin, repositoryPath)}
       </LinkButton>
@@ -151,13 +162,13 @@ function renderManagedIdentitySource(
 ): JSX.Element {
   return (
     <>
-      <span className="config-origin-tooltip-label">Scope:</span>
+      <span className="config-origin-tooltip-label">{tr('Scope:')}</span>
       <span>
-        account identity for @{account.login} (
-        {getFriendlyEndpoint(account.endpoint)})
+        {tr('account identity for @')}
+        {account.login} ({getFriendlyEndpoint(account.endpoint)})
       </span>
-      <span className="config-origin-tooltip-label">Edit:</span>
-      <LinkButton onClick={onOpenGitSettings}>Git settings</LinkButton>
+      <span className="config-origin-tooltip-label">{tr('Edit:')}</span>
+      <LinkButton onClick={onOpenGitSettings}>{tr('Git settings')}</LinkButton>
     </>
   )
 }
@@ -182,13 +193,14 @@ function formatConfigOriginTooltip(
           </span>
           <span className="config-origin-tooltip-spacer" />
           <span className="config-origin-tooltip-hint">
-            Repository is linked to @{warningAccountLogin}
+            {tr('Repository is linked to @')}
+            {warningAccountLogin}
           </span>
           <span className="config-origin-tooltip-spacer" />
           <span className="config-origin-tooltip-hint">
-            Change account in{' '}
+            {tr('Change account in')}{' '}
             <LinkButton onClick={onOpenRepositoryRemoteSettings}>
-              repository settings
+              {tr('repository settings')}
             </LinkButton>
           </span>
         </>
@@ -619,7 +631,11 @@ export class CommitMessage extends React.Component<
       this.props.mostRecentLocalCommit !== null
     ) {
       this.setState({
-        isCommittingStatusMessage: `Committed Just now - ${this.props.mostRecentLocalCommit.summary} (Sha: ${this.props.mostRecentLocalCommit.shortSha})`,
+        isCommittingStatusMessage: tr(
+          'Committed Just now - {0} (Sha: {1})',
+          this.props.mostRecentLocalCommit.summary,
+          this.props.mostRecentLocalCommit.shortSha
+        ),
       })
     }
 
@@ -898,7 +914,9 @@ export class CommitMessage extends React.Component<
       this.props.onShowPopup({
         type: PopupType.Error,
         error: new Error(
-          'The selected changes or commit options changed. Review your selection and try again.'
+          tr(
+            'The selected changes or commit options changed. Review your selection and try again.'
+          )
         ),
       })
       return
@@ -943,7 +961,9 @@ export class CommitMessage extends React.Component<
         this.props.onShowPopup({
           type: PopupType.Error,
           error: new Error(
-            'The selected changes or commit options changed. Review your selection and try again.'
+            tr(
+              'The selected changes or commit options changed. Review your selection and try again.'
+            )
           ),
         })
         return
@@ -1134,15 +1154,17 @@ export class CommitMessage extends React.Component<
       >
         <div id={this.assistedAuthorWarningID} role="alert">
           <p>
-            Your commit author email does not meet this repository's rules.
-            {canBypass && ' You can bypass these rules.'}
+            {tr(
+              "Your commit author email does not meet this repository's rules."
+            )}
+            {canBypass && tr(' You can bypass these rules.')}
           </p>
           {repository.gitHubRepository !== null && branch !== null && (
             <RepoRulesMetadataFailureList
               repository={repository.gitHubRepository}
               branch={branch}
               failures={repoRuleCommitAuthorFailures}
-              leadingText="The commit author email"
+              leadingText={tr('The commit author email')}
             />
           )}
         </div>
@@ -1151,7 +1173,7 @@ export class CommitMessage extends React.Component<
           onClick={this.onOpenRepositorySettings}
           disabled={this.isBusy}
         >
-          Update author email
+          {tr('Update author email')}
         </Button>
       </CommitWarning>
     )
@@ -1280,7 +1302,7 @@ export class CommitMessage extends React.Component<
     const repoPath = this.props.repository.path
     const isMisattributed = warningType === 'misattribution'
     const warningMessage = isMisattributed
-      ? 'Email does not match linked account'
+      ? tr('Email does not match linked account')
       : undefined
     const warningAccountLogin = isMisattributed
       ? repositoryAccount?.login
@@ -1310,11 +1332,11 @@ export class CommitMessage extends React.Component<
         )
       : undefined
     const nameTooltip = nameSource
-      ? formatConfigOriginTooltip('Name', commitAuthor.name, nameSource)
+      ? formatConfigOriginTooltip(tr('Name'), commitAuthor.name, nameSource)
       : undefined
     const emailTooltip = emailSource
       ? formatConfigOriginTooltip(
-          'Email',
+          tr('Email'),
           commitAuthor.email,
           emailSource,
           warningMessage,
@@ -1453,11 +1475,11 @@ export class CommitMessage extends React.Component<
   private get toggleCoAuthorsText(): string {
     return this.props.showCoAuthoredBy
       ? __DARWIN__
-        ? 'Remove Co-Authors'
-        : 'Remove co-authors'
+        ? tr('Remove Co-Authors')
+        : tr('Remove co-authors')
       : __DARWIN__
-      ? 'Add Co-Authors'
-      : 'Add co-authors'
+      ? tr('Add Co-Authors')
+      : tr('Add co-authors')
   }
 
   private getAddRemoveCoAuthorsMenuItem(): IMenuItem {
@@ -1484,8 +1506,8 @@ export class CommitMessage extends React.Component<
 
     return {
       label: __DARWIN__
-        ? 'Generate Commit Message with Copilot'
-        : 'Generate commit message with Copilot',
+        ? tr('Generate Commit Message with Copilot')
+        : tr('Generate commit message with Copilot'),
       action: () => {
         if (this.isBusy) {
           return
@@ -1544,11 +1566,11 @@ export class CommitMessage extends React.Component<
 
   private getCommitSpellcheckEnabilityMenuItem(isEnabled: boolean): IMenuItem {
     const enableLabel = __DARWIN__
-      ? 'Enable Commit Spellcheck'
-      : 'Enable commit spellcheck'
+      ? tr('Enable Commit Spellcheck')
+      : tr('Enable commit spellcheck')
     const disableLabel = __DARWIN__
-      ? 'Disable Commit Spellcheck'
-      : 'Disable commit spellcheck'
+      ? tr('Disable Commit Spellcheck')
+      : tr('Disable commit spellcheck')
     return {
       label: isEnabled ? disableLabel : enableLabel,
       action: () => this.props.onCommitSpellcheckEnabledChanged(!isEnabled),
@@ -1607,7 +1629,7 @@ export class CommitMessage extends React.Component<
     const noFilesSelected = filesSelected.length === 0
     const noChangesAvailable = !commitToAmend && noFilesSelected
 
-    let ariaLabel = 'Generate commit message with Copilot'
+    let ariaLabel = tr('Generate commit message with Copilot')
     const canCancelGenerateCommitMessage = this.canCancelGenerateCommitMessage
     const showCancelGenerateCommitMessage =
       isGeneratingCommitMessage === true && canCancelGenerateCommitMessage
@@ -1615,9 +1637,9 @@ export class CommitMessage extends React.Component<
     if (!isGeneratingCommitMessage && noChangesAvailable) {
       ariaLabel += '. Files must be selected to generate a commit message.'
     } else if (showCancelGenerateCommitMessage) {
-      ariaLabel = 'Cancel generating commit details'
+      ariaLabel = tr('Cancel generating commit details')
     } else if (isGeneratingCommitMessage) {
-      ariaLabel = 'Generating commit details…'
+      ariaLabel = tr('Generating commit details…')
     }
 
     return (
@@ -1638,7 +1660,7 @@ export class CommitMessage extends React.Component<
         >
           <AriaLiveContainer
             message={
-              isGeneratingCommitMessage ? 'Generating commit details…' : ''
+              isGeneratingCommitMessage ? tr('Generating commit details…') : ''
             }
           />
           <Octicon
@@ -1649,7 +1671,7 @@ export class CommitMessage extends React.Component<
             }
           />
           {shouldShowGenerateCommitMessageCallOut && (
-            <span className="call-to-action-bubble">New</span>
+            <span className="call-to-action-bubble">{tr('New')}</span>
           )}
         </Button>
       </>
@@ -1657,7 +1679,7 @@ export class CommitMessage extends React.Component<
   }
 
   private renderCommitOptionsButton() {
-    const ariaLabel = 'Configure commit options'
+    const ariaLabel = tr('Configure commit options')
 
     return (
       <>
@@ -1707,7 +1729,7 @@ export class CommitMessage extends React.Component<
           this.props.canPushAfterCommit !== false &&
           this.props.commitToAmend === null &&
           !this.props.repository.isTutorialRepository,
-        label: 'Push after committing',
+        label: tr('Push after committing'),
         action: this.onPushAfterCommitChanged,
       })
     }
@@ -1716,7 +1738,7 @@ export class CommitMessage extends React.Component<
       type: 'checkbox',
       checked: this.props.skipCommitHooks,
       enabled: !this.isBusy,
-      label: __DARWIN__ ? 'Bypass Commit Hooks' : 'Bypass Commit hooks',
+      label: __DARWIN__ ? tr('Bypass Commit Hooks') : tr('Bypass Commit hooks'),
       action: () => {
         this.updateCommitOptions({
           skipCommitHooks: !this.props.skipCommitHooks,
@@ -1729,8 +1751,8 @@ export class CommitMessage extends React.Component<
       checked: this.props.signOffCommits,
       enabled: !this.isBusy,
       label: __DARWIN__
-        ? 'Add Signed-off-by Trailer'
-        : 'Add Signed-off-by trailer',
+        ? tr('Add Signed-off-by Trailer')
+        : tr('Add Signed-off-by trailer'),
       action: () => {
         this.updateCommitOptions({
           signOffCommits: !this.props.signOffCommits,
@@ -1743,7 +1765,7 @@ export class CommitMessage extends React.Component<
         type: 'checkbox',
         checked: this.props.allowEmptyCommit,
         enabled: !this.isBusy,
-        label: __DARWIN__ ? 'Allow Empty Commit' : 'Allow empty commit',
+        label: __DARWIN__ ? tr('Allow Empty Commit') : tr('Allow empty commit'),
         action: () => {
           this.updateCommitOptions({
             allowEmptyCommit: !this.props.allowEmptyCommit,
@@ -1901,11 +1923,12 @@ export class CommitMessage extends React.Component<
     if (commitToAmend !== null) {
       return (
         <CommitWarning icon={CommitWarningIcon.Information}>
-          Your changes will modify your <strong>most recent commit</strong>.{' '}
+          {tr('Your changes will modify your ')}
+          <strong>{tr('most recent commit')}</strong>.{' '}
           <LinkButton onClick={this.props.onStopAmending}>
-            Stop amending
+            {tr('Stop amending')}
           </LinkButton>{' '}
-          to make these changes as a new commit.
+          {tr('to make these changes as a new commit.')}
         </CommitWarning>
       )
     } else {
@@ -1981,10 +2004,11 @@ export class CommitMessage extends React.Component<
     if (showNoWriteAccess) {
       return (
         <CommitWarning icon={CommitWarningIcon.Warning}>
-          You don't have write access to <strong>{repository.name}</strong>.
-          Want to{' '}
+          {tr("You don't have write access to ")}
+          <strong>{repository.name}</strong>
+          {tr('. Want to')}{' '}
           <LinkButton onClick={this.props.onShowCreateForkDialog}>
-            create a fork
+            {tr('create a fork')}
           </LinkButton>
           ?
         </CommitWarning>
@@ -2000,8 +2024,11 @@ export class CommitMessage extends React.Component<
 
       return (
         <CommitWarning icon={CommitWarningIcon.Warning}>
-          <strong>{branch}</strong> is a protected branch. Want to{' '}
-          <LinkButton onClick={this.onSwitchBranch}>switch branches</LinkButton>
+          <strong>{branch}</strong>
+          {tr(' is a protected branch. Want to')}{' '}
+          <LinkButton onClick={this.onSwitchBranch}>
+            {tr('switch branches')}
+          </LinkButton>
           ?
         </CommitWarning>
       )
@@ -2012,20 +2039,24 @@ export class CommitMessage extends React.Component<
         <CommitWarning
           icon={canBypass ? CommitWarningIcon.Warning : CommitWarningIcon.Error}
         >
-          The branch name <strong>{branch}</strong> fails{' '}
+          {tr('The branch name ')}
+          <strong>{branch}</strong>
+          {tr(' fails')}{' '}
           <RepoRulesetsForBranchLink
             repository={repository.gitHubRepository}
             branch={branch}
           >
-            one or more rules
+            {tr('one or more rules')}
           </RepoRulesetsForBranchLink>{' '}
-          that {canBypass ? 'would' : 'will'} prevent it from being published
-          {canBypass && ', but you can bypass them. Proceed with caution!'}
+          {tr('that ')}
+          {canBypass ? tr('would') : tr('will')}
+          {tr(' prevent it from being published')}
+          {canBypass && tr(', but you can bypass them. Proceed with caution!')}
           {!canBypass && (
             <>
-              . Want to{' '}
+              {tr('. Want to')}{' '}
               <LinkButton onClick={this.onSwitchBranch}>
-                switch branches
+                {tr('switch branches')}
               </LinkButton>
               ?
             </>
@@ -2043,14 +2074,15 @@ export class CommitMessage extends React.Component<
             repository={repository.gitHubRepository}
             branch={branch}
           >
-            One or more rules
+            {tr('One or more rules')}
           </RepoRulesetsForBranchLink>{' '}
-          apply to the branch <strong>{branch}</strong> that require signed
-          commits
-          {canBypass && ', but you can bypass them. Proceed with caution!'}
+          {tr('apply to the branch ')}
+          <strong>{branch}</strong>
+          {tr(' that require signed commits')}
+          {canBypass && tr(', but you can bypass them. Proceed with caution!')}
           {!canBypass && '.'}{' '}
           <LinkButton uri="https://docs.github.com/authentication/managing-commit-signature-verification/signing-commits">
-            Learn more about commit signing.
+            {tr('Learn more about commit signing.')}
           </LinkButton>
         </CommitWarning>
       )
@@ -2065,16 +2097,18 @@ export class CommitMessage extends React.Component<
             repository={repository.gitHubRepository}
             branch={branch}
           >
-            One or more rules
+            {tr('One or more rules')}
           </RepoRulesetsForBranchLink>{' '}
-          apply to the branch <strong>{branch}</strong> that{' '}
-          {canBypass ? 'would' : 'will'} prevent pushing
-          {canBypass && ', but you can bypass them. Proceed with caution!'}
+          {tr('apply to the branch ')}
+          <strong>{branch}</strong>
+          {tr(' that')} {canBypass ? tr('would') : tr('will')}
+          {tr(' prevent pushing')}
+          {canBypass && tr(', but you can bypass them. Proceed with caution!')}
           {!canBypass && (
             <>
-              . Want to{' '}
+              {tr('. Want to')}{' '}
               <LinkButton onClick={this.onSwitchBranch}>
-                switch branches
+                {tr('switch branches')}
               </LinkButton>
               ?
             </>
@@ -2103,8 +2137,8 @@ export class CommitMessage extends React.Component<
     }
 
     const header = __DARWIN__
-      ? 'Commit Message Rule Failures'
-      : 'Commit message rule failures'
+      ? tr('Commit Message Rule Failures')
+      : tr('Commit message rule failures')
     return (
       <Popover
         anchor={this.summaryTextInput}
@@ -2120,7 +2154,7 @@ export class CommitMessage extends React.Component<
           repository={repository.gitHubRepository}
           branch={branch}
           failures={this.state.repoRuleCommitMessageFailures}
-          leadingText="This commit message"
+          leadingText={tr('This commit message')}
         />
       </Popover>
     )
@@ -2145,8 +2179,8 @@ export class CommitMessage extends React.Component<
     const isCommitting =
       this.props.isCommitting || this.props.isCreatingCopilotAssistedCommits
 
-    const amendVerb = isCommitting ? 'Amending' : 'Amend'
-    const commitVerb = isCommitting ? 'Committing' : 'Commit'
+    const amendVerb = isCommitting ? tr('Amending') : tr('Amend')
+    const commitVerb = isCommitting ? tr('Committing') : tr('Commit')
     const isAmending = commitToAmend !== null
 
     return isAmending ? amendVerb : commitVerb
@@ -2165,28 +2199,16 @@ export class CommitMessage extends React.Component<
      * as three separate strings "Verb" and "Count" and "to" and even tho
      * visually it was correctly adding spacings, for screen reader users it was
      * not and putting them all to together as one word. */
-    const action = `${verb} ${this.getFilesToBeCommittedButtonText()}to `
+    const count = this.props.filesToBeCommittedCount
+    const action = count
+      ? tr('{0} {1} file{2?} to', verb, count, count === 1 ? '' : 's')
+      : tr('{0} to', verb)
 
     return (
       <>
         {action} <strong>{branch}</strong>
       </>
     )
-  }
-
-  private getFilesToBeCommittedButtonText() {
-    const { filesToBeCommittedCount } = this.props
-
-    if (
-      filesToBeCommittedCount === undefined ||
-      filesToBeCommittedCount === 0
-    ) {
-      return ''
-    }
-
-    const pluralizedFile = filesToBeCommittedCount > 1 ? 'files' : 'file'
-
-    return `${filesToBeCommittedCount} ${pluralizedFile} `
   }
 
   private getCommittingButtonTitle() {
@@ -2197,7 +2219,7 @@ export class CommitMessage extends React.Component<
       return verb
     }
 
-    return `${verb} to ${branch}`
+    return tr('{0} to {1}', verb, branch)
   }
 
   private getButtonText() {
@@ -2220,7 +2242,7 @@ export class CommitMessage extends React.Component<
 
     const isAmending = commitToAmend !== null
     return isAmending
-      ? `${this.getButtonVerb()} last commit`
+      ? tr('{0} last commit', this.getButtonVerb())
       : this.getCommittingButtonTitle()
   }
 
@@ -2231,15 +2253,15 @@ export class CommitMessage extends React.Component<
 
     const isSummaryBlank = isEmptyOrWhitespace(this.summaryOrPlaceholder)
     if (isSummaryBlank) {
-      return `A commit summary is required to commit`
+      return tr('A commit summary is required to commit')
     } else if (
       !this.props.anyFilesSelected &&
       this.props.anyFilesAvailable &&
       !this.props.allowEmptyCommit
     ) {
-      return `Select one or more files to commit`
+      return tr('Select one or more files to commit')
     } else if (this.props.isCommitting) {
-      return `Committing changes…`
+      return tr('Committing changes…')
     }
 
     return undefined
@@ -2256,7 +2278,7 @@ export class CommitMessage extends React.Component<
           <Octicon className="copilot-icon" symbol={octicons.copilot} />
         )}
         {this.getCommittingButtonText()}
-        <span className="sr-only"> with Copilot</span>
+        <span className="sr-only">{tr(' with Copilot')}</span>
       </>
     )
   }
@@ -2270,7 +2292,7 @@ export class CommitMessage extends React.Component<
       <>
         {loading}
         {isGeneratingCommitMessage
-          ? 'Generating commit details…'
+          ? tr('Generating commit details…')
           : this.getButtonText()}
       </>
     )
@@ -2287,14 +2309,14 @@ export class CommitMessage extends React.Component<
 
     const tooltip = isCopilotCommitMode
       ? buttonEnabled
-        ? `${this.getButtonTitle()} with Copilot`
+        ? tr('{0} with Copilot', this.getButtonTitle())
         : this.hasCommitAuthorRuleFailure
-        ? "Your commit author email does not meet this repository's rules."
+        ? tr("Your commit author email does not meet this repository's rules.")
         : anyFilesSelected || allowEmptyCommit
         ? undefined
-        : 'Select one or more files to commit'
+        : tr('Select one or more files to commit')
       : isGeneratingCommitMessage
-      ? 'Generating commit details…'
+      ? tr('Generating commit details…')
       : this.getButtonTooltip(buttonEnabled)
 
     const ariaDescribedBy =
@@ -2316,7 +2338,7 @@ export class CommitMessage extends React.Component<
         tooltipDismissable={false}
         onlyShowTooltipWhenOverflowed={buttonEnabled}
         ariaDescribedBy={ariaDescribedBy}
-        dropdownAriaLabel="Choose how to commit"
+        dropdownAriaLabel={tr('Choose how to commit')}
         onCheckedOptionChange={this.onCommitModeChanged}
         onDropdownOpened={this.onCommitModeDropdownOpened}
         onSubmit={this.onSubmit}
@@ -2347,7 +2369,7 @@ export class CommitMessage extends React.Component<
     const { isGeneratingCommitMessage } = this.props
     const buttonEnabled = this.isManualCommitButtonEnabled()
     const tooltip = isGeneratingCommitMessage
-      ? 'Generating commit details…'
+      ? tr('Generating commit details…')
       : this.getButtonTooltip(buttonEnabled)
 
     return (
@@ -2373,20 +2395,20 @@ export class CommitMessage extends React.Component<
         tooltip={
           <>
             <div className="title">
-              Great commit summaries contain fewer than 50 characters
+              {tr('Great commit summaries contain fewer than 50 characters')}
             </div>
             <div className="description">
-              Place extra information in the description field.
+              {tr('Place extra information in the description field.')}
             </div>
           </>
         }
-        ariaLiveMessage={
+        ariaLiveMessage={tr(
           'Great commit summaries contain fewer than 50 characters. Place extra information in the description field.'
-        }
+        )}
         direction={TooltipDirection.NORTH}
         className="length-hint"
         tooltipClassName="length-hint-tooltip"
-        ariaLabel="Open Summary Length Info"
+        ariaLabel={tr('Open Summary Length Info')}
       >
         <Octicon symbol={octicons.lightBulb} />
       </ToggledtippedContent>
@@ -2406,17 +2428,21 @@ export class CommitMessage extends React.Component<
     let ariaLabelPrefix: string
     let bypassMessage = ''
     if (canBypass) {
-      ariaLabelPrefix = 'Warning'
-      bypassMessage = ', but you can bypass them'
+      ariaLabelPrefix = tr('Warning')
+      bypassMessage = tr(', but you can bypass them')
     } else {
-      ariaLabelPrefix = 'Error'
+      ariaLabelPrefix = tr('Error')
     }
 
     return (
       <button
         id="commit-message-failure-hint"
         className="commit-message-failure-hint button-component"
-        aria-label={`${ariaLabelPrefix}: Commit message fails repository rules${bypassMessage}. View details.`}
+        aria-label={tr(
+          '{0}: Commit message fails repository rules{1}. View details.',
+          ariaLabelPrefix,
+          bypassMessage
+        )}
         aria-haspopup="dialog"
         aria-expanded={this.state.isRuleFailurePopoverOpen}
         onClick={this.toggleRuleFailurePopover}
@@ -2439,13 +2465,13 @@ export class CommitMessage extends React.Component<
 
     const text =
       hookName === 'pre-auto-gc' && status === 'finished'
-        ? 'Optimizing repository…'
+        ? tr('Optimizing repository…')
         : status === 'started'
-        ? `${hookName} hook running…`
+        ? tr('{0} hook running…', hookName)
         : status === 'finished'
-        ? `${hookName} hook finished`
+        ? tr('{0} hook finished', hookName)
         : status === 'failed'
-        ? `${hookName} hook failed`
+        ? tr('{0} hook failed', hookName)
         : assertNever(status, `Unknown hook status: ${status}`)
 
     const cn = classNames('commit-progress', {
@@ -2455,7 +2481,10 @@ export class CommitMessage extends React.Component<
       <div className={cn}>
         <div className="description">{text}</div>
         {onShowCommitProgress && (
-          <Button tooltip="Show commit progress" onClick={onShowCommitProgress}>
+          <Button
+            tooltip={tr('Show commit progress')}
+            onClick={onShowCommitProgress}
+          >
             <Octicon symbol={octicons.terminal} />
           </Button>
         )}
@@ -2543,7 +2572,7 @@ export class CommitMessage extends React.Component<
     return (
       <div
         role="group"
-        aria-label="Create commit"
+        aria-label={tr('Create commit')}
         className={className}
         onContextMenu={this.onContextMenu}
         ref={this.wrapperRef}
@@ -2565,9 +2594,11 @@ export class CommitMessage extends React.Component<
               <AutocompletingInput
                 required={true}
                 label={
-                  this.props.showInputLabels === true ? 'Summary' : undefined
+                  this.props.showInputLabels === true
+                    ? tr('Summary')
+                    : undefined
                 }
-                screenReaderLabel="Commit summary"
+                screenReaderLabel={tr('Commit summary')}
                 className={summaryInputClassName}
                 placeholder={placeholder}
                 value={this.state.commitMessage.summary}
@@ -2591,7 +2622,9 @@ export class CommitMessage extends React.Component<
               this.renderRuleFailurePopover()}
 
             {this.props.showInputLabels === true && (
-              <label htmlFor="commit-message-description">Description</label>
+              <label htmlFor="commit-message-description">
+                {tr('Description')}
+              </label>
             )}
             <FocusContainer
               className="description-focus-container"
@@ -2602,10 +2635,10 @@ export class CommitMessage extends React.Component<
                 className={descriptionClassName}
                 screenReaderLabel={
                   this.props.showInputLabels !== true
-                    ? 'Commit description'
+                    ? tr('Commit description')
                     : undefined
                 }
-                placeholder="Description"
+                placeholder={tr('Description')}
                 value={this.state.commitMessage.description || ''}
                 onValueChanged={this.onDescriptionChanged}
                 autocompletionProviders={

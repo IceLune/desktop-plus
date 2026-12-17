@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Repository } from '../../models/repository'
@@ -88,14 +89,16 @@ export class AddRemoteDialog extends React.Component<
     return (
       <Dialog
         id="add-remote"
-        title={__DARWIN__ ? 'Add a Remote' : 'Add a remote'}
+        title={__DARWIN__ ? tr('Add a Remote') : tr('Add a remote')}
         loading={this.state.adding}
         onSubmit={this.onSubmit}
         onDismissed={this.props.onDismissed}
       >
         {this.nameAlreadyExists ? (
           <DialogError>
-            A remote named "{this.state.name.trim()}" already exists.
+            {tr('A remote named "')}
+            {this.state.name.trim()}
+            {tr('" already exists.')}
           </DialogError>
         ) : null}
 
@@ -103,7 +106,7 @@ export class AddRemoteDialog extends React.Component<
           <Row>
             <TextBox
               ref={this.nameTextBoxRef}
-              label="Name"
+              label={tr('Name')}
               placeholder="upstream"
               value={this.state.name}
               onValueChanged={this.onNameChanged}
@@ -122,7 +125,7 @@ export class AddRemoteDialog extends React.Component<
 
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText={__DARWIN__ ? 'Add Remote' : 'Add remote'}
+            okButtonText={__DARWIN__ ? tr('Add Remote') : tr('Add remote')}
             okButtonDisabled={disabled}
           />
         </DialogFooter>

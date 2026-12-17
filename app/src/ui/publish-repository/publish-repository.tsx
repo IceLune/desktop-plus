@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Account } from '../../models/account'
 import { API, IAPIOrganization } from '../../lib/api'
@@ -126,7 +127,7 @@ export class PublishRepository extends React.Component<
     const options = new Array<JSX.Element>()
     options.push(
       <option value={-1} key={-1}>
-        None
+        {tr('None')}
       </option>
     )
 
@@ -147,7 +148,7 @@ export class PublishRepository extends React.Component<
 
     return (
       <Select
-        label="Organization"
+        label={tr('Organization')}
         value={selectedIndex.toString()}
         onChange={this.onOrgChange}
       >
@@ -171,7 +172,7 @@ export class PublishRepository extends React.Component<
 
         <Row>
           <TextBox
-            label="Name"
+            label={tr('Name')}
             value={this.name}
             onValueChanged={this.onNameChange}
           />
@@ -181,7 +182,7 @@ export class PublishRepository extends React.Component<
 
         <Row>
           <TextBox
-            label="Description"
+            label={tr('Description')}
             value={this.props.settings.description}
             onValueChanged={this.onDescriptionChange}
           />
@@ -194,7 +195,7 @@ export class PublishRepository extends React.Component<
               checked={this.props.settings.private}
               onChange={this.onPrivateChange}
             />
-            Keep this code private
+            {tr('Keep this code private')}
           </label>
         </Row>
 
@@ -212,7 +213,8 @@ export class PublishRepository extends React.Component<
     return (
       <Row className="warning-helper-text">
         <Octicon symbol={octicons.alert} />
-        Will be created as {sanitizedName}
+        {tr('Will be created as ')}
+        {sanitizedName}
       </Row>
     )
   }

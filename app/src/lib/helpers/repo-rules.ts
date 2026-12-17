@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { RE2JS } from 're2js'
 import {
   RepoRulesInfo,
@@ -145,11 +146,39 @@ function toMetadataRule(
     return undefined
   }
 
+  const { parameters } = rule
   return {
     enforced,
-    matcher: toMatcher(rule.parameters),
+    matcher: toMatcher(parameters),
+    // Keep the English rule for the Copilot prompt regardless of UI language.
     humanDescription: toHumanDescription(rule.parameters),
+    displayDescription: () => describeRule(parameters),
     rulesetId: rule.ruleset_id,
+  }
+}
+
+function describeRule({
+  operator,
+  negate,
+  pattern,
+}: IAPIRepoRuleMetadataParameters) {
+  switch (operator) {
+    case APIRepoRuleMetadataOperator.StartsWith:
+      return negate
+        ? tr('must not start with "{0}"', pattern)
+        : tr('must start with "{0}"', pattern)
+    case APIRepoRuleMetadataOperator.EndsWith:
+      return negate
+        ? tr('must not end with "{0}"', pattern)
+        : tr('must end with "{0}"', pattern)
+    case APIRepoRuleMetadataOperator.Contains:
+      return negate
+        ? tr('must not contain "{0}"', pattern)
+        : tr('must contain "{0}"', pattern)
+    case APIRepoRuleMetadataOperator.RegexMatch:
+      return negate
+        ? tr('must not match the regular expression "{0}"', pattern)
+        : tr('must match the regular expression "{0}"', pattern)
   }
 }
 

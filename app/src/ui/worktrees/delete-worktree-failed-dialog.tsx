@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import * as Path from 'path'
 
@@ -49,7 +50,11 @@ export class DeleteWorktreeFailedDialog extends React.Component<
     return (
       <Dialog
         id="delete-worktree-failed"
-        title={__DARWIN__ ? 'Delete Worktree Failed' : 'Delete worktree failed'}
+        title={
+          __DARWIN__
+            ? tr('Delete Worktree Failed')
+            : tr('Delete worktree failed')
+        }
         type="error"
         onSubmit={this.onSubmit}
         onDismissed={this.onDismissed}
@@ -61,19 +66,21 @@ export class DeleteWorktreeFailedDialog extends React.Component<
         <DialogContent>
           <div id="delete-worktree-failed-message">
             <p>
-              Deleting the worktree <Ref>{name}</Ref> failed.
+              {tr('Deleting the worktree ')}
+              <Ref>{name}</Ref>
+              {tr(' failed.')}
             </p>
             {this.renderErrorMessage()}
             <p>
-              Would you like to forcefully delete the worktree <Ref>{name}</Ref>
-              ?
+              {tr('Would you like to forcefully delete the worktree ')}
+              <Ref>{name}</Ref>?
             </p>
           </div>
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
             destructive={true}
-            okButtonText="Forcefully delete"
+            okButtonText={tr('Forcefully delete')}
           />
         </DialogFooter>
       </Dialog>

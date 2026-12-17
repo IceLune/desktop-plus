@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { encodePathAsUrl } from '../../lib/path'
@@ -60,33 +61,36 @@ export class TutorialDone extends React.Component<ITutorialDoneProps, {}> {
         <div className="content">
           <div className="header">
             <div className="text">
-              <h1 ref={this.header}>You're done!</h1>
+              <h1 ref={this.header}>{tr("You're done!")}</h1>
               <p>
-                You’ve learned the basics on how to use Desktop Plus. Here are
-                some suggestions for what to do next.
+                {tr(
+                  'You’ve learned the basics on how to use Desktop Plus. Here are some suggestions for what to do next.'
+                )}
               </p>
             </div>
             <img
               src={ClappingHandsImage}
               className="image"
-              alt="Hands clapping"
+              alt={tr('Hands clapping')}
             />
           </div>
           <SuggestedActionGroup>
             <SuggestedAction
-              title="Explore projects on GitHub"
-              description="Contribute to a project that interests you"
-              buttonText={__DARWIN__ ? 'Open in Browser' : 'Open in browser'}
+              title={tr('Explore projects on GitHub')}
+              description={tr('Contribute to a project that interests you')}
+              buttonText={
+                __DARWIN__ ? tr('Open in Browser') : tr('Open in browser')
+              }
               icon={octicons.browser}
               onClick={this.openDotcomExplore}
               type="normal"
               image={TelescopeOcticon}
             />
             <SuggestedAction
-              title="Create a new repository"
-              description="Get started on a brand new project"
+              title={tr('Create a new repository')}
+              description={tr('Get started on a brand new project')}
               buttonText={
-                __DARWIN__ ? 'Create Repository' : 'Create repository'
+                __DARWIN__ ? tr('Create Repository') : tr('Create repository')
               }
               icon={octicons.repo}
               onClick={this.onCreateNewRepository}
@@ -94,9 +98,11 @@ export class TutorialDone extends React.Component<ITutorialDoneProps, {}> {
               image={PlusOcticon}
             />
             <SuggestedAction
-              title="Add a local repository"
-              description="Work on an existing project in Desktop Plus"
-              buttonText={__DARWIN__ ? 'Add Repository' : 'Add repository'}
+              title={tr('Add a local repository')}
+              description={tr('Work on an existing project in Desktop Plus')}
+              buttonText={
+                __DARWIN__ ? tr('Add Repository') : tr('Add repository')
+              }
               icon={octicons.fileDirectory}
               onClick={this.onAddExistingRepository}
               type="normal"

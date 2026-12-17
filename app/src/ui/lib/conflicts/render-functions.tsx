@@ -1,3 +1,4 @@
+import { getLanguage, tr } from '../../../lib/i18n'
 import * as React from 'react'
 import { Octicon } from '../../octicons'
 import * as octicons from '../../octicons/octicons.generated'
@@ -7,8 +8,8 @@ export function renderUnmergedFilesSummary(conflictedFilesCount: number) {
   // localization, it burns :vampire:
   const message =
     conflictedFilesCount === 1
-      ? `1 conflicted file`
-      : `${conflictedFilesCount} conflicted files`
+      ? tr('1 conflicted file')
+      : tr('{0} conflicted files', conflictedFilesCount)
   return <h2 className="summary">{message}</h2>
 }
 
@@ -18,7 +19,7 @@ export function renderAllResolved() {
       <div className="green-circle">
         <Octicon symbol={octicons.check} />
       </div>
-      <div className="message">All conflicts resolved</div>
+      <div className="message">{tr('All conflicts resolved')}</div>
     </div>
   )
 }
@@ -27,9 +28,10 @@ export function renderShellLink(openThisRepositoryInShell: () => void) {
   return (
     <div>
       <LinkButton onClick={openThisRepositoryInShell}>
-        Open in command line,
-      </LinkButton>{' '}
-      your tool of choice, or close to resolve manually.
+        {tr('Open in command line,')}
+      </LinkButton>
+      {getLanguage() === 'en' && ' '}
+      {tr('your tool of choice, or close to resolve manually.')}
     </div>
   )
 }

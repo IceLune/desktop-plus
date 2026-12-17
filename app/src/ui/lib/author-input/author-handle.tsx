@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import classNames from 'classnames'
 import React from 'react'
 import { Author, isKnownAuthor } from '../../../models/author'
@@ -64,7 +65,7 @@ export class AuthorHandle extends React.Component<IAuthorHandleProps> {
     const { author } = this.props
     const instruction = this.props.readOnly
       ? ''
-      : 'press backspace or delete to remove'
+      : tr('press backspace or delete to remove')
     if (isKnownAuthor(author)) {
       return `${getFullTextForAuthor(author)}${
         instruction ? ` ${instruction}` : ''
@@ -72,7 +73,7 @@ export class AuthorHandle extends React.Component<IAuthorHandleProps> {
     }
 
     const isError = author.state === 'error'
-    const stateAriaLabel = isError ? 'user not found' : 'searching'
+    const stateAriaLabel = isError ? tr('user not found') : tr('searching')
     return `${author.username}, ${stateAriaLabel}${
       instruction ? `, ${instruction}` : ''
     }`
@@ -96,8 +97,8 @@ export class AuthorHandle extends React.Component<IAuthorHandleProps> {
     }
 
     return author.state === 'error'
-      ? `Could not find user with username ${author.username}`
-      : `Searching for @${author.username}`
+      ? tr('Could not find user with username {0}', author.username)
+      : tr('Searching for @{0}', author.username)
   }
 
   private getTabIndex() {
@@ -155,7 +156,7 @@ export class AuthorHandle extends React.Component<IAuthorHandleProps> {
           onClick={this.onRemoveClick}
           tabIndex={-1}
           disabled={this.props.readOnly}
-          aria-label={`Remove ${getDisplayTextForAuthor(author)}`}
+          aria-label={tr('Remove {0}', getDisplayTextForAuthor(author))}
         >
           <Octicon className="delete" symbol={octicons.x} />
         </button>

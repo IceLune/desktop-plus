@@ -17,6 +17,7 @@ import { DesktopNotificationPermission } from 'desktop-notifications'
 import { NotificationCallback } from 'desktop-notifications'
 import { DesktopAliveEvent } from './stores/alive-store'
 import { CLIAction } from './cli-action'
+import type { LanguagePreference } from './i18n'
 import { MainProcessConfig } from './main-process-config'
 
 /**
@@ -56,6 +57,10 @@ export type RequestChannels = {
   'window-state-changed': (windowState: WindowState) => void
   error: (crashDetails: ICrashDetails) => void
   'zoom-factor-changed': (zoomFactor: number) => void
+  'language-changed': (
+    language: LanguagePreference,
+    systemLocale: string
+  ) => void
   'app-menu': (menu: IMenu) => void
   'launch-timing-stats': (stats: ILaunchStats) => void
   'url-action': (action: URLActionType) => void
@@ -124,6 +129,7 @@ export type RequestResponseChannels = {
     addSpellCheckMenu: boolean
   ) => Promise<ReadonlyArray<number> | null>
   'is-window-focused': () => Promise<boolean>
+  'prepare-preview-oauth': () => Promise<boolean>
   'open-external': (path: string) => Promise<boolean>
   'is-in-application-folder': () => Promise<boolean | null>
   'move-to-applications-folder': () => Promise<void>
@@ -145,7 +151,9 @@ export type RequestResponseChannels = {
   'update-main-process-config': (
     configDiff: Partial<MainProcessConfig>
   ) => Promise<void>
-  'get-main-process-config': () => Promise<MainProcessConfig>
+  'get-main-process-config': () => Promise<
+    MainProcessConfig & { systemLocale: string }
+  >
   'get-config-migration-result': () => Promise<string | null>
   'show-notification': (
     title: string,

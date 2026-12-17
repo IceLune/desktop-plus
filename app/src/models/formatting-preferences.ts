@@ -1,4 +1,6 @@
 import { format } from 'date-fns'
+import { zhCN } from 'date-fns/locale/zh-CN'
+import { getLanguage } from '../lib/i18n'
 
 const localeCountryCode =
   new URL(location.href).hash.match(/lc=([A-Z]{2})/)?.[1] ?? null
@@ -226,7 +228,11 @@ export const dateFormats: ReadonlyArray<{
   ] as const
 ).map(pattern => ({
   pattern,
-  example: format(previewDate, pattern),
+  get example() {
+    return format(previewDate, pattern, {
+      locale: getLanguage() === 'zh-CN' ? zhCN : undefined,
+    })
+  },
 }))
 
 /**
@@ -248,7 +254,11 @@ export const timeFormats: ReadonlyArray<{
   ] as const
 ).map(pattern => ({
   pattern,
-  example: format(previewDate, pattern),
+  get example() {
+    return format(previewDate, pattern, {
+      locale: getLanguage() === 'zh-CN' ? zhCN : undefined,
+    })
+  },
 }))
 
 /**

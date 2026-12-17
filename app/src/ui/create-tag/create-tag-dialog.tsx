@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Repository } from '../../models/repository'
@@ -56,7 +57,7 @@ export class CreateTag extends React.Component<
     return (
       <Dialog
         id="create-tag"
-        title={__DARWIN__ ? 'Create a Tag' : 'Create a tag'}
+        title={__DARWIN__ ? tr('Create a Tag') : tr('Create a tag')}
         onSubmit={this.createTag}
         onDismissed={this.props.onDismissed}
         loading={this.state.isCreatingTag}
@@ -66,7 +67,7 @@ export class CreateTag extends React.Component<
 
         <DialogContent>
           <RefNameTextBox
-            label="Name"
+            label={tr('Name')}
             initialValue={this.props.initialName}
             onValueChange={this.updateTagName}
           />
@@ -76,7 +77,7 @@ export class CreateTag extends React.Component<
 
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText={__DARWIN__ ? 'Create Tag' : 'Create tag'}
+            okButtonText={__DARWIN__ ? tr('Create Tag') : tr('Create tag')}
             okButtonDisabled={disabled}
           />
         </DialogFooter>
@@ -96,14 +97,14 @@ export class CreateTag extends React.Component<
       return null
     }
 
-    const title = __DARWIN__ ? 'Previous Tags' : 'Previous tags'
+    const title = __DARWIN__ ? tr('Previous Tags') : tr('Previous tags')
     const lastThreeTags = previousTags.slice(-3)
 
     return (
       <>
         <p>{title}</p>
         {lastThreeTags.length === 0 ? (
-          <p>{`No matches found for '${tagName}'`}</p>
+          <p>{tr("No matches found for '{0}'", tagName)}</p>
         ) : (
           lastThreeTags.map((item: string, index: number) => (
             <Ref key={index}>{item}</Ref>
@@ -116,7 +117,11 @@ export class CreateTag extends React.Component<
   private getCurrentError(): JSX.Element | null {
     if (this.state.tagName.length > MaxTagNameLength) {
       return (
-        <>The tag name cannot be longer than {MaxTagNameLength} characters</>
+        <>
+          {tr('The tag name cannot be longer than ')}
+          {MaxTagNameLength}
+          {tr(' characters')}
+        </>
       )
     }
 
@@ -125,7 +130,9 @@ export class CreateTag extends React.Component<
     if (alreadyExists) {
       return (
         <>
-          A tag named <Ref>{this.state.tagName}</Ref> already exists
+          {tr('A tag named ')}
+          <Ref>{this.state.tagName}</Ref>
+          {tr(' already exists')}
         </>
       )
     }

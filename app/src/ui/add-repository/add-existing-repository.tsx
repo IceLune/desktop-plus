@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import * as Path from 'path'
 import { Dispatcher } from '../dispatcher'
@@ -127,8 +128,9 @@ export class AddExistingRepository extends React.Component<
       return null
     }
 
-    const msg =
+    const msg = tr(
       'This directory appears to be a bare repository. Bare repositories are not currently supported.'
+    )
 
     return { screenReaderMessage: msg, displayedMessage: msg }
   }
@@ -152,30 +154,31 @@ export class AddExistingRepository extends React.Component<
     const displayedMessage = (
       <>
         <p>
-          The Git repository
+          {tr('The Git repository')}
           {repositoryUnsafePath !== convertedPath && (
             <>
-              {' at '}
+              {tr(' at ')}
               <Ref>{repositoryUnsafePath}</Ref>
             </>
           )}{' '}
-          appears to be owned by another user on your machine. Adding untrusted
-          repositories may automatically execute files in the repository.
+          {tr(
+            'appears to be owned by another user on your machine. Adding untrusted repositories may automatically execute files in the repository.'
+          )}
         </p>
         <p>
-          If you trust the owner of the directory you can
+          {tr('If you trust the owner of the directory you can')}
           <LinkButton onClick={this.onTrustDirectory}>
             {' '}
-            add an exception for this directory
+            {tr('add an exception for this directory')}
           </LinkButton>{' '}
-          in order to continue.
+          {tr('in order to continue.')}
         </p>
       </>
     )
 
-    const screenReaderMessage = `The Git repository appears to be owned by another user on your machine.
-      Adding untrusted repositories may automatically execute files in the repository.
-      If you trust the owner of the directory you can add an exception for this directory in order to continue.`
+    const screenReaderMessage = tr(
+      'The Git repository appears to be owned by another user on your machine.\n      Adding untrusted repositories may automatically execute files in the repository.\n      If you trust the owner of the directory you can add an exception for this directory in order to continue.'
+    )
 
     return { screenReaderMessage, displayedMessage }
   }
@@ -187,19 +190,20 @@ export class AddExistingRepository extends React.Component<
 
     const displayedMessage = (
       <>
-        <p>This directory does not appear to be a Git repository.</p>
+        <p>{tr('This directory does not appear to be a Git repository.')}</p>
         <p>
-          Would you like to{' '}
+          {tr('Would you like to')}{' '}
           <LinkButton onClick={this.onCreateRepositoryClicked}>
-            create a repository
+            {tr('create a repository')}
           </LinkButton>{' '}
-          here instead?
+          {tr('here instead?')}
         </p>
       </>
     )
 
-    const screenReaderMessage =
+    const screenReaderMessage = tr(
       'This directory does not appear to be a Git repository. Would you like to create a repository here instead?'
+    )
 
     return { screenReaderMessage, displayedMessage }
   }
@@ -230,7 +234,9 @@ export class AddExistingRepository extends React.Component<
     return (
       <Dialog
         id="add-existing-repository"
-        title={__DARWIN__ ? 'Add Local Repository' : 'Add local repository'}
+        title={
+          __DARWIN__ ? tr('Add Local Repository') : tr('Add local repository')
+        }
         onSubmit={this.addRepository}
         onDismissed={this.props.onDismissed}
         loading={this.state.isTrustingRepository}
@@ -240,19 +246,21 @@ export class AddExistingRepository extends React.Component<
             <TextBox
               ref={this.pathTextBoxRef}
               value={this.state.path}
-              label={__DARWIN__ ? 'Local Path' : 'Local path'}
-              placeholder="repository path"
+              label={__DARWIN__ ? tr('Local Path') : tr('Local path')}
+              placeholder={tr('repository path')}
               onValueChanged={this.onPathChanged}
               ariaDescribedBy="add-existing-repository-path-error"
             />
-            <Button onClick={this.showFilePicker}>Choose…</Button>
+            <Button onClick={this.showFilePicker}>{tr('Choose…')}</Button>
           </Row>
           {this.renderErrors()}
         </DialogContent>
 
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText={__DARWIN__ ? 'Add Repository' : 'Add repository'}
+            okButtonText={
+              __DARWIN__ ? tr('Add Repository') : tr('Add repository')
+            }
           />
         </DialogFooter>
       </Dialog>

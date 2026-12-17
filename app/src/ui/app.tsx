@@ -1,3 +1,5 @@
+import { getLanguage, tr } from '../lib/i18n'
+import { LanguageContext } from './lib/language-context'
 import * as React from 'react'
 import * as Path from 'path'
 
@@ -441,7 +443,8 @@ export class App extends React.Component<IAppProps, IAppState> {
     // We only want to automatically check for updates on beta and prod
     if (
       __RELEASE_CHANNEL__ !== 'development' &&
-      __RELEASE_CHANNEL__ !== 'test'
+      __RELEASE_CHANNEL__ !== 'test' &&
+      __RELEASE_CHANNEL__ !== 'preview'
     ) {
       setInterval(() => this.checkForUpdates(true), UpdateCheckInterval)
       this.checkForUpdates(true)
@@ -715,7 +718,11 @@ export class App extends React.Component<IAppProps, IAppState> {
     inBackground: boolean,
     skipGuidCheck: boolean = false
   ) {
-    if (__LINUX__ || __RELEASE_CHANNEL__ === 'development') {
+    if (
+      __LINUX__ ||
+      __RELEASE_CHANNEL__ === 'development' ||
+      __RELEASE_CHANNEL__ === 'preview'
+    ) {
       return
     }
 
@@ -1275,10 +1282,10 @@ export class App extends React.Component<IAppProps, IAppState> {
         repository instanceof Repository
           ? repository.alias ?? repository.name
           : repository.name
-      return `${repositoryTitle} - Desktop Plus`
+      return `${repositoryTitle} - ${getName()}`
     }
 
-    return 'Desktop Plus'
+    return getName()
   }
 
   private updateWindowTitle() {
@@ -1594,7 +1601,7 @@ export class App extends React.Component<IAppProps, IAppState> {
 
   private get defaultExternalEditorLabel() {
     if (this.state.useSystemDefaultProgram) {
-      return SystemDefaultProgramLabel
+      return tr(SystemDefaultProgramLabel)
     }
     return this.state.useCustomEditor
       ? undefined
@@ -1606,10 +1613,10 @@ export class App extends React.Component<IAppProps, IAppState> {
     const settings = override ?? this.state
 
     if (settings.useSystemDefaultProgram) {
-      return SystemDefaultProgramLabel
+      return tr(SystemDefaultProgramLabel)
     }
     if (settings.useCustomEditor && settings.customEditor) {
-      return __DARWIN__ ? 'External Editor' : 'external editor'
+      return __DARWIN__ ? tr('External Editor') : tr('external editor')
     }
     return override?.selectedExternalEditor ?? this.state.resolvedExternalEditor
   }
@@ -1766,7 +1773,9 @@ export class App extends React.Component<IAppProps, IAppState> {
   ) => {
     showCertificateTrustDialog(
       certificate,
-      'Could not securely connect to the server, because its certificate is not trusted. Attackers might be trying to steal your information.\n\nTo connect unsafely, which may put your data at risk, you can “Always trust” the certificate and try again.'
+      tr(
+        'Could not securely connect to the server, because its certificate is not trusted. Attackers might be trying to steal your information.\n\nTo connect unsafely, which may put your data at risk, you can “Always trust” the certificate and try again.'
+      )
     )
   }
 
@@ -3312,7 +3321,7 @@ export class App extends React.Component<IAppProps, IAppState> {
             onAccepted={onAccepted}
             onDismissed={onPopupDismissedFn}
           >
-            Review and edit the generated message carefully before use.
+            {tr('Review and edit the generated message carefully before use.')}
           </CopilotDisclaimer>
         )
       }
@@ -3323,12 +3332,9 @@ export class App extends React.Component<IAppProps, IAppState> {
             onAccepted={popup.onAccepted}
             onDismissed={onPopupDismissedFn}
           >
-            Copilot will plan your selected changes, and GitHub Desktop will
-            create one or more local commits with their generated messages.
-            Copilot will not edit your files. You can cancel before local
-            acceptance to undo commits created by this run. If Push after
-            committing is enabled, all local commits are kept once pushing
-            starts, even if the push fails.
+            {tr(
+              'Copilot will plan your selected changes, and GitHub Desktop will create one or more local commits with their generated messages. Copilot will not edit your files. You can cancel before local acceptance to undo commits created by this run. If Push after committing is enabled, all local commits are kept once pushing starts, even if the push fails.'
+            )}
           </CopilotDisclaimer>
         )
       }
@@ -3345,8 +3351,9 @@ export class App extends React.Component<IAppProps, IAppState> {
             onAccepted={onAccepted}
             onDismissed={onPopupDismissedFn}
           >
-            Review the suggested resolutions carefully before applying them to
-            your files.
+            {tr(
+              'Review the suggested resolutions carefully before applying them to your files.'
+            )}
           </CopilotDisclaimer>
         )
       }
@@ -3905,7 +3912,7 @@ export class App extends React.Component<IAppProps, IAppState> {
         minimumWidth={sidebarWidth.min}
         onResize={this.onRepositoryListResize}
         onReset={this.onRepositoryListSizeReset}
-        description="Repository list"
+        description={tr('Repository list')}
       >
         {this.renderRepositoryList()}
       </Resizable>
@@ -4115,10 +4122,10 @@ export class App extends React.Component<IAppProps, IAppState> {
       }
     } else if (this.state.repositories.length > 0) {
       icon = octicons.repo
-      title = __DARWIN__ ? 'Select a Repository' : 'Select a repository'
+      title = __DARWIN__ ? tr('Select a Repository') : tr('Select a repository')
     } else {
       icon = octicons.repo
-      title = __DARWIN__ ? 'No Repositories' : 'No repositories'
+      title = __DARWIN__ ? tr('No Repositories') : tr('No repositories')
     }
 
     const isOpen =
@@ -4149,7 +4156,9 @@ export class App extends React.Component<IAppProps, IAppState> {
       <ToolbarDropdown
         icon={icon}
         title={title}
-        description={__DARWIN__ ? 'Current Repository' : 'Current repository'}
+        description={
+          __DARWIN__ ? tr('Current Repository') : tr('Current repository')
+        }
         tooltip={tooltip}
         foldoutStyle={foldoutStyle}
         onContextMenu={this.onRepositoryToolbarButtonContextMenu}
@@ -4789,15 +4798,17 @@ export class App extends React.Component<IAppProps, IAppState> {
     } as React.CSSProperties
 
     return (
-      <div id="desktop-app-chrome" className={className} style={appStyle}>
-        <AppTheme theme={currentTheme} />
-        {this.renderTitlebar()}
-        {this.state.showWelcomeFlow
-          ? this.renderWelcomeFlow()
-          : this.renderApp()}
-        {this.renderZoomInfo()}
-        {this.renderFullScreenInfo()}
-      </div>
+      <LanguageContext.Provider value={getLanguage()}>
+        <div id="desktop-app-chrome" className={className} style={appStyle}>
+          <AppTheme theme={currentTheme} />
+          {this.renderTitlebar()}
+          {this.state.showWelcomeFlow
+            ? this.renderWelcomeFlow()
+            : this.renderApp()}
+          {this.renderZoomInfo()}
+          {this.renderFullScreenInfo()}
+        </div>
+      </LanguageContext.Provider>
     )
   }
 
@@ -4876,7 +4887,9 @@ export class App extends React.Component<IAppProps, IAppState> {
       currentBranch = tip.branch
     } else {
       throw new Error(
-        'Tip is not in a valid state, which is required to start the cherry-pick flow'
+        tr(
+          'Tip is not in a valid state, which is required to start the cherry-pick flow'
+        )
       )
     }
 
@@ -4999,5 +5012,5 @@ export class App extends React.Component<IAppProps, IAppState> {
 }
 
 function NoRepositorySelected() {
-  return <div className="panel blankslate">No repository selected</div>
+  return <div className="panel blankslate">{tr('No repository selected')}</div>
 }

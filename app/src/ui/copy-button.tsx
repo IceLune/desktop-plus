@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import React from 'react'
 import * as octicons from './octicons/octicons.generated'
 import { Octicon } from './octicons'
@@ -52,7 +53,7 @@ export class CopyButton extends React.Component<
     const { ariaLabel } = this.props
     const { showCopied } = this.state
 
-    const copiedMessage = 'Copied!'
+    const copiedMessage = tr('Copied!')
     const ariaMessage = showCopied ? copiedMessage : ''
     return (
       <Button

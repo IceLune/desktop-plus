@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import {
@@ -98,7 +99,7 @@ export async function checkBranchNameRules(
   if (cannotBypass) {
     return {
       error: new Error(
-        `Branch name '${branchName}' is restricted by repo rules.`
+        tr("Branch name '{0}' is restricted by repo rules.", branchName)
       ),
       isWarning: false,
     }
@@ -106,7 +107,10 @@ export async function checkBranchNameRules(
 
   return {
     error: new Error(
-      `Branch name '${branchName}' is restricted by repo rules, but you can bypass them. Proceed with caution!`
+      tr(
+        "Branch name '{0}' is restricted by repo rules, but you can bypass them. Proceed with caution!",
+        branchName
+      )
     ),
     isWarning: true,
   }

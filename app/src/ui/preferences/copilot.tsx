@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import type { IBYOKProvider } from '../../lib/copilot/byok'
 import { isGHES } from '../../lib/endpoint-capabilities'
@@ -233,23 +234,29 @@ export class CopilotPreferences extends React.Component<ICopilotPreferencesProps
     switch (accessState) {
       case 'signed-out':
         return this.renderAccessCallToAction(
-          'Sign in to an account with a Copilot license to configure Copilot settings.',
-          'Sign In',
+          tr(
+            'Sign in to an account with a Copilot license to configure Copilot settings.'
+          ),
+          tr('Sign In'),
           this.props.onSignIn,
           DialogPreferredFocusClassName
         )
       case 'checking':
-        return <p>Checking Copilot access…</p>
+        return <p>{tr('Checking Copilot access…')}</p>
       case 'no-license':
         return this.renderAccessCallToAction(
-          'Copilot features in Desktop Plus require a GitHub Copilot license.',
-          'View Copilot plans',
+          tr(
+            'Copilot features in Desktop Plus require a GitHub Copilot license.'
+          ),
+          tr('View Copilot plans'),
           this.props.onOpenCopilotPlans
         )
       case 'desktop-disabled':
         return this.renderAccessCallToAction(
-          'A Copilot license is available for your account, but "Copilot in GitHub Desktop" is disabled in your Copilot feature settings.',
-          'Open Copilot feature settings',
+          tr(
+            'A Copilot license is available for your account, but "Copilot in GitHub Desktop" is disabled in your Copilot feature settings.'
+          ),
+          tr('Open Copilot feature settings'),
           this.props.onOpenCopilotFeatureSettings
         )
     }

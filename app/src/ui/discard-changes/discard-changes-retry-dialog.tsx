@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
@@ -34,8 +35,8 @@ export class DiscardChangesRetryDialog extends React.Component<
       <Dialog
         title={
           __DARWIN__
-            ? 'Discarded Changes Will Be Unrecoverable'
-            : 'Discarded changes will be unrecoverable'
+            ? tr('Discarded Changes Will Be Unrecoverable')
+            : tr('Discarded changes will be unrecoverable')
         }
         id="discard-changes-retry"
         loading={retrying}
@@ -45,17 +46,25 @@ export class DiscardChangesRetryDialog extends React.Component<
         type="error"
       >
         <DialogContent>
-          <p>Failed to discard changes to {TrashNameLabel}.</p>
+          <p>
+            {tr('Failed to discard changes to ')}
+            {tr(TrashNameLabel)}.
+          </p>
           <div>
-            Common reasons are:
+            {tr('Common reasons are:')}
             <ul>
               <li>
-                The {TrashNameLabel} is configured to delete items immediately.
+                {tr('The ')}
+                {tr(TrashNameLabel)}
+                {tr(' is configured to delete items immediately.')}
               </li>
-              <li>Restricted access to move the file(s).</li>
+              <li>{tr('Restricted access to move the file(s).')}</li>
             </ul>
           </div>
-          <p>These changes will be unrecoverable from the {TrashNameLabel}.</p>
+          <p>
+            {tr('These changes will be unrecoverable from the ')}
+            {tr(TrashNameLabel)}.
+          </p>
           {this.renderConfirmDiscardChanges()}
         </DialogContent>
         {this.renderFooter()}
@@ -66,7 +75,7 @@ export class DiscardChangesRetryDialog extends React.Component<
   private renderConfirmDiscardChanges() {
     return (
       <Checkbox
-        label="Do not show this message again"
+        label={tr('Do not show this message again')}
         value={
           this.state.confirmDiscardChanges
             ? CheckboxValue.Off
@@ -83,11 +92,13 @@ export class DiscardChangesRetryDialog extends React.Component<
         <OkCancelButtonGroup
           okButtonText={
             __DARWIN__
-              ? 'Permanently Discard Changes'
-              : 'Permanently discard changes'
+              ? tr('Permanently Discard Changes')
+              : tr('Permanently discard changes')
           }
-          okButtonTitle={`This will discard changes and they will be unrecoverable.`}
-          cancelButtonText="Cancel"
+          okButtonTitle={tr(
+            'This will discard changes and they will be unrecoverable.'
+          )}
+          cancelButtonText={tr('Cancel')}
           destructive={true}
         />
       </DialogFooter>

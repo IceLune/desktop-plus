@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import type { SessionConfig } from '@github/copilot-sdk'
 import type { CopilotResponseSchema } from './copilot-operation'
 import {
@@ -152,7 +153,7 @@ function checkedResponseSize(
   const includeString = (value: string) => {
     minimumSize += value.length + 2
     if (minimumSize > AssistedCommitResponseLimitBytes) {
-      invalidResponse('Copilot exceeded the response limit')
+      invalidResponse(tr('Copilot exceeded the response limit'))
     }
   }
   includeString(response.kind)
@@ -168,7 +169,7 @@ function checkedResponseSize(
         includeString(partial.changeId)
         minimumSize += partial.lineRanges.length * 16
         if (minimumSize > AssistedCommitResponseLimitBytes) {
-          invalidResponse('Copilot exceeded the response limit')
+          invalidResponse(tr('Copilot exceeded the response limit'))
         }
       }
     }
@@ -182,7 +183,7 @@ function checkedResponseSize(
     Buffer.byteLength(JSON.stringify(response), 'utf8') >
     AssistedCommitResponseLimitBytes
   ) {
-    return invalidResponse('Copilot exceeded the response limit')
+    return invalidResponse(tr('Copilot exceeded the response limit'))
   }
   return response
 }
@@ -198,7 +199,7 @@ function checkedObject(
     ![Object.prototype, null].includes(Object.getPrototypeOf(input)) ||
     Object.getOwnPropertySymbols(input).length > 0
   ) {
-    return invalidResponse('Copilot must return plain data objects')
+    return invalidResponse(tr('Copilot must return plain data objects'))
   }
   const entries = Object.entries(Object.getOwnPropertyDescriptors(input))
   if (
@@ -206,7 +207,7 @@ function checkedObject(
       ([key, property]) => !keys.includes(key) || !('value' in property)
     )
   ) {
-    return invalidResponse('Copilot returned unknown or executable fields')
+    return invalidResponse(tr('Copilot returned unknown or executable fields'))
   }
   return Object.fromEntries(
     entries.map(([key, property]) => [key, property.value])
@@ -232,7 +233,7 @@ function checkedArray(
   ) {
     throw new CopilotAssistedCommitError(
       'invalid-response',
-      'Copilot returned invalid commit groups or change IDs',
+      tr('Copilot returned invalid commit groups or change IDs'),
       { invalidCoverage: true }
     )
   }
@@ -249,7 +250,7 @@ function checkedMessage(input: Record<string, unknown>): {
     /[\r\n\0\u0085\u2028\u2029]/.test(input.title)
   ) {
     return invalidResponse(
-      'Every commit requires a nonblank, single-line title'
+      tr('Every commit requires a nonblank, single-line title')
     )
   }
   if (
@@ -257,7 +258,7 @@ function checkedMessage(input: Record<string, unknown>): {
     (typeof input.description !== 'string' || input.description.includes('\0'))
   ) {
     return invalidResponse(
-      'Commit descriptions must be strings without NUL bytes'
+      tr('Commit descriptions must be strings without NUL bytes')
     )
   }
   return {
@@ -275,7 +276,9 @@ export function assertAssistedCommitAnalysis(
   if (analysis.changes.length === 0) {
     throw new CopilotAssistedCommitError(
       'empty-selection',
-      'Empty assisted commits require a caller-provided title, without Copilot analysis'
+      tr(
+        'Empty assisted commits require a caller-provided title, without Copilot analysis'
+      )
     )
   }
 }
@@ -300,7 +303,9 @@ export function validateCopilotAssistedCommitResponse(
     'description',
   ])
   if (discriminant.snapshotId !== analysis.snapshotId) {
-    return invalidResponse('Copilot response does not belong to this snapshot')
+    return invalidResponse(
+      tr('Copilot response does not belong to this snapshot')
+    )
   }
   if (discriminant.kind === 'uncertain-boundaries') {
     const raw = checkedObject(input, [
@@ -318,7 +323,7 @@ export function validateCopilotAssistedCommitResponse(
     )
   }
   if (discriminant.kind !== 'plan') {
-    return invalidResponse('Copilot returned an unknown planning outcome')
+    return invalidResponse(tr('Copilot returned an unknown planning outcome'))
   }
 
   const raw = checkedObject(input, ['kind', 'snapshotId', 'commits'])
@@ -336,7 +341,7 @@ export function validateCopilotAssistedCommitResponse(
   const groups = checkedArray(raw.commits, maximumCommits)
   if (mode === 'single-commit' && groups.length !== 1) {
     return invalidResponse(
-      'The whole-selection message must describe one commit'
+      tr('The whole-selection message must describe one commit')
     )
   }
   const ownedWhole = new Set<string>()
@@ -358,7 +363,9 @@ export function validateCopilotAssistedCommitResponse(
     if (ids.length === 0 && rawPartials.length === 0) {
       throw new CopilotAssistedCommitError(
         'invalid-response',
-        'Every commit group must own at least one change or partial line range',
+        tr(
+          'Every commit group must own at least one change or partial line range'
+        ),
         { invalidCoverage: true }
       )
     }
@@ -372,7 +379,7 @@ export function validateCopilotAssistedCommitResponse(
       ) {
         throw new CopilotAssistedCommitError(
           'invalid-response',
-          'Selected change IDs must be known and occur exactly once',
+          tr('Selected change IDs must be known and occur exactly once'),
           { invalidCoverage: true }
         )
       }
@@ -387,7 +394,7 @@ export function validateCopilotAssistedCommitResponse(
       if (typeof changeId !== 'string' || !changeById.has(changeId)) {
         throw new CopilotAssistedCommitError(
           'invalid-response',
-          'Selected change IDs must be known and occur exactly once',
+          tr('Selected change IDs must be known and occur exactly once'),
           { invalidCoverage: true }
         )
       }
@@ -400,14 +407,18 @@ export function validateCopilotAssistedCommitResponse(
       ) {
         throw new CopilotAssistedCommitError(
           'invalid-response',
-          'Partial line ranges are only supported for text-hunk changes with numbered changed lines',
+          tr(
+            'Partial line ranges are only supported for text-hunk changes with numbered changed lines'
+          ),
           { invalidCoverage: true }
         )
       }
       if (ownedWhole.has(changeId) || commitPartialIds.has(changeId)) {
         throw new CopilotAssistedCommitError(
           'invalid-response',
-          'Selected change IDs must not be duplicated or combined with partial line ranges',
+          tr(
+            'Selected change IDs must not be duplicated or combined with partial line ranges'
+          ),
           { invalidCoverage: true }
         )
       }
@@ -443,7 +454,9 @@ export function validateCopilotAssistedCommitResponse(
         ) {
           throw new CopilotAssistedCommitError(
             'invalid-response',
-            'Partial line ranges must be valid 1-based inclusive integer bounds',
+            tr(
+              'Partial line ranges must be valid 1-based inclusive integer bounds'
+            ),
             { invalidCoverage: true }
           )
         }
@@ -451,7 +464,9 @@ export function validateCopilotAssistedCommitResponse(
           if (ownedLines.has(line)) {
             throw new CopilotAssistedCommitError(
               'invalid-response',
-              'A selected changed line occurs more than once across commits',
+              tr(
+                'A selected changed line occurs more than once across commits'
+              ),
               { invalidCoverage: true }
             )
           }
@@ -488,7 +503,7 @@ export function validateCopilotAssistedCommitResponse(
     ) {
       throw new CopilotAssistedCommitError(
         'invalid-response',
-        'Copilot omitted selected change IDs',
+        tr('Copilot omitted selected change IDs'),
         { invalidCoverage: true }
       )
     }
@@ -521,13 +536,16 @@ function parseAssistedCommitJSON(content: unknown): unknown {
     Buffer.byteLength(content, 'utf8') > AssistedCommitResponseLimitBytes
   ) {
     return invalidResponse(
-      'Copilot returned no JSON response or exceeded the response limit'
+      tr('Copilot returned no JSON response or exceeded the response limit')
     )
   }
   try {
     return JSON.parse(content)
   } catch (error) {
-    return invalidResponse('Copilot returned invalid or incomplete JSON', error)
+    return invalidResponse(
+      tr('Copilot returned invalid or incomplete JSON'),
+      error
+    )
   }
 }
 
@@ -545,7 +563,9 @@ function normalizeStructuredResult(input: unknown): Record<string, unknown> {
       (raw.description !== undefined && typeof raw.description !== 'string')
     ) {
       return invalidResponse(
-        'Plan envelope title and description fields must be strings when present'
+        tr(
+          'Plan envelope title and description fields must be strings when present'
+        )
       )
     }
     return {
@@ -563,7 +583,7 @@ function normalizeStructuredResult(input: unknown): Record<string, unknown> {
         Object.getOwnPropertySymbols(raw.commits).length > 0)
     ) {
       return invalidResponse(
-        'Uncertain-boundaries response must not include commit groups'
+        tr('Uncertain-boundaries response must not include commit groups')
       )
     }
     return {
@@ -807,7 +827,9 @@ export function buildAssistedCommitUserPrompt(
   if (Buffer.byteLength(prompt, 'utf8') > AssistedCommitPromptLimitBytes) {
     throw new CopilotAssistedCommitError(
       'prompt-too-large',
-      'The complete selected-change prompt exceeds the assisted commit input limit'
+      tr(
+        'The complete selected-change prompt exceeds the assisted commit input limit'
+      )
     )
   }
   return prompt

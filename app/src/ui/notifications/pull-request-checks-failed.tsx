@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { Row } from '../lib/row'
@@ -88,13 +89,13 @@ export class PullRequestChecksFailed extends React.Component<
 
   public render() {
     let okButtonTitle = __DARWIN__
-      ? 'Switch to Pull Request'
-      : 'Switch to pull request'
+      ? tr('Switch to Pull Request')
+      : tr('Switch to pull request')
 
     if (this.props.shouldChangeRepository) {
       okButtonTitle = __DARWIN__
-        ? 'Switch to Repository and Pull Request'
-        : 'Switch to repository and pull request'
+        ? tr('Switch to Repository and Pull Request')
+        : tr('Switch to repository and pull request')
     }
 
     const { pullRequest } = this.props
@@ -102,14 +103,15 @@ export class PullRequestChecksFailed extends React.Component<
     const loadingChecksInfo = this.loadingChecksInfo
 
     const failedChecks = this.state.checks.filter(isFailure)
-    const pluralChecks = failedChecks.length > 1 ? 'checks' : 'check'
+    const pluralChecks = failedChecks.length > 1 ? tr('checks') : tr('check')
 
     const header = (
       <div className="ci-check-run-dialog-header">
         <Octicon symbol={octicons.xCircleFill} />
         <div className="title-container">
           <div className="summary">
-            {failedChecks.length} {pluralChecks} failed in your pull request
+            {failedChecks.length} {pluralChecks}
+            {tr(' failed in your pull request')}
           </div>
           <span className="pr-title">
             {pullRequest.title}{' '}
@@ -145,7 +147,7 @@ export class PullRequestChecksFailed extends React.Component<
             {this.renderSummary()}
             <OkCancelButtonGroup
               onCancelButtonClick={this.props.onDismissed}
-              cancelButtonText="Dismiss"
+              cancelButtonText={tr('Dismiss')}
               okButtonText={okButtonTitle}
               okButtonDisabled={this.state.switchingToPullRequest}
               onOkButtonClick={this.onSubmit}
@@ -158,11 +160,13 @@ export class PullRequestChecksFailed extends React.Component<
 
   private renderSummary() {
     const failedChecks = this.state.checks.filter(isFailure)
-    const pluralThem = failedChecks.length > 1 ? 'them' : 'it'
+    const pluralThem = failedChecks.length > 1 ? tr('them') : tr('it')
     return (
       <div className="footer-question">
         <span>
-          Do you want to switch to that Pull Request now and start fixing{' '}
+          {tr(
+            'Do you want to switch to that Pull Request now and start fixing'
+          )}{' '}
           {pluralThem}?
         </span>
       </div>
@@ -247,8 +251,8 @@ export class PullRequestChecksFailed extends React.Component<
     return (
       <div className="loading-check-runs">
         <img src={BlankSlateImage} className="blankslate-image" alt="" />
-        <div className="title">Stand By</div>
-        <div className="call-to-action">Check run steps incoming!</div>
+        <div className="title">{tr('Stand By')}</div>
+        <div className="call-to-action">{tr('Check run steps incoming!')}</div>
       </div>
     )
   }

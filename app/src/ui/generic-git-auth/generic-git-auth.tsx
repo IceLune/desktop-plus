@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { TextBox } from '../lib/text-box'
@@ -46,7 +47,9 @@ export class GenericGitAuthentication extends React.Component<
     return (
       <Dialog
         id="generic-git-auth"
-        title={__DARWIN__ ? `Authentication Failed` : `Authentication failed`}
+        title={
+          __DARWIN__ ? tr('Authentication Failed') : tr('Authentication failed')
+        }
         onDismissed={this.props.onDismiss}
         onSubmit={this.save}
         role="alertdialog"
@@ -54,22 +57,24 @@ export class GenericGitAuthentication extends React.Component<
       >
         <DialogContent>
           <p id="generic-git-auth-error">
-            We were unable to authenticate with{' '}
-            <Ref>{this.props.remoteUrl}</Ref>. Please enter{' '}
+            {tr('We were unable to authenticate with')}{' '}
+            <Ref>{this.props.remoteUrl}</Ref>
+            {tr('. Please enter')}{' '}
             {this.props.username ? (
               <>
-                the password for the user <Ref>{this.props.username}</Ref>
+                {tr('the password for the user ')}
+                <Ref>{this.props.username}</Ref>
               </>
             ) : (
-              'your username and password'
+              tr('your username and password')
             )}{' '}
-            to try again.
+            {tr('to try again.')}
           </p>
 
           {this.props.username === undefined && (
             <Row>
               <TextBox
-                label="Username"
+                label={tr('Username')}
                 autoFocus={true}
                 value={this.state.username}
                 onValueChanged={this.onUsernameChange}
@@ -79,7 +84,7 @@ export class GenericGitAuthentication extends React.Component<
 
           <Row>
             <PasswordTextBox
-              label="Password"
+              label={tr('Password')}
               value={this.state.password}
               onValueChanged={this.onPasswordChange}
               ariaDescribedBy="generic-git-auth-password-description"
@@ -88,11 +93,11 @@ export class GenericGitAuthentication extends React.Component<
 
           <Row>
             <div id="generic-git-auth-password-description">
-              Depending on your repository's hosting service, you might need to
-              use a Personal Access Token (PAT) as your password. Learn more
-              about creating a PAT in our{' '}
+              {tr(
+                "Depending on your repository's hosting service, you might need to use a Personal Access Token (PAT) as your password. Learn more about creating a PAT in our"
+              )}{' '}
               <LinkButton uri="https://github.com/desktop/desktop/tree/development/docs/integrations">
-                integration docs
+                {tr('integration docs')}
               </LinkButton>
               .
             </div>

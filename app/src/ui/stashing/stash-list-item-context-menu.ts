@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { Repository } from '../../models/repository'
 import { IMenuItem } from '../../lib/menu-item'
 import { IStashEntry } from '../../models/stash-entry'
@@ -18,19 +19,19 @@ export const generateStashListContextMenu = (
 ) => {
   const items: ReadonlyArray<IMenuItem> = [
     {
-      label: 'Rename…',
+      label: tr('Rename…'),
       action: () => onRename(config),
     },
     {
-      label: 'Restore Changes',
+      label: tr('Restore Changes'),
       action: () => onRestore(config, StashRestoreMode.Pop),
     },
     {
-      label: 'Apply Changes',
+      label: tr('Apply Changes'),
       action: () => onRestore(config, StashRestoreMode.Apply),
     },
     {
-      label: 'Discard',
+      label: tr('Discard'),
       action: () => onDiscard(config),
     },
   ]

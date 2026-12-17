@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import {
   CopilotClient,
   CopilotSession,
@@ -307,7 +308,7 @@ export function createCopilotTokenProvider(
   return async ({ host }) => {
     if (host !== expectedHost && host !== `https://${expectedHost}`) {
       throw new Error(
-        'Copilot requested credentials for an unexpected GitHub host.'
+        tr('Copilot requested credentials for an unexpected GitHub host.')
       )
     }
     const { accessToken, expiresAt } = await getToken()
@@ -325,7 +326,9 @@ export function createCopilotTokenProvider(
       expiresIn <= CopilotTokenRefreshMarginMs / 1000
     ) {
       throw new Error(
-        'GitHub returned credentials without enough lifetime for a Copilot session.'
+        tr(
+          'GitHub returned credentials without enough lifetime for a Copilot session.'
+        )
       )
     }
     return { kind: 'token', accessToken, expiresIn }
@@ -579,7 +582,7 @@ export function getPreferredDefaultModel(
  */
 export class CommitMessageGenerationCancelledError extends Error {
   public constructor() {
-    super('Commit message generation was cancelled')
+    super(tr('Commit message generation was cancelled'))
     this.name = 'CommitMessageGenerationCancelledError'
   }
 }
@@ -596,7 +599,7 @@ export class CopilotConflictResolutionAbortError extends Error {
   // (an empty subclass would otherwise collapse during type narrowing).
   public readonly isCopilotConflictResolutionAbort = true
 
-  public constructor(message = 'Copilot conflict resolution aborted') {
+  public constructor(message = tr('Copilot conflict resolution aborted')) {
     super(message)
     this.name = 'CopilotConflictResolutionAbortError'
   }
@@ -650,7 +653,7 @@ export async function runConflictResolutionTurn(
   const cancellationError = () =>
     signal?.aborted
       ? new CopilotConflictResolutionAbortError()
-      : new Error('Copilot conflict resolution timed out')
+      : new Error(tr('Copilot conflict resolution timed out'))
   const timer = setTimeout(() => deadline.abort(), timeoutMs)
   const unsubs: Array<() => void> = []
   let reasoningBuffer = ''
@@ -710,13 +713,13 @@ export async function runConflictResolutionTurn(
       { prompt, responseSchema: CopilotConflictResolutionResponseSchema },
       turnSignal,
       cancellationError,
-      data => new Error(`Copilot error: ${data.message}`)
+      data => new Error(tr('Copilot error: {0}', data.message))
     )
     if (turnSignal.aborted) {
       throw cancellationError()
     }
     if (!response?.data.content) {
-      throw new Error('No response from Copilot')
+      throw new Error(tr('No response from Copilot'))
     }
     flushReasoning(true)
     return response.data.content
@@ -825,13 +828,13 @@ export class CopilotStore extends BaseStore {
     const runtimePath = getCopilotRuntimePath(join(__dirname, 'copilot'))
     if (!(await pathExists(runtimePath))) {
       throw new Error(
-        'Cannot create Copilot client: Runtime entry point not found'
+        tr('Cannot create Copilot client: Runtime entry point not found')
       )
     }
 
     const { accessToken } = await credentials.getToken()
     if (!accessToken) {
-      throw new Error('Cannot create Copilot client: Account has no token')
+      throw new Error(tr('Cannot create Copilot client: Account has no token'))
     }
 
     const client = new CopilotClient({
@@ -1132,7 +1135,7 @@ export class CopilotStore extends BaseStore {
       throwIfCancelled()
 
       if (!response || !response.data.content) {
-        throw new Error('No response from Copilot')
+        throw new Error(tr('No response from Copilot'))
       }
 
       return parseCopilotCommitMessage(response.data.content)
@@ -1516,7 +1519,7 @@ export class CopilotStore extends BaseStore {
 
     log.warn('CopilotStore: Failed to resolve conflicts after retry', lastError)
     throw new CopilotConflictResolutionError(
-      lastError ?? new Error('Conflict resolution failed'),
+      lastError ?? new Error(tr('Conflict resolution failed')),
       lastStage,
       retriedValidation ? 'failed-after-validation-retry' : 'not-retried'
     )

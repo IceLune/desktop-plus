@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import classnames from 'classnames'
 
@@ -356,7 +357,7 @@ export class AugmentedSectionFilterList<
         displayClearButton={true}
         prefixedIcon={octicons.search}
         autoFocus={true}
-        placeholder={this.props.placeholderText || 'Filter'}
+        placeholder={this.props.placeholderText || tr('Filter')}
         className="filter-list-filter-field"
         onValueChanged={this.onFilterValueChanged}
         onEnterPressed={this.onEnterPressed}
@@ -373,7 +374,8 @@ export class AugmentedSectionFilterList<
     }
 
     const itemRows = this.state.rows.flat().filter(row => row.kind === 'item')
-    const resultsPluralized = itemRows.length === 1 ? 'result' : 'results'
+    const resultsPluralized =
+      itemRows.length === 1 ? tr('result') : tr('results')
     const postNoResultsMessage =
       itemRows.length === 0 ? this.props.postNoResultsMessage : ''
     const screenReaderMessage = `${itemRows.length} ${resultsPluralized} ${postNoResultsMessage}`

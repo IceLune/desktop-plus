@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as URL from 'url'
 
 /** The name for errors thrown because of an invalid URL. */
@@ -17,20 +18,26 @@ export function validateURL(address: string): string {
   // relaxed here about what we accept for the server name
   const trimmed = address.trim()
   if (trimmed.length === 0) {
-    const error = new Error('Unknown address')
+    const error = new Error(tr('Unknown address'))
     error.name = InvalidURLErrorName
     throw error
   }
 
-  let url = URL.parse(trimmed)
-  if (!url.host) {
-    // E.g., if they user entered 'ghe.io', let's assume they're using https.
-    address = `https://${trimmed}`
-    url = URL.parse(address)
+  let url: URL.Url | undefined
+  try {
+    url = URL.parse(trimmed)
+    if (!url.host) {
+      // Assume HTTPS for a bare hostname such as ghe.io.
+      address = `https://${trimmed}`
+      url = URL.parse(address)
+    }
+  } catch {
+    // Some Node versions throw on malformed ports or unbracketed IPv6.
+    url = undefined
   }
 
-  if (!url.protocol) {
-    const error = new Error('Invalid URL')
+  if (!url?.protocol) {
+    const error = new Error(tr('Invalid URL'))
     error.name = InvalidURLErrorName
     throw error
   }
@@ -38,7 +45,7 @@ export function validateURL(address: string): string {
   const isLocalhost =
     url.hostname === 'localhost' || url.hostname === '127.0.0.1'
   if (url.protocol !== 'https:' && !isLocalhost) {
-    const error = new Error('Invalid protocol')
+    const error = new Error(tr('Invalid protocol'))
     error.name = InvalidProtocolErrorName
     throw error
   }

@@ -1,9 +1,11 @@
+import { LanguageContext } from '../lib/language-context'
 /**
  * This a11y linter is a false-positive as the element is a drop target
  * facilitating our drag and drop functionality for reordering, squashing, and
  * cherry-picking.
  */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Commit } from '../../models/commit'
 import { Branch } from '../../models/branch'
@@ -70,6 +72,8 @@ export class CommitListItem extends React.PureComponent<
   ICommitProps,
   ICommitListItemState
 > {
+  public static contextType = LanguageContext
+
   public constructor(props: ICommitProps) {
     super(props)
 
@@ -135,7 +139,7 @@ export class CommitListItem extends React.PureComponent<
     const isDraggable = this.props.isDraggable || false
     const hasEmptySummary = commit.summary.length === 0
     const commitSummary = hasEmptySummary
-      ? 'Empty commit message'
+      ? tr('Empty commit message')
       : commit.summary
 
     const commitClassNames = classNames('commit', {

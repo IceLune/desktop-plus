@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { DialogFooter, DialogContent, Dialog } from '../dialog'
@@ -15,20 +16,23 @@ export class ConfirmExitTutorial extends React.Component<
   public render() {
     return (
       <Dialog
-        title={__DARWIN__ ? 'Exit Tutorial' : 'Exit tutorial'}
+        title={__DARWIN__ ? tr('Exit Tutorial') : tr('Exit tutorial')}
         onDismissed={this.props.onDismissed}
         onSubmit={this.onContinue}
         type="normal"
       >
         <DialogContent>
           <p>
-            Are you sure you want to leave the tutorial? This will bring you
-            back to the home screen.
+            {tr(
+              'Are you sure you want to leave the tutorial? This will bring you back to the home screen.'
+            )}
           </p>
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText={__DARWIN__ ? 'Exit Tutorial' : 'Exit tutorial'}
+            okButtonText={
+              __DARWIN__ ? tr('Exit Tutorial') : tr('Exit tutorial')
+            }
           />
         </DialogFooter>
       </Dialog>

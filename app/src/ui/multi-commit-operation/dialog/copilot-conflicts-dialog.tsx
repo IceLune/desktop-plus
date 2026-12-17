@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import * as React from 'react'
 import { join } from 'path'
 import { Dialog, DialogContent, DialogFooter } from '../../dialog'
@@ -166,7 +167,7 @@ export class CopilotConflictsDialog extends React.Component<
 
     const items: ReadonlyArray<IMenuItem> = [
       {
-        label: "Use Copilot's suggestion",
+        label: tr("Use Copilot's suggestion"),
         type: 'checkbox',
         checked: currentChoice === 'copilot',
         action: () => this.setResolution(path, 'copilot'),
@@ -219,19 +220,19 @@ export class CopilotConflictsDialog extends React.Component<
 
     if (resolvedExternalEditor !== null) {
       items.push({
-        label: `Open in ${resolvedExternalEditor}`,
+        label: tr('Open in {0}', resolvedExternalEditor),
         action: () => this.props.openFileInExternalEditor(absolutePath),
       })
     }
 
     items.push(
       {
-        label: OpenWithDefaultProgramLabel,
+        label: tr(OpenWithDefaultProgramLabel),
         action: () => openFile(absolutePath, dispatcher),
         enabled: getDefaultFileAction(absolutePath) === 'open',
       },
       {
-        label: RevealInFileManagerLabel,
+        label: tr(RevealInFileManagerLabel),
         action: () => revealInFileManager(repository, path),
       }
     )
@@ -381,7 +382,7 @@ export class CopilotConflictsDialog extends React.Component<
         <div className="copilot-file-details">
           <PathText path={path} />
           <span className="copilot-file-explanation resolved-text">
-            No conflicts remaining
+            {tr('No conflicts remaining')}
           </span>
         </div>
         <div className="green-circle">
@@ -427,26 +428,28 @@ export class CopilotConflictsDialog extends React.Component<
         : undefined
       const { ourBranch, theirBranch } = this.props.conflictState
       if (deletedSide === 'ours') {
-        const branch = ourBranch ?? 'current branch'
+        const branch = ourBranch ?? tr('current branch')
         reasoningText =
           choice === 'ours'
-            ? `Deleting file (deleted on ${branch})`
-            : `Keeping modified file`
+            ? tr('Deleting file (deleted on {0})', branch)
+            : tr('Keeping modified file')
       } else if (deletedSide === 'theirs') {
-        const branch = theirBranch ?? 'incoming branch'
+        const branch = theirBranch ?? tr('incoming branch')
         reasoningText =
           choice === 'theirs'
-            ? `Deleting file (deleted on ${branch})`
-            : `Keeping modified file`
+            ? tr('Deleting file (deleted on {0})', branch)
+            : tr('Keeping modified file')
       }
     } else if (choice === 'ours') {
-      reasoningText = `Using changes from ${
-        this.props.conflictState.ourBranch ?? 'current branch'
-      }`
+      reasoningText = tr(
+        'Using changes from {0}',
+        this.props.conflictState.ourBranch ?? tr('current branch')
+      )
     } else if (choice === 'theirs') {
-      reasoningText = `Using changes from ${
-        this.props.conflictState.theirBranch ?? 'incoming branch'
-      }`
+      reasoningText = tr(
+        'Using changes from {0}',
+        this.props.conflictState.theirBranch ?? tr('incoming branch')
+      )
     }
 
     const onDropdownClick = this.getResolutionDropdownClickHandler(file.path)
@@ -474,7 +477,7 @@ export class CopilotConflictsDialog extends React.Component<
             className="copilot-overflow-menu"
             onClick={onOverflowClick}
             disabled={this.state.isContinuing}
-            ariaLabel="File options"
+            ariaLabel={tr('File options')}
           >
             <Octicon symbol={octicons.kebabHorizontal} />
           </Button>
@@ -516,7 +519,8 @@ export class CopilotConflictsDialog extends React.Component<
       <>
         <h2 className="copilot-conflicts-file-heading">
           <Octicon symbol={octicons.fileCode} />
-          {conflictedFiles.length} Conflicted files
+          {conflictedFiles.length}
+          {tr(' Conflicted files')}
         </h2>
         <ul className="copilot-conflicts-file-list">
           {conflictedFiles.map(file =>
@@ -559,7 +563,7 @@ export class CopilotConflictsDialog extends React.Component<
         ? oursLabel
         : choice === 'theirs'
         ? theirsLabel
-        : 'Choose a resolution'
+        : tr('Choose a resolution')
 
     const onDropdownClick = this.getSkippedDropdownClickHandler(skipped.path)
     const onOverflowClick = this.getOverflowMenuClickHandler(skipped.path)
@@ -575,7 +579,7 @@ export class CopilotConflictsDialog extends React.Component<
             className="copilot-resolution-dropdown"
             onClick={onDropdownClick}
             disabled={this.state.isContinuing}
-            ariaLabel="Choose a resolution for this file"
+            ariaLabel={tr('Choose a resolution for this file')}
           >
             <Octicon
               symbol={choice === undefined ? octicons.alert : octicons.check}
@@ -587,7 +591,7 @@ export class CopilotConflictsDialog extends React.Component<
             className="copilot-overflow-menu"
             onClick={onOverflowClick}
             disabled={this.state.isContinuing}
-            ariaLabel="File options"
+            ariaLabel={tr('File options')}
           >
             <Octicon symbol={octicons.kebabHorizontal} />
           </Button>
@@ -606,7 +610,8 @@ export class CopilotConflictsDialog extends React.Component<
       <>
         <h2 className="copilot-conflicts-file-heading copilot-conflicts-skipped-heading">
           <Octicon symbol={octicons.alert} />
-          {skippedFiles.length} Skipped by Copilot
+          {skippedFiles.length}
+          {tr(' Skipped by Copilot')}
         </h2>
         <ul className="copilot-conflicts-file-list">
           {skippedFiles.map(file => this.renderSkippedFile(file))}
@@ -668,7 +673,9 @@ export class CopilotConflictsDialog extends React.Component<
     const { isContinuing, selectedTab } = this.state
 
     const unmergedFiles = getUnmergedFiles(workingDirectory)
-    const operation = __DARWIN__ ? operationKind : operationKind.toLowerCase()
+    const operation = __DARWIN__
+      ? tr(operationKind)
+      : tr(operationKind).toLowerCase()
 
     const hasUnresolvedSkippedFiles = this.hasUnresolvedSkippedFiles()
 
@@ -688,7 +695,7 @@ export class CopilotConflictsDialog extends React.Component<
         disabled={isContinuing}
       >
         <DialogHeader
-          title={`Resolve conflicts before ${operationKind}`}
+          title={tr('Resolve conflicts before {0}', tr(operationKind))}
           titleId={CopilotConflictsDialogTitleId}
           showCloseButton={!isContinuing}
           onCloseButtonClick={this.props.onDismissed}
@@ -698,8 +705,8 @@ export class CopilotConflictsDialog extends React.Component<
             <span className="copilot-conflicts-dialog-model">{modelLabel}</span>
             <Button
               className="copilot-conflicts-dialog-settings-button"
-              tooltip="Configure Copilot in app settings"
-              ariaLabel="Configure Copilot in app settings"
+              tooltip={tr('Configure Copilot in app settings')}
+              ariaLabel={tr('Configure Copilot in app settings')}
               onClick={this.onOpenCopilotSettings}
             >
               <Octicon symbol={octicons.sliders} />
@@ -712,25 +719,27 @@ export class CopilotConflictsDialog extends React.Component<
             onTabClicked={this.onTabSelected}
             type={TabBarType.Tabs}
           >
-            <span>Summary</span>
-            <span>Changes</span>
+            <span>{tr('Summary')}</span>
+            <span>{tr('Changes')}</span>
           </TabBar>
           {this.renderTabContent(unmergedFiles)}
         </DialogContent>
         <DialogFooter>
           <div className="copilot-conflicts-footer">
             <Button onClick={this.onBackToManual} disabled={isContinuing}>
-              Switch to manual
+              {tr('Switch to manual')}
             </Button>
             <OkCancelButtonGroup
-              okButtonText={`Continue ${operation}`}
+              okButtonText={tr('Continue {0}', operation)}
               okButtonDisabled={hasUnresolvedSkippedFiles || isContinuing}
               okButtonTitle={
                 hasUnresolvedSkippedFiles
-                  ? 'Some files were skipped by Copilot. Those need to be resolved manually.'
+                  ? tr(
+                      'Some files were skipped by Copilot. Those need to be resolved manually.'
+                    )
                   : undefined
               }
-              cancelButtonText={`Abort ${operation}`}
+              cancelButtonText={tr('Abort {0}', operation)}
               onCancelButtonClick={this.onAbort}
               cancelButtonDisabled={isContinuing}
             />

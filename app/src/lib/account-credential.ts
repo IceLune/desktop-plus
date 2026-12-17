@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { IOAuthToken, isToken } from './oauth-token'
 
 const prefix = 'github-desktop-oauth:'
@@ -65,7 +66,7 @@ export function deserializeAccountCredential(
     // Never include the secure-store contents in an exception.
   }
   throw new Error(
-    'Unable to read stored OAuth credentials. Please sign in again.'
+    tr('Unable to read stored OAuth credentials. Please sign in again.')
   )
 }
 

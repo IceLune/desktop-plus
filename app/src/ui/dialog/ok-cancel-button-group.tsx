@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import classNames from 'classnames'
 import { Button } from '../lib/button'
@@ -164,7 +165,7 @@ export class OkCancelButtonGroup extends React.Component<
         ariaDescribedBy={this.props.okButtonAriaDescribedBy}
       >
         {okButtonIcon && <Octicon symbol={okButtonIcon} className="mr" />}
-        {this.props.okButtonText || 'Ok'}
+        {this.props.okButtonText || tr('Ok')}
       </Button>
     )
   }
@@ -195,7 +196,7 @@ export class OkCancelButtonGroup extends React.Component<
         type={this.props.destructive === true ? 'submit' : 'reset'}
         ariaDescribedBy={this.props.cancelButtonAriaDescribedBy}
       >
-        {this.props.cancelButtonText || 'Cancel'}
+        {this.props.cancelButtonText || tr('Cancel')}
       </Button>
     )
   }

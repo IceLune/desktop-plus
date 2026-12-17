@@ -1,4 +1,5 @@
 import assert from 'node:assert'
+import { applyLanguage } from '../../src/lib/i18n'
 import { describe, it } from 'node:test'
 
 import {
@@ -102,6 +103,21 @@ describe('parseCopilotPaymentRequiredError', () => {
 })
 
 describe('getCopilotErrorDisplayInfo', () => {
+  it('localizes retry timing without rewriting the server diagnostic', t => {
+    t.after(() => applyLanguage('system', 'en-US'))
+    const error = parseCopilotPaymentRequiredError(
+      JSON.stringify({
+        error: { code: 'quota_exceeded', message: 'Save {1}' },
+      }),
+      '120'
+    )
+    applyLanguage('zh-CN', 'en-US')
+    const info = getCopilotErrorDisplayInfo(error)
+    assert.equal(info?.title, '已超出配额')
+    assert.equal(info?.retryAfterMessage, '你可以在 120 秒后重试。')
+    assert.equal(info?.message, 'Save {1}')
+  })
+
   it('returns a quota-specific title and retry timing for quota_exceeded', () => {
     const error = parseCopilotPaymentRequiredError(
       JSON.stringify({

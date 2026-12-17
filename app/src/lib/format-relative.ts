@@ -1,3 +1,4 @@
+import { getLanguage, tr } from './i18n'
 import mem from 'mem'
 import QuickLRU from 'quick-lru'
 
@@ -16,10 +17,13 @@ const getRelativeFormatter = mem(
 
 export function formatRelative(ms: number) {
   if (!Number.isFinite(ms)) {
-    return 'Invalid date'
+    return tr('Invalid date')
   }
 
-  const formatter = getRelativeFormatter('en-US', { numeric: 'auto' })
+  const formatter = getRelativeFormatter(
+    getLanguage() === 'zh-CN' ? 'zh-CN' : 'en-US',
+    { numeric: 'auto' }
+  )
 
   const sign = ms < 0 ? -1 : 1
 

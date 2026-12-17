@@ -201,6 +201,7 @@ export async function showFolderContents(
   }
 }
 
+export const preparePreviewOAuth = invokeProxy('prepare-preview-oauth', 0)
 export const openExternal = invokeProxy('open-external', 1)
 export const moveItemToTrash = invokeProxy('move-to-trash', 1)
 

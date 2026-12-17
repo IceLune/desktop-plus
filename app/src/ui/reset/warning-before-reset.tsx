@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { Repository } from '../../models/repository'
@@ -31,7 +32,7 @@ export class WarningBeforeReset extends React.Component<
   }
 
   public render() {
-    const title = __DARWIN__ ? 'Reset to Commit' : 'Reset to commit'
+    const title = __DARWIN__ ? tr('Reset to Commit') : tr('Reset to commit')
 
     return (
       <Dialog
@@ -47,13 +48,16 @@ export class WarningBeforeReset extends React.Component<
       >
         <DialogContent>
           <Row id="reset-warning-message">
-            You have changes in progress. Resetting to a previous commit might
-            result in some of these changes being lost. Do you want to continue
-            anyway?
+            {tr(
+              'You have changes in progress. Resetting to a previous commit might result in some of these changes being lost. Do you want to continue anyway?'
+            )}
           </Row>
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup destructive={true} okButtonText="Continue" />
+          <OkCancelButtonGroup
+            destructive={true}
+            okButtonText={tr('Continue')}
+          />
         </DialogFooter>
       </Dialog>
     )

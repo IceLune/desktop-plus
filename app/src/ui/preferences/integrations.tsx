@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { DialogContent } from '../dialog'
 import { LinkButton } from '../lib/link-button'
@@ -237,7 +238,7 @@ export class Integrations extends React.Component<
 
     return (
       <Select
-        aria-label="External editor"
+        aria-label={tr('External editor')}
         value={
           this.state.useSystemDefaultProgram
             ? SystemDefaultProgramValue
@@ -257,11 +258,13 @@ export class Integrations extends React.Component<
           value={SystemDefaultProgramValue}
         >
           {__DARWIN__
-            ? 'Use System Default Program'
-            : 'Use system default program'}
+            ? tr('Use System Default Program')
+            : tr('Use system default program')}
         </option>
         <option key={CustomIntegrationValue} value={CustomIntegrationValue}>
-          {__DARWIN__ ? 'Configure Custom Editor…' : 'Configure custom editor…'}
+          {__DARWIN__
+            ? tr('Configure Custom Editor…')
+            : tr('Configure custom editor…')}
         </option>
       </Select>
     )
@@ -277,9 +280,10 @@ export class Integrations extends React.Component<
       <Row>
         <div className="no-options-found">
           <span>
-            No other editors found.{' '}
+            {tr('No other editors found.')}{' '}
             <LinkButton uri={suggestedExternalEditor.url}>
-              Install {suggestedExternalEditor.name}?
+              {tr('Install ')}
+              {suggestedExternalEditor.name}?
             </LinkButton>
           </span>
         </div>
@@ -330,7 +334,7 @@ export class Integrations extends React.Component<
 
     return (
       <Select
-        aria-label="Shell"
+        aria-label={tr('Shell')}
         value={useCustomShell ? CustomIntegrationValue : selectedShell}
         onChange={this.onSelectedShellChanged}
       >
@@ -340,7 +344,9 @@ export class Integrations extends React.Component<
           </option>
         ))}
         <option key={CustomIntegrationValue} value={CustomIntegrationValue}>
-          {__DARWIN__ ? 'Configure Custom Shell…' : 'Configure custom shell…'}
+          {__DARWIN__
+            ? tr('Configure Custom Shell…')
+            : tr('Configure custom shell…')}
         </option>
       </Select>
     )
@@ -390,7 +396,7 @@ export class Integrations extends React.Component<
 
   private onChooseCopilotAppPath = async () => {
     const path = await showOpenDialog({
-      title: 'Choose GitHub Copilot',
+      title: tr('Choose GitHub Copilot'),
       properties: __DARWIN__ ? ['openFile', 'openDirectory'] : ['openFile'],
       filters: [
         { name: 'GitHub Copilot', extensions: [__DARWIN__ ? 'app' : 'exe'] },
@@ -413,9 +419,9 @@ export class Integrations extends React.Component<
           <h2>GitHub Copilot</h2>
         </legend>
         <p>
-          Experience agent-driven development built natively on GitHub.{' '}
+          {tr('Experience agent-driven development built natively on GitHub.')}{' '}
           <LinkButton uri={copilotAppMarketingUrl}>
-            Learn more about GitHub Copilot
+            {tr('Learn more about GitHub Copilot')}
           </LinkButton>
           .
         </p>
@@ -423,12 +429,12 @@ export class Integrations extends React.Component<
           <div className="custom-integration-form-container">
             <div className="custom-integration-form-path-container">
               <TextBox
-                label="App location"
+                label={tr('App location')}
                 value={this.state.copilotAppPath}
                 placeholder={
                   __DARWIN__
-                    ? 'path to GitHub Copilot.app'
-                    : 'path to github.exe'
+                    ? tr('path to GitHub Copilot.app')
+                    : tr('path to github.exe')
                 }
                 onValueChanged={this.onCopilotAppPathChanged}
                 ariaDescribedBy={
@@ -437,7 +443,9 @@ export class Integrations extends React.Component<
                     : 'copilot-app-path-error'
                 }
               />
-              <Button onClick={this.onChooseCopilotAppPath}>Choose…</Button>
+              <Button onClick={this.onChooseCopilotAppPath}>
+                {tr('Choose…')}
+              </Button>
             </div>
             {this.props.copilotAppPathError !== undefined && (
               <div className="custom-integration-form-error">
@@ -502,14 +510,18 @@ export class Integrations extends React.Component<
   private renderCopyPathNormalization() {
     return (
       <Select
-        label="Normalize copied paths"
+        label={tr('Normalize copied paths')}
         value={this.state.copyPathNormalization}
         onChange={this.onCopyPathNormalizationChanged}
       >
-        <option value={CopyPathNormalization.None}>{"Don't normalize"}</option>
-        <option value={CopyPathNormalization.Unix}>Convert to UNIX (/)</option>
+        <option value={CopyPathNormalization.None}>
+          {tr("Don't normalize")}
+        </option>
+        <option value={CopyPathNormalization.Unix}>
+          {tr('Convert to UNIX (/)')}
+        </option>
         <option value={CopyPathNormalization.Windows}>
-          Convert to Windows (\)
+          {tr('Convert to Windows (\\)')}
         </option>
       </Select>
     )
@@ -520,7 +532,9 @@ export class Integrations extends React.Component<
       <DialogContent>
         <fieldset className="advanced-section">
           <legend>
-            <h2>{__DARWIN__ ? 'External Editor' : 'External editor'}</h2>
+            <h2>
+              {__DARWIN__ ? tr('External Editor') : tr('External editor')}
+            </h2>
           </legend>
           <Row>{this.renderExternalEditor()}</Row>
           {this.state.useCustomEditor && this.renderCustomExternalEditor()}
@@ -528,7 +542,7 @@ export class Integrations extends React.Component<
         </fieldset>
         <fieldset className="advanced-section">
           <legend>
-            <h2>Shell</h2>
+            <h2>{tr('Shell')}</h2>
           </legend>
           <Row>{this.renderSelectedShell()}</Row>
           {this.state.useCustomShell && this.renderCustomShell()}
@@ -536,13 +550,13 @@ export class Integrations extends React.Component<
         {this.renderCopilotApp()}
         <fieldset className="advanced-section">
           <legend>
-            <h2>Generate branch name presets</h2>
+            <h2>{tr('Generate branch name presets')}</h2>
           </legend>
           {this.renderBranchPresetScript()}
           <p>
-            This script will be run to generate suggested branch names.
+            {tr('This script will be run to generate suggested branch names.')}
             <LinkButton uri={BranchPresetScriptDocumentationUrl}>
-              Click here to learn more.
+              {tr('Click here to learn more.')}
             </LinkButton>
           </p>
         </fieldset>

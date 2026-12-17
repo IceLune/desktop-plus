@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import * as React from 'react'
 import classNames from 'classnames'
 import {
@@ -234,7 +235,7 @@ export class AuthorInput extends React.Component<
         </div>
         <div className="shadow-input" ref={this.shadowInputRef} />
         <label id="author-input-label" className="label" htmlFor="author-input">
-          Co-Authors&nbsp;
+          {tr('Co-Authors&nbsp;')}
         </label>
         {this.renderAuthors()}
         <AutocompletingInput<UserHit>
@@ -363,7 +364,7 @@ export class AuthorInput extends React.Component<
       }
     }
 
-    let actionDescription = `Removed ${authorToRemove.username}`
+    let actionDescription = tr('Removed {0}', authorToRemove.username)
     if (isKnownAuthor(authorToRemove)) {
       actionDescription += ` (${authorToRemove.name})`
     }
@@ -485,7 +486,7 @@ export class AuthorInput extends React.Component<
     const newAuthors = [...this.authorsForUpdate, authorToAdd]
     this.emitAuthorsUpdated(newAuthors)
 
-    let actionDescription = `Added ${authorToAdd.username}`
+    let actionDescription = tr('Added {0}', authorToAdd.username)
     if (!isKnownAuthor(authorToAdd)) {
       this.attemptUnknownAuthorSearch(authorToAdd)
     } else {
@@ -566,7 +567,7 @@ export class AuthorInput extends React.Component<
     )
     if (failed !== undefined) {
       this.setState({
-        lastActionDescription: `Error: user ${failed.username} not found`,
+        lastActionDescription: tr('Error: user {0} not found', failed.username),
       })
     }
   }

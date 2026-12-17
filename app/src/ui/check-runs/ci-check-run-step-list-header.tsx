@@ -1,3 +1,5 @@
+import { LanguageContext } from '../lib/language-context'
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
@@ -18,6 +20,8 @@ interface ICICheckRunStepListHeaderProps {
 
 /** The CI check no step view. */
 export class CICheckRunStepListHeader extends React.PureComponent<ICICheckRunStepListHeaderProps> {
+  public static contextType = LanguageContext
+
   private onRerunJob = () => {
     const { onRerunJob, checkRun } = this.props
     onRerunJob?.(checkRun)
@@ -30,7 +34,7 @@ export class CICheckRunStepListHeader extends React.PureComponent<ICICheckRunSte
       return null
     }
 
-    const tooltip = `Re-run ${checkRun.name}`
+    const tooltip = tr('Re-run {0}', checkRun.name)
     return (
       <Button
         className="job-rerun"
@@ -50,7 +54,7 @@ export class CICheckRunStepListHeader extends React.PureComponent<ICICheckRunSte
       return null
     }
 
-    const label = `View ${checkRun.name} on GitHub`
+    const label = tr('View {0} on GitHub', checkRun.name)
     return (
       <Button
         role="link"

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as Path from 'path'
 
 import * as fsAdmin from 'fs-admin'
@@ -42,7 +43,10 @@ function removeExistingSymlink(asAdmin: boolean) {
       if (error !== null) {
         reject(
           new Error(
-            `Failed to remove file at ${InstalledCLIPath}. Authorization of Desktop Plus Helper is required.`
+            tr(
+              'Failed to remove file at {0}. Authorization of Desktop Plus Helper is required.',
+              InstalledCLIPath
+            )
           )
         )
         return
@@ -65,7 +69,10 @@ function createDirectories(asAdmin: boolean) {
       if (error !== null) {
         reject(
           new Error(
-            `Failed to create intermediate directories to ${InstalledCLIPath}`
+            tr(
+              'Failed to create intermediate directories to {0}',
+              InstalledCLIPath
+            )
           )
         )
         return
@@ -85,7 +92,9 @@ function createNewSymlink(asAdmin: boolean) {
     fsAdmin.symlink(PackagedPath, InstalledCLIPath, error => {
       if (error !== null) {
         reject(
-          new Error(`Failed to symlink ${PackagedPath} to ${InstalledCLIPath}`)
+          new Error(
+            tr('Failed to symlink {0} to {1}', PackagedPath, InstalledCLIPath)
+          )
         )
         return
       }

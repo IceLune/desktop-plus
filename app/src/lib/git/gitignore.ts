@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import * as Path from 'path'
 import * as FS from 'fs'
 import { Repository } from '../../models/repository'
@@ -5,11 +6,11 @@ import { getConfigValue } from './config'
 import { lstat, open, type FileHandle } from 'fs/promises'
 import { isErrnoException } from '../errno-exception'
 
-const symbolicLinkErrorMessage =
-  'Cannot use a symbolic link as the root .gitignore file'
+const symbolicLinkErrorMessage = () =>
+  tr('Cannot use a symbolic link as the root .gitignore file')
 
 function createSymbolicLinkError(): Error {
-  return new Error(symbolicLinkErrorMessage)
+  return new Error(symbolicLinkErrorMessage())
 }
 
 async function ensureGitIgnoreIsNotSymbolicLink(

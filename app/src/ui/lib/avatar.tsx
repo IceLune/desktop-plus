@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { IAvatarUser } from '../../models/avatar'
 import { Octicon, OcticonSymbolVariant } from '../octicons'
@@ -352,7 +353,7 @@ export class Avatar extends React.Component<IAvatarProps, IAvatarState> {
       )
     }
 
-    return user?.email ?? 'Unknown user'
+    return user?.email ?? tr('Unknown user')
   }
 
   private onImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -390,8 +391,8 @@ export class Avatar extends React.Component<IAvatarProps, IAvatarState> {
   private renderAvatar = () => {
     const { imageError, user } = this.state
     const alt = user
-      ? `Avatar for ${user.name || user.email}`
-      : `Avatar for unknown user`
+      ? tr('Avatar for {0}', user.name || user.email)
+      : tr('Avatar for unknown user')
     const now = Date.now()
     const src = this.state.candidates.find(c => {
       const lastFailed = FailingAvatars.get(c)

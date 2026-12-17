@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import React from 'react'
 import { CherryPickConflictState } from '../../lib/app-state'
 import { Branch } from '../../models/branch'
@@ -62,7 +63,7 @@ export abstract class CherryPick extends BaseMultiCommitOperation {
   }
 
   protected onConflictsDialogDismissed = () => {
-    this.onInvokeConflictsDialogDismissed('cherry-picking onto')
+    this.onInvokeConflictsDialogDismissed(tr('cherry-picking onto'))
   }
 
   protected renderChooseBranch = (): JSX.Element | null => {
@@ -124,12 +125,12 @@ export abstract class CherryPick extends BaseMultiCommitOperation {
     } = step
 
     const okButtonText = __DARWIN__
-      ? 'Create Branch and Cherry-pick'
-      : 'Create branch and cherry-pick'
+      ? tr('Create Branch and Cherry-pick')
+      : tr('Create branch and cherry-pick')
 
     const headerText = __DARWIN__
-      ? 'Cherry-pick to New Branch'
-      : 'Cherry-pick to new branch'
+      ? tr('Cherry-pick to New Branch')
+      : tr('Cherry-pick to new branch')
 
     return (
       <CreateBranch

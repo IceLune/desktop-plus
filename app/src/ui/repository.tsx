@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import * as React from 'react'
 import { Repository } from '../models/repository'
 import { Commit, CommitOneLine } from '../models/commit'
@@ -255,17 +256,17 @@ export class RepositoryView extends React.Component<
     return (
       <TabBar selectedIndex={selectedTab} onTabClicked={this.onTabClicked}>
         <span className="with-indicator" id="changes-tab">
-          <span>Changes</span>
+          <span>{tr('Changes')}</span>
           {this.renderChangesBadge()}
         </span>
 
         <div className="with-indicator" id="history-tab">
-          <span>History</span>
+          <span>{tr('History')}</span>
         </div>
 
         {this.props.showCompareTab && (
           <div className="with-indicator" id="compare-tab">
-            <span>Compare</span>
+            <span>{tr('Compare')}</span>
           </div>
         )}
       </TabBar>
@@ -593,7 +594,7 @@ export class RepositoryView extends React.Component<
           minimumWidth={this.props.sidebarWidth.min}
           onReset={this.handleSidebarWidthReset}
           onResize={this.handleSidebarResize}
-          description="Repository sidebar"
+          description={tr('Repository sidebar')}
         >
           {this.renderTabs()}
           {this.renderSidebarContents()}

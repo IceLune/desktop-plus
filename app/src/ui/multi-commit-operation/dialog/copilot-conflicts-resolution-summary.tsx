@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import * as React from 'react'
 
 import { assertNever } from '../../../lib/fatal-error'
@@ -37,31 +38,42 @@ function getOperationPhrase(
     case MultiCommitOperationKind.Merge:
       return (
         <span>
-          Merging <Ref>{theirLabel}</Ref> into <Ref>{ourLabel}</Ref>
+          {tr('Merging ')}
+          <Ref>{theirLabel}</Ref>
+          {tr(' into ')}
+          <Ref>{ourLabel}</Ref>
         </span>
       )
     case MultiCommitOperationKind.Rebase:
       return (
         <span>
-          Rebasing <Ref>{ourLabel}</Ref> onto <Ref>{theirLabel}</Ref>
+          {tr('Rebasing ')}
+          <Ref>{ourLabel}</Ref>
+          {tr(' onto ')}
+          <Ref>{theirLabel}</Ref>
         </span>
       )
     case MultiCommitOperationKind.CherryPick:
       return (
         <span>
-          Cherry-picking from <Ref>{theirLabel}</Ref> into <Ref>{ourLabel}</Ref>
+          {tr('Cherry-picking from ')}
+          <Ref>{theirLabel}</Ref>
+          {tr(' into ')}
+          <Ref>{ourLabel}</Ref>
         </span>
       )
     case MultiCommitOperationKind.Squash:
       return (
         <span>
-          Squashing into <Ref>{ourLabel}</Ref>
+          {tr('Squashing into ')}
+          <Ref>{ourLabel}</Ref>
         </span>
       )
     case MultiCommitOperationKind.Reorder:
       return (
         <span>
-          Reordering <Ref>{ourLabel}</Ref>
+          {tr('Reordering ')}
+          <Ref>{ourLabel}</Ref>
         </span>
       )
     default:
@@ -124,7 +136,7 @@ export class CopilotConflictsResolutionSummary extends React.Component<ICopilotC
             className="copilot-conflicts-summary-copilot-icon"
           />
           <span className="copilot-conflicts-summary-theme-label">
-            Resolution summary
+            {tr('Resolution summary')}
           </span>
         </h2>
         <div className="copilot-conflicts-summary-body">
@@ -150,7 +162,7 @@ export class CopilotConflictsResolutionSummary extends React.Component<ICopilotC
           repository={this.props.gitHubRepository ?? undefined}
           onMarkdownLinkClicked={this.props.onMarkdownLinkClicked}
           underlineLinks={true}
-          title="Copilot conflict resolution summary"
+          title={tr('Copilot conflict resolution summary')}
           customCSS={summaryMarkdownCSS}
         />
       </div>
@@ -165,7 +177,9 @@ export class CopilotConflictsResolutionSummary extends React.Component<ICopilotC
 
     return (
       <div className="copilot-conflicts-summary-references">
-        <h3 className="copilot-conflicts-summary-references-title">Context</h3>
+        <h3 className="copilot-conflicts-summary-references-title">
+          {tr('Context')}
+        </h3>
         <ul className="copilot-conflicts-summary-reference-list">
           {references.map((ref, i) => (
             <li
@@ -252,13 +266,13 @@ function renderReference(
           <span className="copilot-conflicts-summary-reference-commit-ref">
             <span className="ref selectable">{ref.commit.shortSha}</span>
             <CopyButton
-              ariaLabel="Copy the full SHA"
+              ariaLabel={tr('Copy the full SHA')}
               copyContent={ref.commit.sha}
             />
           </span>
           {!ref.commit.isOnRemote && (
             <span className="copilot-conflicts-summary-reference-tag">
-              local only
+              {tr('local only')}
             </span>
           )}
         </>

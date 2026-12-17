@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
@@ -44,7 +45,7 @@ export class PushProtectionErrorLocation extends React.Component<
             {location.commitSha.substring(0, 7)}
           </span>
           <CopyButton
-            ariaLabel="Copy the full SHA"
+            ariaLabel={tr('Copy the full SHA')}
             copyContent={location.commitSha}
           />
         </span>
@@ -54,7 +55,8 @@ export class PushProtectionErrorLocation extends React.Component<
               path={location.path}
               availableWidth={isFirst ? 200 : 275}
             />
-            at line {location.lineNumber}
+            {tr('at line ')}
+            {location.lineNumber}
           </span>
         </span>
       </span>
@@ -67,8 +69,8 @@ export class PushProtectionErrorLocation extends React.Component<
     const firstLocation = secret.locations.at(0)
     const showMoreLocationsToggle = secret.locations.length > 1
     const toggleText = showMoreLocations
-      ? 'Show Less Locations'
-      : 'Show More locations'
+      ? tr('Show Less Locations')
+      : tr('Show More locations')
     if (firstLocation === undefined) {
       return null
     }

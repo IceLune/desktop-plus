@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { assertNever } from '../../lib/fatal-error'
 import { ComputedAction } from '../../models/computed-action'
@@ -24,33 +25,35 @@ export class PullRequestMergeStatus extends React.Component<IPullRequestMergeSta
       case ComputedAction.Loading:
         return (
           <span className="pr-merge-status-loading">
-            <strong>Checking mergeability&hellip;</strong> Don’t worry, you can
-            still create the pull request.
+            <strong>{tr('Checking mergeability&hellip;')}</strong>
+            {tr(' Don’t worry, you can still create the pull request.')}
           </span>
         )
       case ComputedAction.Invalid:
         return (
           <span className="pr-merge-status-invalid">
-            <strong>Error checking merge status.</strong> Unable to merge
-            unrelated histories in this repository
+            <strong>{tr('Error checking merge status.')}</strong>
+            {tr(' Unable to merge unrelated histories in this repository')}
           </span>
         )
       case ComputedAction.Clean:
         return (
           <span className="pr-merge-status-clean">
             <strong>
-              <Octicon symbol={octicons.check} /> Able to merge.
+              <Octicon symbol={octicons.check} />
+              {tr(' Able to merge.')}
             </strong>{' '}
-            These branches can be automatically merged.
+            {tr('These branches can be automatically merged.')}
           </span>
         )
       case ComputedAction.Conflicts:
         return (
           <span className="pr-merge-status-conflicts">
             <strong>
-              <Octicon symbol={octicons.x} /> Can't automatically merge.
+              <Octicon symbol={octicons.x} />
+              {tr(" Can't automatically merge.")}
             </strong>{' '}
-            Don’t worry, you can still create the pull request.
+            {tr('Don’t worry, you can still create the pull request.')}
           </span>
         )
       default:

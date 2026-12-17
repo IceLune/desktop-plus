@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import {
   IMenu,
@@ -166,7 +167,7 @@ export class AppMenuBar extends React.Component<
         id="app-menu-bar"
         ref={this.onMenuBarRef}
         role="menubar"
-        aria-label="Application menu"
+        aria-label={tr('Application menu')}
       >
         {this.state.menuItems.map(this.renderMenuItem, this)}
       </div>

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { assertNever } from '../../lib/fatal-error'
 import { sendNonFatalException } from '../../lib/helpers/non-fatal-exception'
@@ -254,7 +255,7 @@ export abstract class BaseMultiCommitOperation extends React.Component<IMultiCom
           <ProgressDialog
             progress={state.progress}
             emoji={emoji}
-            operation={state.operationDetail.kind}
+            operation={tr(state.operationDetail.kind)}
           />
         )
       case MultiCommitOperationStepKind.ShowConflicts: {
@@ -272,10 +273,10 @@ export abstract class BaseMultiCommitOperation extends React.Component<IMultiCom
         const { manualResolutions, ourBranch, theirBranch } = step.conflictState
 
         const operation = __DARWIN__
-          ? operationDetail.kind
-          : operationDetail.kind.toLowerCase()
-        const submit = `Continue ${operation}`
-        const abort = `Abort ${operation}`
+          ? tr(operationDetail.kind)
+          : tr(operationDetail.kind).toLowerCase()
+        const submit = tr('Continue {0}', operation)
+        const abort = tr('Abort {0}', operation)
 
         return (
           <ConflictsDialog
@@ -291,7 +292,10 @@ export abstract class BaseMultiCommitOperation extends React.Component<IMultiCom
             ourBranch={ourBranch}
             theirBranch={theirBranch}
             manualResolutions={manualResolutions}
-            headerTitle={`Resolve conflicts before ${operationDetail.kind}`}
+            headerTitle={tr(
+              'Resolve conflicts before {0}',
+              tr(operationDetail.kind)
+            )}
             submitButton={submit}
             abortButton={abort}
             onSubmit={this.onContinueAfterConflicts}
@@ -311,7 +315,7 @@ export abstract class BaseMultiCommitOperation extends React.Component<IMultiCom
       case MultiCommitOperationStepKind.ConfirmAbort:
         return (
           <ConfirmAbortDialog
-            operation={this.props.state.operationDetail.kind}
+            operation={tr(this.props.state.operationDetail.kind)}
             onConfirmAbort={this.onAbort}
             onReturnToConflicts={this.moveToConflictState}
           />
@@ -320,7 +324,7 @@ export abstract class BaseMultiCommitOperation extends React.Component<IMultiCom
         const { dispatcher, askForConfirmationOnForcePush } = this.props
         return (
           <WarnForcePushDialog
-            operation={state.operationDetail.kind}
+            operation={tr(state.operationDetail.kind)}
             dispatcher={dispatcher}
             askForConfirmationOnForcePush={askForConfirmationOnForcePush}
             onBegin={this.onBeginOperation}

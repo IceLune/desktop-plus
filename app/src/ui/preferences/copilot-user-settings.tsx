@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import {
   encodeModelKey,
@@ -97,16 +98,16 @@ export class CopilotUserSettings extends React.Component<ICopilotUserSettingsPro
     const { copilotModels, byokProviders } = this.props
 
     if (copilotModels === null) {
-      return <p>Loading available models…</p>
+      return <p>{tr('Loading available models…')}</p>
     }
 
     if (!hasCopilotModelPickerItems(copilotModels, byokProviders)) {
       return (
         <>
-          <p>No Copilot models available.</p>
+          <p>{tr('No Copilot models available.')}</p>
           {this.props.showBYOKSettings && (
             <LinkButton onClick={this.props.onConfigureCustomProviders}>
-              Configure custom providers…
+              {tr('Configure custom providers…')}
             </LinkButton>
           )}
         </>
@@ -117,9 +118,9 @@ export class CopilotUserSettings extends React.Component<ICopilotUserSettingsPro
       <>
         <Row className="copilot-feature-hint">
           <p>
-            Tailor how Copilot behaves by using{' '}
+            {tr('Tailor how Copilot behaves by using')}{' '}
             <LinkButton uri="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions">
-              custom instructions
+              {tr('custom instructions')}
             </LinkButton>
             .
           </p>
@@ -129,14 +130,14 @@ export class CopilotUserSettings extends React.Component<ICopilotUserSettingsPro
             copilotModels,
             'commit-message-generation',
             __DARWIN__
-              ? 'Commit Message Generation'
-              : 'Commit message generation',
+              ? tr('Commit Message Generation')
+              : tr('Commit message generation'),
             this.onCommitMessageModelChanged,
             350
           )}
           <p className="settings-description">
             <LinkButton uri="https://docs.github.com/en/desktop/making-changes-in-a-branch/committing-and-reviewing-changes-to-your-project-in-github-desktop#write-a-commit-message-and-push-your-changes">
-              Learn more about generating commit messages.
+              {tr('Learn more about generating commit messages.')}
             </LinkButton>
           </p>
         </div>
@@ -145,7 +146,7 @@ export class CopilotUserSettings extends React.Component<ICopilotUserSettingsPro
             {this.renderFeatureModelPicker(
               copilotModels,
               'assisted-commit',
-              __DARWIN__ ? 'Assisted Commits' : 'Assisted commits',
+              __DARWIN__ ? tr('Assisted Commits') : tr('Assisted commits'),
               this.onAssistedCommitModelChanged,
               280
             )}
@@ -155,18 +156,18 @@ export class CopilotUserSettings extends React.Component<ICopilotUserSettingsPro
           {this.renderFeatureModelPicker(
             copilotModels,
             'conflict-resolution',
-            __DARWIN__ ? 'Conflict Resolution' : 'Conflict resolution',
+            __DARWIN__ ? tr('Conflict Resolution') : tr('Conflict resolution'),
             this.onConflictResolutionModelChanged,
             280
           )}
           <p className="settings-description">
-            Model changes apply to future conflict resolutions.
+            {tr('Model changes apply to future conflict resolutions.')}
           </p>
           <Checkbox
             label={
               __DARWIN__
-                ? 'Always Use Copilot When Conflicts Are Detected'
-                : 'Always use Copilot when conflicts are detected'
+                ? tr('Always Use Copilot When Conflicts Are Detected')
+                : tr('Always use Copilot when conflicts are detected')
             }
             value={
               this.props.alwaysUseCopilotForConflictResolution
@@ -271,7 +272,7 @@ export class CopilotUserSettings extends React.Component<ICopilotUserSettingsPro
       // This should not happen because we check for this case earlier, but let's
       // make that assumption explicit and crash if it is violated rather than
       // returning null.
-      throw new Error('No models available')
+      throw new Error(tr('No models available'))
     }
 
     const preferredCopilotModel = copilotModels.find(
@@ -293,7 +294,7 @@ export class CopilotUserSettings extends React.Component<ICopilotUserSettingsPro
 
     if (firstProvider === undefined) {
       // This should not happen because we check for selectable models earlier.
-      throw new Error('No models available')
+      throw new Error(tr('No models available'))
     }
 
     const firstByokModel = firstProvider.models[0]

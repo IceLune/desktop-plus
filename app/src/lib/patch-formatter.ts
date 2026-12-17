@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { assertNever } from '../lib/fatal-error'
 import { WorkingDirectoryFileChange, AppFileStatusKind } from '../models/status'
 import {
@@ -223,7 +224,7 @@ export function formatPatch(
   // place. Someone gave us a faulty diff and/or faulty selection state.
   if (!patch.length) {
     log.debug(`formatPatch: empty path for ${file.path}`)
-    throw new Error(`Could not generate a patch, no changes`)
+    throw new Error(tr('Could not generate a patch, no changes'))
   }
 
   patch = formatPatchHeaderForFile(file) + patch

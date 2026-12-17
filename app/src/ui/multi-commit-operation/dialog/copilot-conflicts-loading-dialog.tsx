@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../../dialog'
 import { DialogHeader } from '../../dialog/header'
@@ -91,8 +92,12 @@ type LoadingTheme = 'gathering' | 'analyzing'
 
 /** User-facing label for each theme. */
 const ThemeLabels: Record<LoadingTheme, string> = {
-  gathering: 'Gathering context…',
-  analyzing: 'Analyzing conflicts…',
+  get gathering() {
+    return tr('Gathering context…')
+  },
+  get analyzing() {
+    return tr('Analyzing conflicts…')
+  },
 }
 
 /** Pick a random dwell duration in [MinDwellSeconds, MaxDwellSeconds]. */
@@ -113,12 +118,12 @@ function buildGatheringPool(
 ): ReadonlyArray<string> {
   const fileNames = filePaths.map(p => p.split('/').pop() ?? p)
   const pool: string[] = [
-    'Reviewing the changes from each side',
-    'Reading recent commit history',
-    'Looking for related context',
+    tr('Reviewing the changes from each side'),
+    tr('Reading recent commit history'),
+    tr('Looking for related context'),
   ]
   for (const name of fileNames.slice(0, 4)) {
-    pool.push(`Reading ${name}`)
+    pool.push(tr('Reading {0}', name))
   }
   return pool
 }
@@ -132,14 +137,14 @@ function buildAnalyzingPool(
 ): ReadonlyArray<string> {
   const fileNames = filePaths.map(p => p.split('/').pop() ?? p)
   const pool: string[] = [
-    'Cross-referencing related files',
-    'Considering both sides of each conflict',
+    tr('Cross-referencing related files'),
+    tr('Considering both sides of each conflict'),
   ]
   for (const name of fileNames.slice(0, 6)) {
-    pool.push(`Analyzing ${name}`)
+    pool.push(tr('Analyzing {0}', name))
   }
   if (fileNames.length > 6) {
-    pool.push(`…and ${fileNames.length - 6} more`)
+    pool.push(tr('…and {0} more', fileNames.length - 6))
   }
   return pool
 }
@@ -419,7 +424,10 @@ export class CopilotConflictsLoadingDialog extends React.Component<
         onDismissed={this.props.onDismissed}
       >
         <DialogHeader
-          title={`Resolving conflicts for ${operationKind.toLowerCase()}`}
+          title={tr(
+            'Resolving conflicts for {0}',
+            tr(operationKind).toLowerCase()
+          )}
           titleId={CopilotConflictsLoadingDialogId}
           showCloseButton={true}
           onCloseButtonClick={this.props.onDismissed}
@@ -468,10 +476,11 @@ export class CopilotConflictsLoadingDialog extends React.Component<
                 className="copilot-conflicts-loading-stop-icon"
                 symbol={octicons.squareFill}
               />
-              Stop
+              {tr('Stop')}
             </Button>
             <Button onClick={this.props.onAbort}>
-              Abort {operationKind.toLowerCase()}
+              {tr('Abort ')}
+              {tr(operationKind).toLowerCase()}
             </Button>
           </div>
         </DialogFooter>

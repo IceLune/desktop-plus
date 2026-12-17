@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { PullRequest } from '../../models/pull-request'
@@ -117,7 +118,8 @@ export abstract class PullRequestCommentLike extends React.Component<IPullReques
             <LinkButton uri={user.html_url} className="author">
               {user.login}
             </LinkButton>{' '}
-            {eventVerb} your pull request{' '}
+            {eventVerb}
+            {tr(' your pull request')}{' '}
             <LinkButton uri={externalURL} className="submission-date">
               {relativeReviewDate}
             </LinkButton>
@@ -176,7 +178,7 @@ export abstract class PullRequestCommentLike extends React.Component<IPullReques
         onMarkdownLinkClicked={this.onMarkdownLinkClicked}
         markdownContext={'PullRequestComment'}
         underlineLinks={this.props.underlineLinks}
-        title="Pull request markdown comment"
+        title={tr('Pull request markdown comment')}
       />
     )
   }

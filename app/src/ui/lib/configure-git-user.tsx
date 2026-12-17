@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Commit } from '../../models/commit'
 import { lookupPreferredEmail } from '../../lib/email'
@@ -175,7 +176,7 @@ export class ConfigureGitUser extends React.Component<
     const dummyCommit = new Commit(
       name,
       name.slice(0, 7),
-      'Fix all the things',
+      tr('Fix all the things'),
       '',
       author,
       author,
@@ -187,7 +188,7 @@ export class ConfigureGitUser extends React.Component<
 
     return (
       <div id="commit-list" className="commit-list-example">
-        <div className="header">Example commit</div>
+        <div className="header">{tr('Example commit')}</div>
 
         <CommitListItem
           commit={dummyCommit}
@@ -215,14 +216,14 @@ export class ConfigureGitUser extends React.Component<
     return (
       <div>
         <RadioButton
-          label={`Use my ${accountType} account name and email address`}
+          label={tr('Use my {0} account name and email address', accountType)}
           checked={this.state.useGitHubAuthorInfo}
           onSelected={this.onUseGitHubInfoSelected}
           value="github-account"
           autoFocus={true}
         />
         <RadioButton
-          label="Configure manually"
+          label={tr('Configure manually')}
           checked={!this.state.useGitHubAuthorInfo}
           onSelected={this.onUseGitConfigInfoSelected}
           value="git-config"
@@ -258,7 +259,7 @@ export class ConfigureGitUser extends React.Component<
     return (
       <>
         <Select
-          label="Email"
+          label={tr('Email')}
           value={this.state.gitHubEmail}
           onChange={this.onSelectedGitHubEmailChange}
         >
@@ -277,7 +278,7 @@ export class ConfigureGitUser extends React.Component<
       <>
         <TextBox
           type="email"
-          label="Email"
+          label={tr('Email')}
           placeholder="your-email@example.com"
           value={this.state.manualEmail}
           onValueChanged={this.onEmailChange}
@@ -298,8 +299,8 @@ export class ConfigureGitUser extends React.Component<
       <Form className="sign-in-form" onSubmit={this.save}>
         <div className="sign-in-form-inputs">
           <TextBox
-            label="Name"
-            placeholder="Your Name"
+            label={tr('Name')}
+            placeholder={tr('Your Name')}
             onValueChanged={this.onNameChange}
             value={
               this.state.useGitHubAuthorInfo
@@ -315,7 +316,7 @@ export class ConfigureGitUser extends React.Component<
             : this.renderGitConfigForm()}
         </div>
         <Row>
-          <Button type="submit">{this.props.saveLabel || 'Save'}</Button>
+          <Button type="submit">{this.props.saveLabel || tr('Save')}</Button>
           {this.props.children}
         </Row>
       </Form>

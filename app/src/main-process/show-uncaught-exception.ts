@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { app, dialog } from 'electron'
 import { setCrashMenu } from './menu'
 import { formatError } from '../lib/logging/format-error'
@@ -26,13 +27,18 @@ export function showUncaughtException(isLaunchError: boolean, error: Error) {
   window.onFailedToLoad(async () => {
     await dialog.showMessageBox({
       type: 'error',
-      title: __DARWIN__ ? `Unrecoverable Error` : 'Unrecoverable error',
+      title: __DARWIN__ ? tr('Unrecoverable Error') : tr('Unrecoverable error'),
       message:
-        `Desktop Plus has encountered an unrecoverable error and will need to restart.\n\n` +
-        `This has been reported to the team, but if you encounter this repeatedly please report ` +
-        `this issue to the Desktop Plus issue tracker.\n\n${
+        tr(
+          'Desktop Plus has encountered an unrecoverable error and will need to restart.\n\n'
+        ) +
+        tr(
+          'This has been reported to the team, but if you encounter this repeatedly please report '
+        ) +
+        tr(
+          'this issue to the Desktop Plus issue tracker.\n\n{0}',
           error.stack || error.message
-        }`,
+        ),
     })
 
     if (!__DEV__) {

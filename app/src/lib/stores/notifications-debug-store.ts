@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { shortenSHA } from '../../models/commit'
 import { PullRequest, getPullRequestCommitRef } from '../../models/pull-request'
 import {
@@ -237,8 +238,15 @@ export class NotificationsDebugStore {
       numberOfFailedChecks === 1 ? 'check was' : 'checks were'
 
     const shortSHA = shortenSHA(commitSha)
-    const title = 'Pull Request checks failed'
-    const body = `${pullRequest.title} #${pullRequest.pullRequestNumber} (${shortSHA})\n${numberOfFailedChecks} ${pluralChecks} not successful.`
+    const title = tr('Pull Request checks failed')
+    const body = tr(
+      '{0} #{1} ({2})\n{3} {4} not successful.',
+      pullRequest.title,
+      pullRequest.pullRequestNumber,
+      shortSHA,
+      numberOfFailedChecks,
+      pluralChecks
+    )
     const onClick = () => {
       dispatcher.onChecksFailedNotification(repository, pullRequest, checks)
     }

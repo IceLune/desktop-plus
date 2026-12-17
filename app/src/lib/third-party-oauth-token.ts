@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { Account } from '../models/account'
 import {
   BitbucketCloudAPIEndpoint,
@@ -195,7 +196,7 @@ async function requestThirdPartyOAuthToken(
   const deadline = new Promise<never>((_, reject) => {
     timeout = setTimeout(() => {
       controller.abort()
-      reject(new Error('The OAuth token request timed out.'))
+      reject(new Error(tr('The OAuth token request timed out.')))
     }, requestTimeout)
   })
 
@@ -232,11 +233,11 @@ async function requestThirdPartyOAuthToken(
         value = await response.json()
       } catch {
         // E.g. a proxy's page, which must not sign the user out.
-        throw new Error('The OAuth token request failed.')
+        throw new Error(tr('The OAuth token request failed.'))
       }
 
       if (response.status >= 500) {
-        throw new Error('The OAuth token request failed.')
+        throw new Error(tr('The OAuth token request failed.'))
       }
       if (isRecord(value) && 'error' in value) {
         if (
@@ -247,11 +248,11 @@ async function requestThirdPartyOAuthToken(
         ) {
           throw new OAuthRefreshRejectedError()
         }
-        throw new Error('The OAuth token request failed.')
+        throw new Error(tr('The OAuth token request failed.'))
       }
 
       if (!response.ok) {
-        throw new Error('The OAuth token request failed.')
+        throw new Error(tr('The OAuth token request failed.'))
       }
 
       return parseOAuthToken(usedTokenFields(value), issuedAt)
@@ -260,7 +261,7 @@ async function requestThirdPartyOAuthToken(
     return await Promise.race([request(), deadline])
   } catch (error) {
     if (controller.signal.aborted) {
-      throw new Error('The OAuth token request timed out.')
+      throw new Error(tr('The OAuth token request timed out.'))
     }
     if (
       error instanceof OAuthTokenResponseError ||
@@ -269,7 +270,7 @@ async function requestThirdPartyOAuthToken(
       throw error
     }
     // Fetch and JSON errors can contain credentials, URLs, or response bodies.
-    throw new Error('The OAuth token request failed.')
+    throw new Error(tr('The OAuth token request failed.'))
   } finally {
     clearTimeout(timeout)
   }

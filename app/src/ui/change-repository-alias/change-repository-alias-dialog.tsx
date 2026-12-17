@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Dispatcher } from '../dispatcher'
@@ -30,13 +31,15 @@ export class ChangeRepositoryAlias extends React.Component<
 
   public render() {
     const repository = this.props.repository
-    const verb = repository.alias === null ? 'Create' : 'Change'
+    const verb = repository.alias === null ? tr('Create') : tr('Change')
 
     return (
       <Dialog
         id="change-repository-alias"
         title={
-          __DARWIN__ ? `${verb} Repository Alias` : `${verb} repository alias`
+          __DARWIN__
+            ? tr('{0} Repository Alias', verb)
+            : tr('{0} repository alias', verb)
         }
         ariaDescribedBy="change-repository-alias-description"
         onDismissed={this.props.onDismissed}
@@ -44,18 +47,19 @@ export class ChangeRepositoryAlias extends React.Component<
       >
         <DialogContent>
           <p id="change-repository-alias-description">
-            Choose a new alias for the repository "{nameOf(repository)}".{' '}
+            {tr('Choose a new alias for the repository "')}
+            {nameOf(repository)}".{' '}
           </p>
           <p>
             <TextBox
-              ariaLabel="Alias"
+              ariaLabel={tr('Alias')}
               value={this.state.newAlias}
               onValueChanged={this.onNameChanged}
             />
           </p>
           {repository.gitHubRepository !== null && (
             <p className="description">
-              This will not affect the original repository name
+              {tr('This will not affect the original repository name')}
               {this.remoteLabel(repository)}.
             </p>
           )}
@@ -63,7 +67,9 @@ export class ChangeRepositoryAlias extends React.Component<
 
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText={__DARWIN__ ? `${verb} Alias` : `${verb} alias`}
+            okButtonText={
+              __DARWIN__ ? tr('{0} Alias', verb) : tr('{0} alias', verb)
+            }
             okButtonDisabled={this.state.newAlias.length === 0}
           />
         </DialogFooter>
@@ -79,15 +85,15 @@ export class ChangeRepositoryAlias extends React.Component<
 
     switch (gitHubRepository.type) {
       case 'github':
-        return ' on GitHub'
+        return tr(' on GitHub')
       case 'bitbucket':
-        return ' on Bitbucket'
+        return tr(' on Bitbucket')
       case 'gitlab':
-        return ' on GitLab'
+        return tr(' on GitLab')
       case 'forgejo':
-        return ` on ${getForgejoName(gitHubRepository.endpoint)}`
+        return tr(' on {0}', getForgejoName(gitHubRepository.endpoint))
       case 'gitea':
-        return ' on Gitea'
+        return tr(' on Gitea')
       default:
         assertNever(
           gitHubRepository.type,

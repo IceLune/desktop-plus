@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { git, IGitStringExecutionOptions } from './core'
 import { Repository } from '../../models/repository'
 import { Branch, BranchType } from '../../models/branch'
@@ -109,7 +110,7 @@ export async function checkoutBranch(
   progressCallback?: ProgressCallback,
   allowFileProtocol: boolean = false
 ): Promise<true> {
-  const title = `Checking out branch ${branch.name}`
+  const title = tr('Checking out branch {0}', branch.name)
   const opts = await getCheckoutOpts(
     repository,
     title,
@@ -170,7 +171,7 @@ export async function checkoutCommit(
   progressCallback?: ProgressCallback,
   allowFileProtocol: boolean = false
 ): Promise<true> {
-  const title = `Checking out ${__DARWIN__ ? 'Commit' : 'commit'}`
+  const title = tr('Checking out {0}', __DARWIN__ ? tr('Commit') : tr('commit'))
   const target = shortenSHA(commit.sha)
   const opts = await getCheckoutOpts(
     repository,

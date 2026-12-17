@@ -1,3 +1,5 @@
+import { LanguageContext } from '../lib/language-context'
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import classNames from 'classnames'
 import { Commit } from '../../models/commit'
@@ -81,6 +83,8 @@ class CommitGraphSummary extends React.PureComponent<ICommitGraphSummaryProps> {
 }
 
 export class CommitGraphCommitListItem extends React.PureComponent<ICommitGraphCommitListItemProps> {
+  public static contextType = LanguageContext
+
   public render() {
     const { commit } = this.props
     const avatarUsers = getAvatarUsersForCommit(
@@ -283,7 +287,7 @@ export class CommitGraphCommitListItem extends React.PureComponent<ICommitGraphC
     return (
       <span
         className="commitGraph-current-commit-indicator"
-        aria-label="Currently checked out commit"
+        aria-label={tr('Currently checked out commit')}
         role="img"
       />
     )
@@ -444,7 +448,7 @@ export class CommitGraphCommitListItem extends React.PureComponent<ICommitGraphC
           </div>
         ))}
         <div>
-          <div className="label">Date: </div>
+          <div className="label">{tr('Date: ')}</div>
           {absoluteDate}
         </div>
         {this.props.showUnpushedIndicator ? (
@@ -454,7 +458,9 @@ export class CommitGraphCommitListItem extends React.PureComponent<ICommitGraphC
                 <Octicon symbol={octicons.arrowUp} />
               </span>
             </div>
-            <div>{this.props.unpushedIndicatorTitle ?? 'Unpushed commit'}</div>
+            <div>
+              {this.props.unpushedIndicatorTitle ?? tr('Unpushed commit')}
+            </div>
           </div>
         ) : null}
       </div>
@@ -478,7 +484,7 @@ export class CommitGraphCommitListItem extends React.PureComponent<ICommitGraphC
       <span
         className="commitGraph-unpushed-indicator"
         role="img"
-        aria-label={this.props.unpushedIndicatorTitle ?? 'Unpushed commit'}
+        aria-label={this.props.unpushedIndicatorTitle ?? tr('Unpushed commit')}
       >
         <Octicon symbol={octicons.arrowUp} />
       </span>
@@ -498,7 +504,9 @@ function commitGraph_padTimeHour(time: string) {
 }
 
 function commitGraph_getCommitSummary(commit: Commit) {
-  return commit.summary.length === 0 ? 'Empty commit message' : commit.summary
+  return commit.summary.length === 0
+    ? tr('Empty commit message')
+    : commit.summary
 }
 
 function commitGraph_renderSummaryTokens(
@@ -545,7 +553,7 @@ function commitGraph_renderExpandedAuthor(
   user: IAvatarUser
 ): string | JSX.Element {
   if (!user) {
-    return 'Unknown user'
+    return tr('Unknown user')
   }
 
   if (user.name) {

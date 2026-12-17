@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import * as Path from 'path'
 
@@ -574,13 +575,13 @@ export class CreateRepository extends React.Component<
     return (
       <Row>
         <Select
-          label={__DARWIN__ ? 'Git Ignore' : 'Git ignore'}
+          label={__DARWIN__ ? tr('Git Ignore') : tr('Git ignore')}
           value={this.state.gitIgnore}
           onChange={this.onGitIgnoreChange}
         >
           {options.map(n => (
             <option key={n} value={n}>
-              {n}
+              {n === NoGitIgnoreValue ? tr('None') : n}
             </option>
           ))}
         </Select>
@@ -599,13 +600,13 @@ export class CreateRepository extends React.Component<
     return (
       <Row>
         <Select
-          label="License"
+          label={tr('License')}
           value={this.state.license}
           onChange={this.onLicenseChange}
         >
           {featuredLicenses.map(l => (
             <option key={l.name} value={l.name}>
-              {l.name}
+              {l === NoLicenseValue ? tr('None') : l.name}
             </option>
           ))}
           <option disabled={true}>────────────────────</option>
@@ -629,8 +630,9 @@ export class CreateRepository extends React.Component<
 
     return (
       <DialogError>
-        Directory could not be created at this path. You may not have
-        permissions to create a directory here.
+        {tr(
+          'Directory could not be created at this path. You may not have permissions to create a directory here.'
+        )}
       </DialogError>
     )
   }
@@ -647,14 +649,18 @@ export class CreateRepository extends React.Component<
         <InputError
           id="existing-repository-path-error"
           trackedUserInput={fullPath}
-          ariaLiveMessage={`The directory ${fullPath} appears to be a Git repository. Would you like to add this repository instead?`}
+          ariaLiveMessage={tr(
+            'The directory {0} appears to be a Git repository. Would you like to add this repository instead?',
+            fullPath
+          )}
         >
-          The directory <Ref>{fullPath}</Ref>appears to be a Git repository.
-          Would you like to{' '}
+          {tr('The directory ')}
+          <Ref>{fullPath}</Ref>
+          {tr('appears to be a Git repository. Would you like to')}{' '}
           <LinkButton onClick={this.onAddRepositoryClicked}>
-            add this repository
+            {tr('add this repository')}
           </LinkButton>{' '}
-          instead?
+          {tr('instead?')}
         </InputError>
       </Row>
     )
@@ -672,12 +678,16 @@ export class CreateRepository extends React.Component<
         <InputWarning
           id="path-is-subfolder-of-repository"
           trackedUserInput={fullPath}
-          ariaLiveMessage={`The directory ${fullPath} appears to be a subfolder Git repository. Did you know about submodules?`}
+          ariaLiveMessage={tr(
+            'The directory {0} appears to be a subfolder Git repository. Did you know about submodules?',
+            fullPath
+          )}
         >
-          The directory <Ref>{fullPath}</Ref>appears to be a subfolder of Git
-          repository.
+          {tr('The directory ')}
+          <Ref>{fullPath}</Ref>
+          {tr('appears to be a subfolder of Git repository.')}
           <LinkButton uri={submoduleDocsUrl}>
-            Learn about submodules.
+            {tr('Learn about submodules.')}
           </LinkButton>
         </InputWarning>
       </Row>
@@ -701,11 +711,15 @@ export class CreateRepository extends React.Component<
         <InputWarning
           id="readme-overwrite-warning"
           trackedUserInput={this.state.createWithReadme}
-          ariaLiveMessage="This directory contains a README.md file already. Checking
-          this box will result in the existing file being overwritten."
+          ariaLiveMessage={tr(
+            'This directory contains a README.md file already. Checking this box will result in the existing file being overwritten.'
+          )}
         >
-          This directory contains a <Ref>README.md</Ref> file already. Checking
-          this box will result in the existing file being overwritten.
+          {tr('This directory contains a ')}
+          <Ref>README.md</Ref>
+          {tr(
+            ' file already. Checking this box will result in the existing file being overwritten.'
+          )}
         </InputWarning>
       </Row>
     )
@@ -720,7 +734,8 @@ export class CreateRepository extends React.Component<
 
     return (
       <div id="create-repo-path-msg">
-        The repository will be created at <Ref>{fullPath}</Ref>.
+        {tr('The repository will be created at ')}
+        <Ref>{fullPath}</Ref>.
       </div>
     )
   }
@@ -757,7 +772,9 @@ export class CreateRepository extends React.Component<
       <Dialog
         id="create-repository"
         title={
-          __DARWIN__ ? 'Create a New Repository' : 'Create a new repository'
+          __DARWIN__
+            ? tr('Create a New Repository')
+            : tr('Create a new repository')
         }
         loading={this.state.creating}
         onSubmit={this.createRepository}
@@ -766,8 +783,9 @@ export class CreateRepository extends React.Component<
         {this.renderInvalidPathError()}
         {protectedDestination && (
           <DialogError>
-            Finish or cancel the assisted commit run before creating a
-            repository in this directory.
+            {tr(
+              'Finish or cancel the assisted commit run before creating a repository in this directory.'
+            )}
           </DialogError>
         )}
 
@@ -786,8 +804,8 @@ export class CreateRepository extends React.Component<
             onFullPathChanged={this.onFullPathChanged}
             onNameChanged={this.onNameChanged}
             onPathChanged={this.onPathChanged}
-            namePlaceholder="repository name"
-            pathPlaceholder="repository path"
+            namePlaceholder={tr('repository name')}
+            pathPlaceholder={tr('repository path')}
             nameAriaDescribedBy="existing-repository-path-error repo-sanitized-name-warning"
             pathAriaDescribedBy="existing-repository-path-error path-is-subfolder-of-repository"
           />
@@ -795,7 +813,7 @@ export class CreateRepository extends React.Component<
           <Row>
             <TextBox
               value={this.state.description}
-              label="Description"
+              label={tr('Description')}
               onValueChanged={this.onDescriptionChanged}
             />
           </Row>
@@ -807,7 +825,7 @@ export class CreateRepository extends React.Component<
 
           <Row>
             <Checkbox
-              label="Initialize this repository with a README"
+              label={tr('Initialize this repository with a README')}
               value={
                 this.state.createWithReadme
                   ? CheckboxValue.On
@@ -827,7 +845,7 @@ export class CreateRepository extends React.Component<
           {this.renderPathMessage()}
           <OkCancelButtonGroup
             okButtonText={
-              __DARWIN__ ? 'Create Repository' : 'Create repository'
+              __DARWIN__ ? tr('Create Repository') : tr('Create repository')
             }
             okButtonDisabled={disabled}
             okButtonAriaDescribedBy="create-repo-path-msg"

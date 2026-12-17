@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { CloningRepository } from '../../models/cloning-repository'
 import { ICloneProgress } from '../../models/progress'
 import {
@@ -41,7 +42,7 @@ export class CloningRepositoriesStore extends BaseStore {
     const repository = new CloningRepository(path, url)
     this._repositories.push(repository)
 
-    const title = `Cloning into ${path}`
+    const title = tr('Cloning into {0}', path)
 
     this.stateByID.set(repository.id, { kind: 'clone', title, value: 0 })
     this.emitUpdate()

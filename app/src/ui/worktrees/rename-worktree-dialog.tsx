@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import * as Path from 'path'
 
@@ -66,14 +67,14 @@ export class RenameWorktreeDialog extends React.Component<
     return (
       <Dialog
         id="rename-worktree"
-        title={__DARWIN__ ? 'Rename Worktree' : 'Rename worktree'}
+        title={__DARWIN__ ? tr('Rename Worktree') : tr('Rename worktree')}
         loading={this.state.renaming}
         onSubmit={this.onSubmit}
         onDismissed={this.props.onDismissed}
       >
         <DialogContent>
           <TextBox
-            label="Name"
+            label={tr('Name')}
             value={this.state.newName}
             onValueChanged={this.onNameChanged}
           />
@@ -81,7 +82,7 @@ export class RenameWorktreeDialog extends React.Component<
 
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText={`Rename ${currentName}`}
+            okButtonText={tr('Rename {0}', currentName)}
             okButtonDisabled={disabled}
           />
         </DialogFooter>

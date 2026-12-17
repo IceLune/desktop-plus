@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
@@ -41,7 +42,7 @@ export class PullBranchDeletedDialog extends React.Component<
     return (
       <Dialog
         id="pull-branch-deleted"
-        title={__DARWIN__ ? 'Unable to Pull' : 'Unable to pull'}
+        title={__DARWIN__ ? tr('Unable to Pull') : tr('Unable to pull')}
         type="error"
         role="alertdialog"
         ariaDescribedBy="pull-branch-deleted-message"
@@ -51,13 +52,16 @@ export class PullBranchDeletedDialog extends React.Component<
         <DialogContent>
           <div id="pull-branch-deleted-message">
             <p>
-              Unable to pull <Ref>{this.props.repository.name}</Ref> because the
-              remote branch for <Ref>{this.props.branchName}</Ref> does not
-              exist.
+              {tr('Unable to pull ')}
+              <Ref>{this.props.repository.name}</Ref>
+              {tr(' because the remote branch for ')}
+              <Ref>{this.props.branchName}</Ref>
+              {tr(' does not exist.')}
             </p>
             <p>
-              You can switch this repository to its default branch and pull
-              again.
+              {tr(
+                'You can switch this repository to its default branch and pull again.'
+              )}
             </p>
           </div>
 
@@ -65,7 +69,8 @@ export class PullBranchDeletedDialog extends React.Component<
             <Checkbox
               label={
                 <>
-                  Also delete branch <Ref>{this.props.branchName}</Ref>
+                  {tr('Also delete branch ')}
+                  <Ref>{this.props.branchName}</Ref>
                 </>
               }
               value={
@@ -81,11 +86,13 @@ export class PullBranchDeletedDialog extends React.Component<
           <OkCancelButtonGroup
             okButtonText={
               __DARWIN__
-                ? 'Switch to Default Branch'
-                : 'Switch to default branch'
+                ? tr('Switch to Default Branch')
+                : tr('Switch to default branch')
             }
-            okButtonTitle="This will check out the repository's default branch and pull it."
-            cancelButtonText="Close"
+            okButtonTitle={tr(
+              "This will check out the repository's default branch and pull it."
+            )}
+            cancelButtonText={tr('Close')}
           />
         </DialogFooter>
       </Dialog>

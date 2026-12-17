@@ -1,3 +1,5 @@
+import { LanguageContext } from '../lib/language-context'
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import {
   getCheckRunConclusionAdjective,
@@ -66,6 +68,8 @@ interface ICICheckRunListItemProps {
 
 /** The CI check list item. */
 export class CICheckRunListItem extends React.PureComponent<ICICheckRunListItemProps> {
+  public static contextType = LanguageContext
+
   private toggleCheckRunExpansion = () => {
     this.props.onCheckRunExpansionToggleClick(this.props.checkRun)
   }
@@ -124,7 +128,7 @@ export class CICheckRunListItem extends React.PureComponent<ICICheckRunListItemP
           onClick={this.onViewCheckExternally}
           role="link"
         >
-          View details
+          {tr('View details')}
           <Octicon className="ml" symbol={octicons.linkExternal} />
         </Button>
       )

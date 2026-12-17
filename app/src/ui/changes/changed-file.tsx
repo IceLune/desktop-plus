@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { PathLabel } from '../lib/path-label'
@@ -76,14 +77,12 @@ export class ChangedFile extends React.Component<IChangedFileProps, {}> {
 
     const includedText =
       this.props.include === true
-        ? 'included'
+        ? tr('included')
         : this.props.include === undefined
-        ? 'partially included'
-        : 'not included'
+        ? tr('partially included')
+        : tr('not included')
 
-    const pathScreenReaderMessage = `${path} ${mapStatus(
-      status
-    )} ${includedText}`
+    const pathScreenReaderMessage = `${path} ${tr(fileStatus)} ${includedText}`
 
     return (
       <div className="file">
@@ -117,7 +116,7 @@ export class ChangedFile extends React.Component<IChangedFileProps, {}> {
         <TooltippedContent
           ancestorFocused={focused}
           openOnFocus={true}
-          tooltip={fileStatus}
+          tooltip={tr(fileStatus)}
           direction={TooltipDirection.EAST}
         >
           <Octicon

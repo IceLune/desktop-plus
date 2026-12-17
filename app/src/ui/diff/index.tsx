@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { assertNever } from '../../lib/fatal-error'
@@ -204,14 +205,15 @@ export class Diff extends React.Component<IDiffProps, IDiffState> {
       <div className="panel empty large-diff">
         <img src={NoDiffImage} className="blankslate-image" alt="" />
         <div className="description">
-          <p>The diff is too large to be displayed by default.</p>
+          <p>{tr('The diff is too large to be displayed by default.')}</p>
           <p>
-            You can try to show it anyway, but performance may be negatively
-            impacted.
+            {tr(
+              'You can try to show it anyway, but performance may be negatively impacted.'
+            )}
           </p>
         </div>
         <Button onClick={this.showLargeDiff}>
-          {__DARWIN__ ? 'Show Diff' : 'Show diff'}
+          {__DARWIN__ ? tr('Show Diff') : tr('Show diff')}
         </Button>
       </div>
     )
@@ -221,7 +223,7 @@ export class Diff extends React.Component<IDiffProps, IDiffState> {
     return (
       <div className="panel empty large-diff">
         <img src={NoDiffImage} alt="" />
-        <p>The diff is too large to be displayed.</p>
+        <p>{tr('The diff is too large to be displayed.')}</p>
       </div>
     )
   }
@@ -257,7 +259,7 @@ export class Diff extends React.Component<IDiffProps, IDiffState> {
         this.props.file.status.kind === AppFileStatusKind.New ||
         this.props.file.status.kind === AppFileStatusKind.Untracked
       ) {
-        return <div className="panel empty">The file is empty</div>
+        return <div className="panel empty">{tr('The file is empty')}</div>
       }
 
       if (this.props.file.status.kind === AppFileStatusKind.Renamed) {
@@ -266,13 +268,13 @@ export class Diff extends React.Component<IDiffProps, IDiffState> {
           return (
             <div className="panel renamed">
               <Octicon symbol={OcticonSymbol.alert} />
-              The file was renamed and includes changes.
+              {tr('The file was renamed and includes changes.')}
             </div>
           )
         }
         return (
           <div className="panel renamed">
-            The file was renamed but not changed
+            {tr('The file was renamed but not changed')}
           </div>
         )
       }
@@ -283,16 +285,22 @@ export class Diff extends React.Component<IDiffProps, IDiffState> {
       ) {
         return (
           <div className="panel empty">
-            The file is in conflict and must be resolved via the command line.
+            {tr(
+              'The file is in conflict and must be resolved via the command line.'
+            )}
           </div>
         )
       }
 
       if (this.props.hideWhitespaceInDiff) {
-        return <div className="panel empty">Only whitespace changes found</div>
+        return (
+          <div className="panel empty">
+            {tr('Only whitespace changes found')}
+          </div>
+        )
       }
 
-      return <div className="panel empty">No content changes found</div>
+      return <div className="panel empty">{tr('No content changes found')}</div>
     }
 
     return this.renderTextDiff(diff)

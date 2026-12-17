@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { ITextBoxProps, TextBox } from './text-box'
 import { Button } from './button'
@@ -40,8 +41,8 @@ export class PasswordTextBox extends React.Component<
       <div className="password-text-box">
         <TextBox {...props} ref={this.textBoxRef} />
         <Button
-          ariaLabel="Toggle password visibility"
-          tooltip="Toggle password visibility"
+          ariaLabel={tr('Toggle password visibility')}
+          tooltip={tr('Toggle password visibility')}
           onClick={this.onTogglePasswordVisibility}
           ariaPressed={this.state.showPassword}
         >

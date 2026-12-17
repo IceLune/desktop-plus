@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { ENABLE_TELEMETRY } from '../../lib/telemetry-flag'
 import { DialogContent } from '../dialog'
@@ -94,8 +95,8 @@ export class Advanced extends React.Component<
   private reportDesktopUsageLabel() {
     return (
       <span>
-        Help Desktop Plus improve by submitting{' '}
-        <LinkButton uri={SamplesURL}>usage stats</LinkButton>
+        {tr('Help Desktop Plus improve by submitting')}{' '}
+        <LinkButton uri={SamplesURL}>{tr('usage stats')}</LinkButton>
       </span>
     )
   }
@@ -105,9 +106,9 @@ export class Advanced extends React.Component<
       <DialogContent>
         {!__DARWIN__ && this.renderAppSettings()}
         <div className="advanced-section">
-          <h2>Background updates</h2>
+          <h2>{tr('Background updates')}</h2>
           <Checkbox
-            label="Show status icons in the repository list"
+            label={tr('Show status icons in the repository list')}
             value={
               this.props.repositoryIndicatorsEnabled
                 ? CheckboxValue.On
@@ -118,20 +119,20 @@ export class Advanced extends React.Component<
           />
           <div id="periodic-fetch-description" className="settings-description">
             <p>
-              These icons indicate which repositories have local or remote
-              changes, and require the periodic fetching of repositories that
-              are not currently selected.
+              {tr(
+                'These icons indicate which repositories have local or remote changes, and require the periodic fetching of repositories that are not currently selected.'
+              )}
             </p>
             <p>
-              Turning this off will not stop the periodic fetching of your
-              currently selected repository, but may improve overall app
-              performance for users with many repositories.
+              {tr(
+                'Turning this off will not stop the periodic fetching of your currently selected repository, but may improve overall app performance for users with many repositories.'
+              )}
             </p>
           </div>
         </div>
         {ENABLE_TELEMETRY && (
           <div className="advanced-section">
-            <h2>Usage</h2>
+            <h2>{tr('Usage')}</h2>
             <Checkbox
               label={this.reportDesktopUsageLabel()}
               value={
@@ -143,11 +144,11 @@ export class Advanced extends React.Component<
             />
           </div>
         )}
-        <h2>Network and credentials</h2>
+        <h2>{tr('Network and credentials')}</h2>
         {this.renderSSHSettings()}
         <div className="advanced-section">
           <Checkbox
-            label={'Use Git Credential Manager'}
+            label={tr('Use Git Credential Manager')}
             value={
               this.state.useExternalCredentialHelper
                 ? CheckboxValue.On
@@ -161,12 +162,13 @@ export class Advanced extends React.Component<
             className="settings-description"
           >
             <p>
-              Use{' '}
+              {tr('Use')}{' '}
               <LinkButton uri="https://gh.io/gcm">
                 Git Credential Manager{' '}
               </LinkButton>{' '}
-              for private repositories outside of GitHub.com. This feature is
-              experimental and subject to change.
+              {tr(
+                'for private repositories outside of GitHub.com. This feature is experimental and subject to change.'
+              )}
             </p>
           </div>
         </div>
@@ -182,7 +184,7 @@ export class Advanced extends React.Component<
     return (
       <div className="advanced-section">
         <Checkbox
-          label="Use system OpenSSH (recommended)"
+          label={tr('Use system OpenSSH (recommended)')}
           value={
             this.props.useWindowsOpenSSH ? CheckboxValue.On : CheckboxValue.Off
           }
@@ -195,9 +197,9 @@ export class Advanced extends React.Component<
   private renderAppSettings() {
     return (
       <div className="advanced-section">
-        <h2>App</h2>
+        <h2>{tr('App')}</h2>
         <Checkbox
-          label="Hide window instead of quitting"
+          label={tr('Hide window instead of quitting')}
           value={
             this.props.hideWindowOnQuit ? CheckboxValue.On : CheckboxValue.Off
           }
@@ -205,12 +207,16 @@ export class Advanced extends React.Component<
         />
         <div className="settings-description mb">
           <p>
-            When the window is closed, the app will continue running in the
-            background. Use {this.quitKeyCombination()} to completely quit the
-            app.
+            {tr(
+              'When the window is closed, the app will continue running in the background. Use '
+            )}
+            {this.quitKeyCombination()}
+            {tr(' to completely quit the app.')}
           </p>
         </div>
-        {__WIN32__ && this.renderAutoInstallUpdates()}
+        {__WIN32__ &&
+          __RELEASE_CHANNEL__ !== 'preview' &&
+          this.renderAutoInstallUpdates()}
       </div>
     )
   }
@@ -229,7 +235,7 @@ export class Advanced extends React.Component<
     return (
       <>
         <Checkbox
-          label="Automatically download and install updates"
+          label={tr('Automatically download and install updates')}
           value={
             this.props.autoInstallUpdates ? CheckboxValue.On : CheckboxValue.Off
           }
@@ -241,9 +247,9 @@ export class Advanced extends React.Component<
           className="settings-description"
         >
           <p>
-            Updates are downloaded in the background and installed the next time
-            the app restarts. You can check for updates manually from the About
-            dialog.
+            {tr(
+              'Updates are downloaded in the background and installed the next time the app restarts. You can check for updates manually from the About dialog.'
+            )}
           </p>
         </div>
       </>

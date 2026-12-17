@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { Repository } from '../../models/repository'
@@ -38,7 +39,7 @@ export class WarnLocalChangesBeforeUndo extends React.Component<
   }
 
   public render() {
-    const title = __DARWIN__ ? 'Undo Commit' : 'Undo commit'
+    const title = __DARWIN__ ? tr('Undo Commit') : tr('Undo commit')
 
     return (
       <Dialog
@@ -54,7 +55,10 @@ export class WarnLocalChangesBeforeUndo extends React.Component<
       >
         {this.getWarningDialog()}
         <DialogFooter>
-          <OkCancelButtonGroup destructive={true} okButtonText="Continue" />
+          <OkCancelButtonGroup
+            destructive={true}
+            okButtonText={tr('Continue')}
+          />
         </DialogFooter>
       </Dialog>
     )
@@ -67,12 +71,13 @@ export class WarnLocalChangesBeforeUndo extends React.Component<
     return (
       <DialogContent>
         <Row id="undo-warning-message">
-          You have changes in progress. Undoing the commit might result in some
-          of these changes being lost. Do you want to continue anyway?
+          {tr(
+            'You have changes in progress. Undoing the commit might result in some of these changes being lost. Do you want to continue anyway?'
+          )}
         </Row>
         <Row>
           <Checkbox
-            label="Do not show this message again"
+            label={tr('Do not show this message again')}
             value={
               this.state.confirmUndoCommit
                 ? CheckboxValue.Off
@@ -90,27 +95,27 @@ export class WarnLocalChangesBeforeUndo extends React.Component<
       return (
         <DialogContent>
           <p>{this.getMergeCommitUndoWarningText()}</p>
-          <p>Do you want to continue anyway?</p>
+          <p>{tr('Do you want to continue anyway?')}</p>
         </DialogContent>
       )
     }
     return (
       <DialogContent>
         <p>
-          You have changes in progress. Undoing the merge commit might result in
-          some of these changes being lost.
+          {tr(
+            'You have changes in progress. Undoing the merge commit might result in some of these changes being lost.'
+          )}
         </p>
         <p>{this.getMergeCommitUndoWarningText()}</p>
-        <p>Do you want to continue anyway?</p>
+        <p>{tr('Do you want to continue anyway?')}</p>
       </DialogContent>
     )
   }
 
   private getMergeCommitUndoWarningText() {
-    return `Undoing a merge commit will apply the changes from the merge into
-    your working directory, and committing again will create an entirely new
-    commit. This means you will lose the merge commit and, as a result, commits
-    from the merged branch could disappear from this branch.`
+    return tr(
+      'Undoing a merge commit will apply the changes from the merge into\n    your working directory, and committing again will create an entirely new\n    commit. This means you will lose the merge commit and, as a result, commits\n    from the merged branch could disappear from this branch.'
+    )
   }
 
   private onSubmit = async () => {

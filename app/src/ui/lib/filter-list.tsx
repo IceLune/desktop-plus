@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import classnames from 'classnames'
 
@@ -286,7 +287,7 @@ export class FilterList<
         ref={this.onTextBoxRef}
         displayClearButton={true}
         autoFocus={true}
-        placeholder={this.props.placeholderText || 'Filter'}
+        placeholder={this.props.placeholderText || tr('Filter')}
         className="filter-list-filter-field"
         onValueChanged={this.onFilterValueChanged}
         onEnterPressed={this.onEnterPressed}
@@ -303,7 +304,8 @@ export class FilterList<
     }
 
     const itemRows = this.state.rows.filter(row => row.kind === 'item')
-    const resultsPluralized = itemRows.length === 1 ? 'result' : 'results'
+    const resultsPluralized =
+      itemRows.length === 1 ? tr('result') : tr('results')
     const screenReaderMessage = `${itemRows.length} ${resultsPluralized}`
 
     return (

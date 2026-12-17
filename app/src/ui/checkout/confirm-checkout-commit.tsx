@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { Repository } from '../../models/repository'
@@ -36,7 +37,7 @@ export class ConfirmCheckoutCommitDialog extends React.Component<
   }
 
   public render() {
-    const title = __DARWIN__ ? 'Checkout Commit?' : 'Checkout commit?'
+    const title = __DARWIN__ ? tr('Checkout Commit?') : tr('Checkout commit?')
 
     return (
       <Dialog
@@ -52,13 +53,13 @@ export class ConfirmCheckoutCommitDialog extends React.Component<
       >
         <DialogContent>
           <Row id="checking-out-commit-confirmation">
-            Checking out a commit will create a detached HEAD, and you will no
-            longer be on any branch. Are you sure you want to checkout this
-            commit?
+            {tr(
+              'Checking out a commit will create a detached HEAD, and you will no longer be on any branch. Are you sure you want to checkout this commit?'
+            )}
           </Row>
           <Row>
             <Checkbox
-              label="Do not show this message again"
+              label={tr('Do not show this message again')}
               value={
                 this.state.confirmCheckoutCommit
                   ? CheckboxValue.Off
@@ -69,7 +70,10 @@ export class ConfirmCheckoutCommitDialog extends React.Component<
           </Row>
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup destructive={true} okButtonText="Checkout" />
+          <OkCancelButtonGroup
+            destructive={true}
+            okButtonText={tr('Checkout')}
+          />
         </DialogFooter>
       </Dialog>
     )

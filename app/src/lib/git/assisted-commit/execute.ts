@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import { copyFile, mkdir, rm, utimes, writeFile } from 'fs/promises'
 import { CommitIdentity } from '../../../models/commit-identity'
 import { join } from 'path'
@@ -899,7 +900,7 @@ export async function executeAssistedCommitPlan(
         ? 'Assisted commit interrupted; external interference or cleanup failure prevented complete recovery'
         : error instanceof Error
         ? error.message
-        : 'Assisted commit failed',
+        : tr('Assisted commit failed'),
       { cause: error, recovery: fullRecovery }
     )
   }

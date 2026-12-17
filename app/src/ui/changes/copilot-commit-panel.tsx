@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import classNames from 'classnames'
 import {
@@ -220,20 +221,24 @@ export class CopilotCommitPanel extends React.Component<
     if (state?.kind === 'error') {
       return (
         <div className="assisted-commit-error" role="alert">
-          <div className="title">Commit run stopped</div>
+          <div className="title">{tr('Commit run stopped')}</div>
           <div className="description">
             {state.retry === 'recovery'
-              ? 'Recovery needs attention before you can continue.'
+              ? tr('Recovery needs attention before you can continue.')
               : state.retry === 'refresh'
-              ? 'Refresh the repository before continuing.'
-              : 'Open Details for more information.'}
+              ? tr('Refresh the repository before continuing.')
+              : tr('Open Details for more information.')}
           </div>
           {state.settling && (
-            <div className="description">Finishing repository refresh…</div>
+            <div className="description">
+              {tr('Finishing repository refresh…')}
+            </div>
           )}
           {state.selectionNeedsReview && (
             <div className="description">
-              Some selected changes moved or changed. Review and reselect them.
+              {tr(
+                'Some selected changes moved or changed. Review and reselect them.'
+              )}
             </div>
           )}
           <div className="assisted-commit-actions">
@@ -243,8 +248,8 @@ export class CopilotCommitPanel extends React.Component<
                 disabled={state.settling}
               >
                 {state.retry === 'recovery'
-                  ? 'Retry rollback'
-                  : 'Retry refresh'}
+                  ? tr('Retry rollback')
+                  : tr('Retry refresh')}
               </Button>
             )}
             {state.retry === null && this.props.onDismissError !== undefined && (
@@ -252,11 +257,13 @@ export class CopilotCommitPanel extends React.Component<
                 onClick={this.props.onDismissError}
                 disabled={state.settling}
               >
-                Dismiss
+                {tr('Dismiss')}
               </Button>
             )}
             {this.props.onErrorDetails !== undefined && (
-              <Button onClick={this.props.onErrorDetails}>Details</Button>
+              <Button onClick={this.props.onErrorDetails}>
+                {tr('Details')}
+              </Button>
             )}
           </div>
         </div>
@@ -279,7 +286,7 @@ export class CopilotCommitPanel extends React.Component<
                   state.kind === 'closing'
                 }
               >
-                Cancel
+                {tr('Cancel')}
               </Button>
             </div>
           )}
@@ -290,10 +297,11 @@ export class CopilotCommitPanel extends React.Component<
     if (isWorking) {
       return (
         <>
-          <div className="title working">Copilot is on it…</div>
+          <div className="title working">{tr('Copilot is on it…')}</div>
           <div className="description">
-            Grouping your changes into one or more commits and writing a message
-            for each.
+            {tr(
+              'Grouping your changes into one or more commits and writing a message for each.'
+            )}
           </div>
         </>
       )
@@ -302,9 +310,9 @@ export class CopilotCommitPanel extends React.Component<
     if (filesSelectedCount === 0 && allowEmptyCommit) {
       return (
         <>
-          <div className="title">Create an empty commit</div>
+          <div className="title">{tr('Create an empty commit')}</div>
           <div className="description">
-            Create one commit without file changes or Copilot analysis.
+            {tr('Create one commit without file changes or Copilot analysis.')}
           </div>
         </>
       )
@@ -312,14 +320,18 @@ export class CopilotCommitPanel extends React.Component<
 
     const description =
       filesSelectedCount === 0
-        ? 'Select the changes you want to commit and Copilot will group them into one or more commits and write a message for each.'
-        : `Copilot will group the ${filesSelectedCount} selected ${
-            filesSelectedCount === 1 ? 'file' : 'files'
-          } into one or more commits and write a message for each.`
+        ? tr(
+            'Select the changes you want to commit and Copilot will group them into one or more commits and write a message for each.'
+          )
+        : tr(
+            'Copilot will group the {0} selected {1?} into one or more commits and write a message for each.',
+            filesSelectedCount,
+            filesSelectedCount === 1 ? tr('file') : tr('files')
+          )
 
     return (
       <>
-        <div className="title">Let Copilot write your commits</div>
+        <div className="title">{tr('Let Copilot write your commits')}</div>
         <div className="description">{description}</div>
       </>
     )
@@ -349,7 +361,7 @@ export class CopilotCommitPanel extends React.Component<
             type="button"
             className={headClassName}
             ref={this.headRef}
-            aria-label="Animate Copilot"
+            aria-label={tr('Animate Copilot')}
             aria-disabled={isThinking}
             onMouseEnter={this.onHeadMouseEnter}
             onClick={this.onHeadClick}
@@ -374,7 +386,7 @@ export class CopilotCommitPanel extends React.Component<
                 this.props.runState.kind !== 'idle'
               ? getRunStatus(this.props.runState)
               : this.props.isWorking
-              ? 'Copilot is grouping your changes into one or more commits'
+              ? tr('Copilot is grouping your changes into one or more commits')
               : null
           }
         />
@@ -393,35 +405,38 @@ function getRunStatus(
     state.kind !== 'closing' &&
     state.cancelRequested
   ) {
-    return 'Cancelling the commit run…'
+    return tr('Cancelling the commit run…')
   }
   switch (state.kind) {
     case 'awaiting-consent':
-      return 'Waiting for your consent'
+      return tr('Waiting for your consent')
     case 'preparing':
-      return 'Preparing selected changes…'
+      return tr('Preparing selected changes…')
     case 'capturing':
-      return 'Freezing selected changes…'
+      return tr('Freezing selected changes…')
     case 'analyzing':
-      return 'Planning selected changes…'
+      return tr('Planning selected changes…')
     case 'summarizing-selection':
-      return 'Writing one message for all selected changes…'
+      return tr('Writing one message for all selected changes…')
     case 'validating':
-      return 'Checking the complete commit plan…'
+      return tr('Checking the complete commit plan…')
     case 'committing':
-      return `Creating commit ${state.index + 1} of ${state.total}: ${
+      return tr(
+        'Creating commit {0} of {1}: {2}',
+        state.index + 1,
+        state.total,
         state.title
-      }`
+      )
     case 'rolling-back':
-      return 'Undoing commits from this run…'
+      return tr('Undoing commits from this run…')
     case 'refreshing':
-      return 'Refreshing selected changes…'
+      return tr('Refreshing selected changes…')
     case 'closing':
-      return 'Finalizing local commits…'
+      return tr('Finalizing local commits…')
     case 'finishing':
-      return 'Refreshing local commits…'
+      return tr('Refreshing local commits…')
     case 'error':
-      return `Commit run stopped: ${state.error.message}`
+      return tr('Commit run stopped: {0}', state.error.message)
     default:
       return assertNever(state, 'Unknown assisted commit run state')
   }

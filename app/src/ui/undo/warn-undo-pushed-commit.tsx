@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { Repository } from '../../models/repository'
@@ -32,7 +33,9 @@ export class WarnUndoPushedCommit extends React.Component<
   }
 
   public render() {
-    const title = __DARWIN__ ? 'Undo Pushed Commit?' : 'Undo pushed commit?'
+    const title = __DARWIN__
+      ? tr('Undo Pushed Commit?')
+      : tr('Undo pushed commit?')
 
     return (
       <Dialog
@@ -48,18 +51,22 @@ export class WarnUndoPushedCommit extends React.Component<
       >
         <DialogContent>
           <p id="undo-pushed-commit-warning-message">
-            This commit has already been pushed to the remote repository.
-            Undoing it will rewrite your local history.
+            {tr(
+              'This commit has already been pushed to the remote repository. Undoing it will rewrite your local history.'
+            )}
           </p>
           <p>
-            If others have pulled this commit, they may encounter issues when
-            pushing or pulling. You will need to force push to update the remote
-            repository.
+            {tr(
+              'If others have pulled this commit, they may encounter issues when pushing or pulling. You will need to force push to update the remote repository.'
+            )}
           </p>
-          <p>Are you sure you want to continue?</p>
+          <p>{tr('Are you sure you want to continue?')}</p>
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup destructive={true} okButtonText="Undo Commit" />
+          <OkCancelButtonGroup
+            destructive={true}
+            okButtonText={tr('Undo Commit')}
+          />
         </DialogFooter>
       </Dialog>
     )

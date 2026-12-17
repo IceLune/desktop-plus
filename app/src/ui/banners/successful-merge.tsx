@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { SuccessBanner } from './success-banner'
 
@@ -13,14 +14,14 @@ export function SuccessfulMerge({
   const message =
     theirBranch !== undefined ? (
       <span>
-        {'Successfully merged '}
+        {tr('Successfully merged ')}
         <strong>{theirBranch}</strong>
-        {' into '}
+        {tr(' into ')}
         <strong>{ourBranch}</strong>
       </span>
     ) : (
       <span>
-        {'Successfully merged into '}
+        {tr('Successfully merged into ')}
         <strong>{ourBranch}</strong>
       </span>
     )

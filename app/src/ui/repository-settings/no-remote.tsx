@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { LinkButton } from '../lib/link-button'
 import { CallToAction } from '../lib/call-to-action'
@@ -13,11 +14,11 @@ interface INoRemoteProps {
 export class NoRemote extends React.Component<INoRemoteProps, {}> {
   public render() {
     return (
-      <CallToAction actionTitle="Publish" onAction={this.props.onPublish}>
+      <CallToAction actionTitle={tr('Publish')} onAction={this.props.onPublish}>
         <div className="no-remote-publish-message">
-          Publish your repository to GitHub. Need help?{' '}
+          {tr('Publish your repository to GitHub. Need help?')}{' '}
           <LinkButton uri={HelpURL}>
-            Learn more about remote repositories.
+            {tr('Learn more about remote repositories.')}
           </LinkButton>
         </div>
       </CallToAction>

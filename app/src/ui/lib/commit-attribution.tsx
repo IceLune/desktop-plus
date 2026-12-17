@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { IAvatarUser } from '../../models/avatar'
 
@@ -35,7 +36,12 @@ export class CommitAttribution extends React.Component<
         </span>
       )
     } else {
-      return <span className="authors">{authors.length} people</span>
+      return (
+        <span className="authors">
+          {authors.length}
+          {tr(' people')}
+        </span>
+      )
     }
   }
 

@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { git } from './core'
 import { Repository } from '../../models/repository'
 import { isAbsolute, normalize, resolve } from 'path'
@@ -170,7 +171,9 @@ export async function getGlobalConfigPathForIncludes(): Promise<string> {
       }
     }
   }
-  throw new Error('Unable to locate the logical global Git configuration path.')
+  throw new Error(
+    tr('Unable to locate the logical global Git configuration path.')
+  )
 }
 
 /** Set the local config value by name. */
@@ -217,13 +220,15 @@ export async function addGlobalConfigValue(
  */
 export async function addSafeDirectory(path: string) {
   if (!isAbsolute(path)) {
-    throw new Error('A directory exception requires an absolute path.')
+    throw new Error(tr('A directory exception requires an absolute path.'))
   }
 
   path = await realpath(path)
   path = __WIN32__ ? path.replaceAll('\\', '/') : path
   if (path.endsWith('/*')) {
-    throw new Error('A directory exception must refer to a single directory.')
+    throw new Error(
+      tr('A directory exception must refer to a single directory.')
+    )
   }
 
   // UNC-paths on Windows need to be prefixed with `%(prefix)/`, see
@@ -404,13 +409,15 @@ export function isConditionalInclude(origin: IConfigValueOrigin): boolean {
 /** Format a human-readable scope description for a config value origin. */
 export function formatConfigScope(origin: IConfigValueOrigin): string {
   if (origin.scope === 'local') {
-    return 'local'
+    return tr('local')
   } else if (origin.scope === 'system') {
-    return 'system'
+    return tr('system')
   } else if (origin.scope === 'worktree') {
-    return 'worktree'
+    return tr('worktree')
   } else if (origin.scope === 'global') {
-    return isConditionalInclude(origin) ? 'global, via [includeIf]' : 'global'
+    return isConditionalInclude(origin)
+      ? tr('global, via [includeIf]')
+      : tr('global')
   }
   return origin.scope
 }

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Progress } from '../../models/progress'
@@ -167,11 +168,12 @@ function renderLastFetched(lastFetched: Date | null): JSX.Element | string {
   if (lastFetched) {
     return (
       <span>
-        Last fetched <RelativeTime date={lastFetched} />
+        {tr('Last fetched ')}
+        <RelativeTime date={lastFetched} />
       </span>
     )
   } else {
-    return 'Never fetched'
+    return tr('Never fetched')
   }
 }
 
@@ -234,9 +236,12 @@ export class PushPullButton extends React.Component<
 
     if (progressComplete) {
       this.setState({
-        screenReaderStateMessage: `${
-          this.state.actionInProgress ?? 'Pull, push, or fetch'
-        } complete`,
+        screenReaderStateMessage: tr(
+          '{0} complete',
+          this.state.actionInProgress === null
+            ? tr('Pull, push, or fetch')
+            : tr(this.state.actionInProgress)
+        ),
         actionInProgress: null,
       })
     }
@@ -254,7 +259,7 @@ export class PushPullButton extends React.Component<
     }
 
     const { description, title, kind } = progress
-    const screenReaderStateMessage = `${title} ${description ?? 'Hang on…'}`
+    const screenReaderStateMessage = `${title} ${description ?? tr('Hang on…')}`
     const actionInProgress: ActionInProgress | null =
       this.state.actionInProgress === null && this.isPullPushFetchProgress(kind)
         ? kind
@@ -281,7 +286,7 @@ export class PushPullButton extends React.Component<
       buttonClassName: 'push-pull-button',
       style: ToolbarButtonStyle.Subtitle,
       dropdownStyle: ToolbarDropdownStyle.MultiOption,
-      ariaLabel: 'Push, pull, fetch options',
+      ariaLabel: tr('Push, pull, fetch options'),
       dropdownState: this.props.isDropdownOpen ? 'open' : 'closed',
       enableFocusTrap: this.props.enableFocusTrap,
       onDropdownStateChanged: this.props.onDropdownStateChanged,
@@ -306,7 +311,9 @@ export class PushPullButton extends React.Component<
 
     showContextualMenu([
       {
-        label: __DARWIN__ ? 'Push to Other Remote…' : 'Push to other remote…',
+        label: __DARWIN__
+          ? tr('Push to Other Remote…')
+          : tr('Push to other remote…'),
         action: () => {
           this.closeDropdown()
           dispatcher.showPopup({
@@ -468,7 +475,7 @@ export class PushPullButton extends React.Component<
           onResize={this.onResize}
           maximumWidth={this.props.pushPullButtonWidth.max}
           minimumWidth={this.props.pushPullButtonWidth.min}
-          description="Push pull button"
+          description={tr('Push pull button')}
         >
           {this.renderButton()}
           <span id="push-pull-button-state">
@@ -485,8 +492,8 @@ export class PushPullButton extends React.Component<
         <ToolbarButton
           {...this.defaultButtonProps()}
           icon={octicons.gitCommit}
-          title="Local commit run"
-          description="Finish or cancel before syncing"
+          title={tr('Local commit run')}
+          description={tr('Finish or cancel before syncing')}
           disabled={true}
         />
       )
@@ -571,7 +578,7 @@ export class PushPullButton extends React.Component<
       <ToolbarButton
         {...this.defaultButtonProps()}
         title={progress.title}
-        description={progress.description || 'Hang on…'}
+        description={progress.description || tr('Hang on…')}
         progressValue={progress.value}
         icon={syncClockwise}
         iconClassName={networkActionInProgress ? 'spin' : ''}
@@ -585,8 +592,8 @@ export class PushPullButton extends React.Component<
     return (
       <ToolbarButton
         {...this.defaultButtonProps()}
-        title="Publish repository"
-        description="Publish this repository to GitHub"
+        title={tr('Publish repository')}
+        description={tr('Publish this repository to GitHub')}
         className="push-pull-button"
         icon={octicons.upload}
         style={ToolbarButtonStyle.Subtitle}
@@ -597,13 +604,13 @@ export class PushPullButton extends React.Component<
 
   private detachedHeadButton(rebaseInProgress: boolean) {
     const description = rebaseInProgress
-      ? 'Rebase in progress'
-      : 'Cannot publish detached HEAD'
+      ? tr('Rebase in progress')
+      : tr('Cannot publish detached HEAD')
 
     return (
       <ToolbarButton
         {...this.defaultButtonProps()}
-        title="Publish branch"
+        title={tr('Publish branch')}
         description={description}
         icon={octicons.upload}
         disabled={true}
@@ -617,7 +624,7 @@ export class PushPullButton extends React.Component<
     shouldNudge: boolean
   ) {
     const description =
-      'Publish this branch ' + this.getToRemoteLabel(gitHubRepository)
+      tr('Publish this branch ') + this.getToRemoteLabel(gitHubRepository)
 
     const className = classNames(
       this.defaultDropdownProps().className,
@@ -630,7 +637,7 @@ export class PushPullButton extends React.Component<
     return (
       <ToolbarDropdown
         {...this.defaultDropdownProps()}
-        title="Publish branch"
+        title={tr('Publish branch')}
         description={description}
         icon={octicons.upload}
         onClick={onClick}
@@ -644,20 +651,20 @@ export class PushPullButton extends React.Component<
 
   private getToRemoteLabel(gitHubRepository: GitHubRepository | null) {
     if (gitHubRepository === null) {
-      return 'to the remote'
+      return tr('to the remote')
     }
 
     switch (gitHubRepository.type) {
       case 'github':
-        return 'to GitHub'
+        return tr('to GitHub')
       case 'bitbucket':
-        return 'to Bitbucket'
+        return tr('to Bitbucket')
       case 'gitlab':
-        return 'to GitLab'
+        return tr('to GitLab')
       case 'forgejo':
-        return `to ${getForgejoName(gitHubRepository.endpoint)}`
+        return tr('to {0}', getForgejoName(gitHubRepository.endpoint))
       case 'gitea':
-        return 'to Gitea'
+        return tr('to Gitea')
       default:
         assertNever(
           gitHubRepository.type,
@@ -671,7 +678,7 @@ export class PushPullButton extends React.Component<
     lastFetched: Date | null,
     onClick: () => void
   ) {
-    const title = `Fetch ${remoteName}`
+    const title = tr('Fetch {0}', remoteName)
     return (
       <ToolbarButton
         {...this.defaultButtonProps()}
@@ -693,8 +700,8 @@ export class PushPullButton extends React.Component<
     onClick: () => void
   ) {
     const title = pullWithRebase
-      ? `Pull ${remoteName} with rebase`
-      : `Pull ${remoteName}`
+      ? tr('Pull {0} with rebase', remoteName)
+      : tr('Pull {0}', remoteName)
 
     const dropdownItemTypes = [DropdownItemType.Fetch]
 
@@ -734,7 +741,7 @@ export class PushPullButton extends React.Component<
     return (
       <ToolbarDropdown
         {...this.defaultDropdownProps()}
-        title={`Push ${remoteName}`}
+        title={tr('Push {0}', remoteName)}
         description={renderLastFetched(lastFetched)}
         icon={octicons.arrowUp}
         onClick={onClick}
@@ -757,7 +764,7 @@ export class PushPullButton extends React.Component<
     return (
       <ToolbarDropdown
         {...this.defaultDropdownProps()}
-        title={`Force push ${remoteName}`}
+        title={tr('Force push {0}', remoteName)}
         description={renderLastFetched(lastFetched)}
         icon={forcePushIcon}
         onClick={onClick}

@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { IAPIEmail } from './api'
 import { Account } from '../models/account'
 import {
@@ -70,7 +71,7 @@ const getStealthEmailHostForEndpoint = (endpoint: string) => {
     // https://codeberg.org/forgejo/forgejo/issues/5055
     return `noreply.${new URL(endpoint).hostname}`
   } else {
-    return `[unknown email]`
+    return tr('[unknown email]')
   }
 }
 

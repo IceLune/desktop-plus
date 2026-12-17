@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { git, HookCallbackOptions, IGitStringExecutionOptions } from './core'
 import { Repository } from '../../models/repository'
 import { IPushProgress } from '../../models/progress'
@@ -76,7 +77,7 @@ export async function push(
 
   if (progressCallback) {
     args.push('--progress')
-    const title = `Pushing to ${remote.name}`
+    const title = tr('Pushing to {0}', remote.name)
     const kind = 'push'
 
     opts = await executionOptionsWithProgress(

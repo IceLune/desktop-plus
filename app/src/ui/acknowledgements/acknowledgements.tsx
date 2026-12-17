@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as Path from 'path'
 import * as Fs from 'fs'
 import * as React from 'react'
@@ -84,9 +85,9 @@ export class Acknowledgements extends React.Component<
       if (license.sourceText) {
         licenseText = license.sourceText
       } else if (license.license) {
-        licenseText = `License: ${license.license}`
+        licenseText = tr('License: {0}', license.license)
       } else {
-        licenseText = 'Unknown license'
+        licenseText = tr('Unknown license')
       }
 
       const nameHeader = <h2 key={`${key}-header`}>{nameElement}</h2>
@@ -115,21 +116,22 @@ export class Acknowledgements extends React.Component<
     return (
       <Dialog
         id="acknowledgements"
-        title="License and Open Source Notices"
+        title={tr('License and Open Source Notices')}
         onSubmit={this.props.onDismissed}
         onDismissed={this.props.onDismissed}
       >
         <DialogContent>
           <p>
-            <LinkButton uri={WebsiteURL}>Desktop Plus</LinkButton> is an open
-            source project published under the MIT License. You can view the
-            source code and contribute to this project on{' '}
+            <LinkButton uri={WebsiteURL}>Desktop Plus</LinkButton>
+            {tr(
+              ' is an open source project published under the MIT License. You can view the source code and contribute to this project on'
+            )}{' '}
             <LinkButton uri={RepositoryURL}>GitHub</LinkButton>.
           </p>
 
           {desktopLicense}
 
-          <p>Desktop Plus also distributes these libraries:</p>
+          <p>{tr('Desktop Plus also distributes these libraries:')}</p>
 
           {licenses ? this.renderLicenses(licenses) : <Loading />}
         </DialogContent>

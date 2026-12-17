@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Dispatcher } from '../dispatcher'
@@ -39,7 +40,7 @@ export class DeleteBranch extends React.Component<
     return (
       <Dialog
         id="delete-branch"
-        title={__DARWIN__ ? 'Delete Branch' : 'Delete branch'}
+        title={__DARWIN__ ? tr('Delete Branch') : tr('Delete branch')}
         type="warning"
         onSubmit={this.deleteBranch}
         onDismissed={this.props.onDismissed}
@@ -51,15 +52,16 @@ export class DeleteBranch extends React.Component<
         <DialogContent>
           <div id="delete-branch-confirmation-message">
             <p>
-              Delete branch <Ref>{this.props.branch.name}</Ref>?
+              {tr('Delete branch ')}
+              <Ref>{this.props.branch.name}</Ref>?
             </p>
-            <p>This action cannot be undone.</p>
+            <p>{tr('This action cannot be undone.')}</p>
 
             {this.renderDeleteOnRemote()}
           </div>
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup destructive={true} okButtonText="Delete" />
+          <OkCancelButtonGroup destructive={true} okButtonText={tr('Delete')} />
         </DialogFooter>
       </Dialog>
     )
@@ -71,12 +73,13 @@ export class DeleteBranch extends React.Component<
         <div>
           <p id="delete-branch-confirmation-message-remote">
             <strong>
-              The branch also exists on the remote, do you wish to delete it
-              there as well?
+              {tr(
+                'The branch also exists on the remote, do you wish to delete it there as well?'
+              )}
             </strong>
           </p>
           <Checkbox
-            label="Yes, delete this branch on the remote"
+            label={tr('Yes, delete this branch on the remote')}
             value={
               this.state.includeRemoteBranch
                 ? CheckboxValue.On

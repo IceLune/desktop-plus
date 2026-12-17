@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { TextBox } from '../lib/text-box'
 import { Button } from '../lib/button'
@@ -72,23 +73,23 @@ export class CustomIntegrationForm extends React.Component<
       <div className="custom-integration-form-container">
         <div className="custom-integration-form-path-container">
           <TextBox
-            label="Path"
+            label={tr('Path')}
             value={this.state.path}
             ref={this.pathInputRef}
             onValueChanged={this.onPathChanged}
-            placeholder="Path to executable"
+            placeholder={tr('Path to executable')}
             ariaDescribedBy={`${this.props.id}-custom-integration-path-error`}
           />
-          <Button onClick={this.onChoosePath}>Choose…</Button>
+          <Button onClick={this.onChoosePath}>{tr('Choose…')}</Button>
         </div>
         {this.renderPathErrors()}
         {!hideArguments && (
           <>
             <TextBox
-              label="Arguments"
+              label={tr('Arguments')}
               value={this.state.arguments}
               onValueChanged={this.onParamsChanged}
-              placeholder="Command line arguments"
+              placeholder={tr('Command line arguments')}
               ariaDescribedBy={`${this.props.id}-custom-integration-args-error`}
             />
             {this.renderArgsErrors()}
@@ -103,8 +104,9 @@ export class CustomIntegrationForm extends React.Component<
       return null
     }
 
-    const errorDescription =
+    const errorDescription = tr(
       'This path does not appear to be a valid executable.'
+    )
 
     return (
       <div className="custom-integration-form-error">
@@ -128,8 +130,11 @@ export class CustomIntegrationForm extends React.Component<
     }
 
     const errorDescription = this.state.showNonValidArgsError
-      ? 'These arguments are not valid.'
-      : `Arguments must include the target path placeholder (${TargetPathArgument}).`
+      ? tr('These arguments are not valid.')
+      : tr(
+          'Arguments must include the target path placeholder ({0}).',
+          TargetPathArgument
+        )
 
     return (
       <div className="custom-integration-form-error">

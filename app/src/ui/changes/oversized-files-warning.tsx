@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { LinkButton } from '../lib/link-button'
@@ -29,31 +30,34 @@ export class OversizedFiles extends React.Component<IOversizedFilesProps> {
     return (
       <Dialog
         id="oversized-files"
-        title={__DARWIN__ ? 'Files Too Large' : 'Files too large'}
+        title={__DARWIN__ ? tr('Files Too Large') : tr('Files too large')}
         onSubmit={this.onSubmit}
         onDismissed={this.props.onDismissed}
         type="warning"
       >
         <DialogContent>
           <p>
-            The following files are over 100MB.{' '}
+            {tr('The following files are over 100MB.')}{' '}
             <strong>
-              If you commit these files, you will no longer be able to push this
-              repository to GitHub.com.
+              {tr(
+                'If you commit these files, you will no longer be able to push this repository to GitHub.com.'
+              )}
             </strong>
           </p>
           {this.renderFileList()}
           <p className="recommendation">
-            We recommend you avoid committing these files or use{' '}
-            <LinkButton uri={GitLFSWebsiteURL}>Git LFS</LinkButton> to store
-            large files on GitHub.
+            {tr('We recommend you avoid committing these files or use')}{' '}
+            <LinkButton uri={GitLFSWebsiteURL}>Git LFS</LinkButton>
+            {tr(' to store large files on GitHub.')}
           </p>
         </DialogContent>
 
         <DialogFooter>
           <OkCancelButtonGroup
             destructive={true}
-            okButtonText={__DARWIN__ ? 'Commit Anyway' : 'Commit anyway'}
+            okButtonText={
+              __DARWIN__ ? tr('Commit Anyway') : tr('Commit anyway')
+            }
           />
         </DialogFooter>
       </Dialog>

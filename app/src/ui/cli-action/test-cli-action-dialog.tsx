@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dispatcher } from '../dispatcher'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
@@ -60,7 +61,7 @@ export class TestCLIActionDialog extends React.Component<
     return (
       <Dialog
         id="test-cli-action"
-        title="Dispatch CLI Action"
+        title={tr('Dispatch CLI Action')}
         onSubmit={this.onSubmit}
         onDismissed={this.props.onDismissed}
       >
@@ -68,15 +69,15 @@ export class TestCLIActionDialog extends React.Component<
           onTabClicked={this.onTabClicked}
           selectedIndex={this.state.selectedTabIndex}
         >
-          <span>Open repository</span>
-          <span>Clone URL</span>
+          <span>{tr('Open repository')}</span>
+          <span>{tr('Clone URL')}</span>
         </TabBar>
 
         <DialogContent>{this.renderActiveTab()}</DialogContent>
 
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Dispatch"
+            okButtonText={tr('Dispatch')}
             okButtonDisabled={!this.isActionValid()}
           />
         </DialogFooter>
@@ -92,7 +93,7 @@ export class TestCLIActionDialog extends React.Component<
         return (
           <Row>
             <TextBox
-              label="Path"
+              label={tr('Path')}
               placeholder="/path/to/repository"
               value={this.state.path}
               onValueChanged={this.onPathChanged}
@@ -114,7 +115,7 @@ export class TestCLIActionDialog extends React.Component<
             </Row>
             <Row>
               <TextBox
-                label="Branch (optional)"
+                label={tr('Branch (optional)')}
                 placeholder="main"
                 value={this.state.branch}
                 onValueChanged={this.onBranchChanged}

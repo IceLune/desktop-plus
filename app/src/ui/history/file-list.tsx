@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import memoizeOne from 'memoize-one'
 import { mapStatus } from '../../lib/status'
@@ -113,11 +114,13 @@ export class FileList extends React.Component<IFileListProps, IFileListState> {
     const extraItems = this.props.getFolderContextMenuItems?.(path) ?? []
     showContextualMenu([
       {
-        label: __DARWIN__ ? 'Expand Recursively' : 'Expand recursively',
+        label: __DARWIN__ ? tr('Expand Recursively') : tr('Expand recursively'),
         action: () => this.setCollapsedRecursively(path, false),
       },
       {
-        label: __DARWIN__ ? 'Collapse Recursively' : 'Collapse recursively',
+        label: __DARWIN__
+          ? tr('Collapse Recursively')
+          : tr('Collapse recursively'),
         action: () => this.setCollapsedRecursively(path, true),
       },
       ...(extraItems.length > 0 ? [{ type: 'separator' as const }] : []),
@@ -182,11 +185,15 @@ export class FileList extends React.Component<IFileListProps, IFileListState> {
   private getFileAriaLabel = (row: number) => {
     const r = this.rows[row]
     if (r.kind === 'folder') {
-      return `${r.path} folder, ${r.collapsed ? 'collapsed' : 'expanded'}`
+      return tr(
+        '{0} folder, {1}',
+        r.path,
+        r.collapsed ? tr('collapsed') : tr('expanded')
+      )
     }
     const { path, status } = r.file
     const fileStatus = mapStatus(status)
-    return `${path} ${fileStatus}`
+    return `${path} ${tr(fileStatus)}`
   }
 
   public render() {

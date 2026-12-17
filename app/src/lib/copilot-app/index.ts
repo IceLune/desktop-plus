@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { isAbsolute } from 'path'
 import { execFile } from '../exec-file'
 import { pathExists } from '../path-exists'
@@ -94,7 +95,7 @@ export function createCopilotAppIntegration(deps: ICopilotAppDependencies) {
     if (executable === null || !(await deps.pathExists(executable))) {
       throw new CopilotAppError(
         'not-found',
-        'GitHub Copilot could not be found.'
+        tr('GitHub Copilot could not be found.')
       )
     }
     if (!deps.isAbsolutePath(repositoryPath) || repositoryPath.includes('\0')) {

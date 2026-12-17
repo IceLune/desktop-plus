@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { SuccessBanner } from './success-banner'
 
@@ -13,12 +14,15 @@ export class CherryPickUndone extends React.Component<
 > {
   public render() {
     const { countCherryPicked, targetBranchName, onDismissed } = this.props
-    const pluralized = countCherryPicked === 1 ? 'commit' : 'commits'
+    const pluralized = countCherryPicked === 1 ? tr('commit') : tr('commits')
     return (
       <SuccessBanner timeout={5000} onDismissed={onDismissed}>
-        Cherry-pick undone. Successfully removed the {countCherryPicked}
-        {' copied '}
-        {pluralized} from <strong>{targetBranchName}</strong>.
+        {tr('Cherry-pick undone. Successfully removed the ')}
+        {countCherryPicked}
+        {tr(' copied ')}
+        {pluralized}
+        {tr(' from ')}
+        <strong>{targetBranchName}</strong>.
       </SuccessBanner>
     )
   }

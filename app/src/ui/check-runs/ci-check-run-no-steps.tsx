@@ -1,3 +1,5 @@
+import { LanguageContext } from '../lib/language-context'
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
@@ -13,17 +15,19 @@ interface ICICheckRunNoStepProps {
 
 /** The CI check no step view. */
 export class CICheckRunNoStepItem extends React.PureComponent<ICICheckRunNoStepProps> {
+  public static contextType = LanguageContext
+
   public render() {
     return (
       <div className="ci-check-run-no-steps">
         <p>
-          There are no steps to display for this check.
+          {tr('There are no steps to display for this check.')}
           <Button
             className="button-with-icon"
             onClick={this.props.onViewCheckExternally}
             role="link"
           >
-            View check details
+            {tr('View check details')}
             <Octicon className="ml" symbol={octicons.linkExternal} />
           </Button>
         </p>

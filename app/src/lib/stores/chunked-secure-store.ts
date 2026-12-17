@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { ISecureStore } from './stores'
 
 /**
@@ -49,7 +50,9 @@ export class ChunkedSecureStore implements ISecureStore {
       }
       // Another app window replaced this generation while it was being read.
     }
-    throw new Error('Unable to read stored credentials. Please sign in again.')
+    throw new Error(
+      tr('Unable to read stored credentials. Please sign in again.')
+    )
   }
 
   public async setItem(key: string, login: string, value: string) {
@@ -67,7 +70,7 @@ export class ChunkedSecureStore implements ISecureStore {
 
     const chunks = splitByBytes(value, maxItemBytes)
     if (chunks.length > maxChunks) {
-      throw new Error('The credentials are too large to store.')
+      throw new Error(tr('The credentials are too large to store.'))
     }
     const pointer: IChunkPointer = {
       generation: crypto.randomUUID(),
@@ -166,7 +169,9 @@ function parsePointer(value: string | null): IChunkPointer | undefined {
   const length = Number(match?.[3])
   if (match === null || count < 1 || count > maxChunks || length < 1) {
     // Never include the secure-store contents in an exception.
-    throw new Error('Unable to read stored credentials. Please sign in again.')
+    throw new Error(
+      tr('Unable to read stored credentials. Please sign in again.')
+    )
   }
   return { generation: match[1], count, length }
 }

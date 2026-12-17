@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as Path from 'path'
 
 import {
@@ -67,11 +68,11 @@ export const generateRepositoryListContextMenu = (
   const canOpenInNewWindow =
     repository instanceof Repository && !repository.missing
   const openInExternalEditor = config.externalEditorLabel
-    ? `Open in ${config.externalEditorLabel}`
-    : DefaultEditorLabel
+    ? tr('Open in {0}', config.externalEditorLabel)
+    : tr(DefaultEditorLabel)
   const openInShell = config.shellLabel
-    ? `Open in ${config.shellLabel}`
-    : DefaultShellLabel
+    ? tr('Open in {0}', config.shellLabel)
+    : tr(DefaultShellLabel)
 
   const items: ReadonlyArray<IMenuItem> = [
     ...buildAliasMenuItems(config),
@@ -81,11 +82,11 @@ export const generateRepositoryListContextMenu = (
     ...buildRepositorySettingsMenuItems(config),
     { type: 'separator' },
     {
-      label: __DARWIN__ ? 'Copy Repo Name' : 'Copy repo name',
+      label: __DARWIN__ ? tr('Copy Repo Name') : tr('Copy repo name'),
       action: () => writeClipboardText(repository.name),
     },
     {
-      label: __DARWIN__ ? 'Copy Repo Path' : 'Copy repo path',
+      label: __DARWIN__ ? tr('Copy Repo Path') : tr('Copy repo path'),
       action: () => config.onCopyRepoPath(repository.path),
     },
     { type: 'separator' },
@@ -98,8 +99,8 @@ export const generateRepositoryListContextMenu = (
       ? [
           {
             label: __DARWIN__
-              ? 'Open Repository in New Window'
-              : 'Open repository in new window',
+              ? tr('Open Repository in New Window')
+              : tr('Open repository in new window'),
             action: () =>
               config.onOpenInNewWindow?.(repository, config.worktreePath),
           },
@@ -111,7 +112,7 @@ export const generateRepositoryListContextMenu = (
       enabled: !missing,
     },
     {
-      label: RevealInFileManagerLabel,
+      label: tr(RevealInFileManagerLabel),
       action: () => config.onShowRepository(repository, config.worktreePath),
       enabled: !missing,
     },
@@ -125,13 +126,15 @@ export const generateRepositoryListContextMenu = (
     ...(repository instanceof Repository
       ? [
           {
-            label: 'Snooze…',
+            label: tr('Snooze…'),
             action: () => config.onSnoozeRepository(repository),
           },
         ]
       : []),
     {
-      label: config.askForConfirmationOnRemoveRepository ? 'Remove…' : 'Remove',
+      label: config.askForConfirmationOnRemoveRepository
+        ? tr('Remove…')
+        : tr('Remove'),
       action: () => config.onRemoveRepository(repository),
     },
   ]
@@ -165,29 +168,29 @@ export const generateWorktreeListItemContextMenu = (
   const hasOriginUrl = hasDefaultRemoteUrl(repository)
   const canModify = !worktree.isLocked
   const openInExternalEditor = config.externalEditorLabel
-    ? `Open in ${config.externalEditorLabel}`
-    : DefaultEditorLabel
+    ? tr('Open in {0}', config.externalEditorLabel)
+    : tr(DefaultEditorLabel)
   const openInShell = config.shellLabel
-    ? `Open in ${config.shellLabel}`
-    : DefaultShellLabel
+    ? tr('Open in {0}', config.shellLabel)
+    : tr(DefaultShellLabel)
 
   return [
     {
-      label: __DARWIN__ ? 'New Worktree…' : 'New worktree…',
+      label: __DARWIN__ ? tr('New Worktree…') : tr('New worktree…'),
       action: () => config.onCreateWorktree(repository),
     },
     {
-      label: __DARWIN__ ? 'Rename Worktree…' : 'Rename worktree…',
+      label: __DARWIN__ ? tr('Rename Worktree…') : tr('Rename worktree…'),
       action: () => config.onRenameWorktree(repository, path),
       enabled: canModify,
     },
     { type: 'separator' },
     {
-      label: __DARWIN__ ? 'Copy Worktree Name' : 'Copy worktree name',
+      label: __DARWIN__ ? tr('Copy Worktree Name') : tr('Copy worktree name'),
       action: () => writeClipboardText(name),
     },
     {
-      label: __DARWIN__ ? 'Copy Worktree Path' : 'Copy worktree path',
+      label: __DARWIN__ ? tr('Copy Worktree Path') : tr('Copy worktree path'),
       action: () => config.onCopyWorktreePath(path),
     },
     { type: 'separator' },
@@ -200,8 +203,8 @@ export const generateWorktreeListItemContextMenu = (
     },
     {
       label: __DARWIN__
-        ? 'Open Worktree in New Window'
-        : 'Open worktree in new window',
+        ? tr('Open Worktree in New Window')
+        : tr('Open worktree in new window'),
       action: () => config.onOpenWorktreeInNewWindow(path),
     },
     {
@@ -209,7 +212,7 @@ export const generateWorktreeListItemContextMenu = (
       action: () => config.onOpenInShell(repository, path),
     },
     {
-      label: RevealInFileManagerLabel,
+      label: tr(RevealInFileManagerLabel),
       action: () => config.onShowRepository(repository, path),
     },
     {
@@ -218,7 +221,7 @@ export const generateWorktreeListItemContextMenu = (
     },
     { type: 'separator' },
     {
-      label: __DARWIN__ ? 'Delete Worktree…' : 'Delete worktree…',
+      label: __DARWIN__ ? tr('Delete Worktree…') : tr('Delete worktree…'),
       action: () => config.onDeleteWorktree(repository, path),
       enabled: canModify,
     },
@@ -228,17 +231,17 @@ export const generateWorktreeListItemContextMenu = (
 function getViewOnBrowserLabel(gitHubRepository: GitHubRepository | null) {
   switch (gitHubRepository?.type) {
     case 'github':
-      return 'View on GitHub'
+      return tr('View on GitHub')
     case 'bitbucket':
-      return 'View on Bitbucket'
+      return tr('View on Bitbucket')
     case 'gitlab':
-      return 'View on GitLab'
+      return tr('View on GitLab')
     case 'forgejo':
-      return `View on ${getForgejoName(gitHubRepository.endpoint)}`
+      return tr('View on {0}', getForgejoName(gitHubRepository.endpoint))
     case 'gitea':
-      return 'View on Gitea'
+      return tr('View on Gitea')
     default:
-      return 'View in your browser'
+      return tr('View in your browser')
   }
 }
 
@@ -251,17 +254,17 @@ const buildAliasMenuItems = (
     return []
   }
 
-  const verb = repository.alias == null ? 'Create' : 'Change'
+  const verb = repository.alias == null ? tr('Create') : tr('Change')
   const items: Array<IMenuItem> = [
     {
-      label: __DARWIN__ ? `${verb} Alias` : `${verb} alias`,
+      label: __DARWIN__ ? tr('{0} Alias', verb) : tr('{0} alias', verb),
       action: () => config.onChangeRepositoryAlias(repository),
     },
   ]
 
   if (repository.alias !== null) {
     items.push({
-      label: __DARWIN__ ? 'Remove Alias' : 'Remove alias',
+      label: __DARWIN__ ? tr('Remove Alias') : tr('Remove alias'),
       action: () => config.onRemoveRepositoryAlias(repository),
     })
   }
@@ -294,7 +297,7 @@ const buildAssignToGroupMenuItems = (
   if (pin) {
     items.push(
       {
-        label: 'Pinned',
+        label: tr('Pinned'),
         type: 'checkbox',
         checked: pin.isPinned,
         action: () => pin.onTogglePinnedRepository(repository),
@@ -324,13 +327,13 @@ const buildAssignToGroupMenuItems = (
   }
 
   items.push({
-    label: __DARWIN__ ? 'New Group…' : 'New group…',
+    label: __DARWIN__ ? tr('New Group…') : tr('New group…'),
     action: () => onNewGroupForRepository(repository),
   })
 
   if (repository.groupName !== null) {
     items.push({
-      label: __DARWIN__ ? 'Remove From Group' : 'Remove from group',
+      label: __DARWIN__ ? tr('Remove From Group') : tr('Remove from group'),
       action: () => onRemoveRepositoryGroupName(repository),
     })
   }
@@ -363,7 +366,7 @@ const buildGroupNameMenuItems = (
 
   return [
     {
-      label: __DARWIN__ ? 'Move to Group' : 'Move to group',
+      label: __DARWIN__ ? tr('Move to Group') : tr('Move to group'),
       submenu,
     },
   ]
@@ -386,14 +389,14 @@ const buildWorktreeMenuItems = (
 
   if (onShowWorktrees !== undefined) {
     items.push({
-      label: __DARWIN__ ? 'Show Worktrees' : 'Show worktrees',
+      label: __DARWIN__ ? tr('Show Worktrees') : tr('Show worktrees'),
       action: () => onShowWorktrees(repository),
     })
   }
 
   if (onCreateWorktree !== undefined) {
     items.push({
-      label: __DARWIN__ ? 'New Worktree…' : 'New worktree…',
+      label: __DARWIN__ ? tr('New Worktree…') : tr('New worktree…'),
       action: () => onCreateWorktree(repository),
     })
   }
@@ -438,7 +441,7 @@ const buildAccountMenuItems = (
 
   if (signedOut) {
     submenu.push({
-      label: `@${assigned.login} (Signed out)`,
+      label: tr('@{0} (Signed out)', assigned.login),
       type: 'checkbox',
       checked: true,
       enabled: false,
@@ -457,7 +460,7 @@ const buildAccountMenuItems = (
     })
   }
 
-  return [{ label: 'Account', submenu }]
+  return [{ label: tr('Account'), submenu }]
 }
 
 const buildRepositorySettingsMenuItems = (
@@ -471,7 +474,9 @@ const buildRepositorySettingsMenuItems = (
 
   return [
     {
-      label: __DARWIN__ ? 'Repository Settings…' : 'Repository settings…',
+      label: __DARWIN__
+        ? tr('Repository Settings…')
+        : tr('Repository settings…'),
       action: () => config.onShowRepositorySettings(repository),
     },
   ]

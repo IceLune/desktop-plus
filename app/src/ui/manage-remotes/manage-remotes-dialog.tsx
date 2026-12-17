@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Repository } from '../../models/repository'
@@ -120,7 +121,8 @@ export class ManageRemotesDialog extends React.Component<
     if (this.state.loading) {
       return (
         <div className="remotes-loading">
-          <Loading /> Loading remotes…
+          <Loading />
+          {tr(' Loading remotes…')}
         </div>
       )
     }
@@ -131,8 +133,8 @@ export class ManageRemotesDialog extends React.Component<
       return (
         <div className="no-remotes">
           {this.state.remotes.length === 0
-            ? 'This repository has no remotes.'
-            : 'No remotes match your filter.'}
+            ? tr('This repository has no remotes.')
+            : tr('No remotes match your filter.')}
         </div>
       )
     }
@@ -147,8 +149,8 @@ export class ManageRemotesDialog extends React.Component<
         id="manage-remotes"
         title={
           __DARWIN__
-            ? 'Manage Remote Repositories'
-            : 'Manage remote repositories'
+            ? tr('Manage Remote Repositories')
+            : tr('Manage remote repositories')
         }
         onSubmit={this.props.onDismissed}
         onDismissed={this.props.onDismissed}
@@ -160,7 +162,7 @@ export class ManageRemotesDialog extends React.Component<
               autoFocus={true}
               displayClearButton={true}
               prefixedIcon={octicons.search}
-              placeholder="Filter remotes"
+              placeholder={tr('Filter remotes')}
               value={this.state.filterText}
               onValueChanged={this.onFilterTextChanged}
               onKeyDown={this.onFilterKeyDown}
@@ -170,7 +172,7 @@ export class ManageRemotesDialog extends React.Component<
               onClick={this.onNewRemote}
             >
               <Octicon symbol={octicons.plus} className="mr" />
-              {__DARWIN__ ? 'New Remote' : 'New remote'}
+              {__DARWIN__ ? tr('New Remote') : tr('New remote')}
             </Button>
           </Row>
 

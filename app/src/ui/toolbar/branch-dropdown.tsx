@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { isAssistedCommitRepositoryLocked } from '../../models/assisted-commit-run'
 import { isRepositoryAffectedByAssistedCommit } from '../../lib/git/repository-operation'
@@ -169,7 +170,7 @@ export class BranchDropdown extends React.Component<IBranchDropdownProps> {
     let icon: OcticonSymbol = octicons.gitBranch
     let iconClassName: string | undefined = undefined
     let title: string
-    let description = __DARWIN__ ? 'Current Branch' : 'Current branch'
+    let description = __DARWIN__ ? tr('Current Branch') : tr('Current branch')
     let canOpen = true
     let disabled =
       isAssistedCommitRepositoryLocked(changesState.assistedCommit) ||
@@ -185,15 +186,15 @@ export class BranchDropdown extends React.Component<IBranchDropdownProps> {
       return null
     } else if (tip.kind === TipState.Unborn) {
       title = tip.ref
-      tooltip = `Current branch is ${tip.ref}`
+      tooltip = tr('Current branch is {0}', tip.ref)
       canOpen = branchesState.allBranches.some(
         b => !b.isDesktopForkRemoteBranch
       )
     } else if (tip.kind === TipState.Detached) {
-      title = `On ${tip.currentSha.substring(0, 7)}`
-      tooltip = 'Currently on a detached HEAD'
+      title = tr('On {0}', tip.currentSha.substring(0, 7))
+      tooltip = tr('Currently on a detached HEAD')
       icon = octicons.gitCommit
-      description = 'Detached HEAD'
+      description = tr('Detached HEAD')
     } else if (tip.kind === TipState.Valid) {
       title = tooltip = tip.branch.name
     } else {
@@ -211,18 +212,18 @@ export class BranchDropdown extends React.Component<IBranchDropdownProps> {
         description = `${description} (${friendlyProgress}%)`
       }
 
-      tooltip = `Checking out ${checkoutProgress.target}`
+      tooltip = tr('Checking out {0}', checkoutProgress.target)
       progressValue = checkoutProgress.value
       icon = syncClockwise
       iconClassName = 'spin'
       canOpen = false
     } else if (conflictState !== null && isRebaseConflictState(conflictState)) {
       title = conflictState.targetBranch
-      description = 'Rebasing branch'
+      description = tr('Rebasing branch')
       icon = octicons.gitBranch
       canOpen = false
       disabled = true
-      tooltip = `Rebasing ${conflictState.targetBranch}`
+      tooltip = tr('Rebasing {0}', conflictState.targetBranch)
     }
 
     const isOpen = this.props.isOpen
@@ -249,7 +250,7 @@ export class BranchDropdown extends React.Component<IBranchDropdownProps> {
           onResize={this.onResize}
           maximumWidth={this.props.branchDropdownWidth.max}
           minimumWidth={this.props.branchDropdownWidth.min}
-          description="Current branch dropdown button"
+          description={tr('Current branch dropdown button')}
         >
           <ToolbarDropdown
             className="branch-button"
@@ -336,7 +337,7 @@ export class BranchDropdown extends React.Component<IBranchDropdownProps> {
 
     items.push({ type: 'separator' })
     items.push({
-      label: __DARWIN__ ? 'Manage Remotes…' : 'Manage remotes…',
+      label: __DARWIN__ ? tr('Manage Remotes…') : tr('Manage remotes…'),
       action: this.onManageRemotes,
     })
 

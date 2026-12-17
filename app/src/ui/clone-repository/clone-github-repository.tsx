@@ -1,3 +1,5 @@
+import { LanguageContext } from '../lib/language-context'
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Account } from '../../models/account'
@@ -87,6 +89,8 @@ interface ICloneGithubRepositoryProps {
 }
 
 export class CloneGithubRepository extends React.PureComponent<ICloneGithubRepositoryProps> {
+  public static contextType = LanguageContext
+
   private renderAccountPicker = () => {
     return (
       <AccountPicker
@@ -122,11 +126,13 @@ export class CloneGithubRepository extends React.PureComponent<ICloneGithubRepos
         <Row className="local-path-field">
           <TextBox
             value={this.props.path}
-            label={__DARWIN__ ? 'Local Path' : 'Local path'}
-            placeholder="repository path"
+            label={__DARWIN__ ? tr('Local Path') : tr('Local path')}
+            placeholder={tr('repository path')}
             onValueChanged={this.props.onPathChanged}
           />
-          <Button onClick={this.props.onChooseDirectory}>Choose…</Button>
+          <Button onClick={this.props.onChooseDirectory}>
+            {tr('Choose…')}
+          </Button>
         </Row>
       </DialogContent>
     )

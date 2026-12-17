@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import type { SessionConfig } from '@github/copilot-sdk'
 import { IAssistedCommitAnalysis } from '../models/assisted-commit'
 import {
@@ -58,7 +59,7 @@ async function disposeAssistedCommitClient(
   let timer: ReturnType<typeof setTimeout> | undefined
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(
-      () => reject(new Error('Copilot assisted commit cleanup timed out')),
+      () => reject(new Error(tr('Copilot assisted commit cleanup timed out'))),
       AssistedCommitCleanupTimeoutMs
     )
   })
@@ -70,7 +71,7 @@ async function disposeAssistedCommitClient(
     }
     const errors = await client.stop()
     if (errors.length > 0) {
-      throw new AggregateError(errors, 'Copilot runtime cleanup failed')
+      throw new AggregateError(errors, tr('Copilot runtime cleanup failed'))
     }
   }
   const pending = cleanup()
@@ -84,7 +85,7 @@ async function disposeAssistedCommitClient(
     } catch (forceStopError) {
       throw new AggregateError(
         [error, forceStopError],
-        'Copilot runtime cleanup and force stop failed'
+        tr('Copilot runtime cleanup and force stop failed')
       )
     }
     const settled = pending.then(
@@ -96,7 +97,7 @@ async function disposeAssistedCommitClient(
         () =>
           reject(
             new Error(
-              'Copilot graceful cleanup did not settle after force stop'
+              tr('Copilot graceful cleanup did not settle after force stop')
             )
           ),
         AssistedCommitCleanupTimeoutMs
@@ -107,7 +108,7 @@ async function disposeAssistedCommitClient(
     } catch (joinError) {
       throw new AggregateError(
         [error, joinError],
-        'Copilot runtime stopped, but graceful cleanup is still pending'
+        tr('Copilot runtime stopped, but graceful cleanup is still pending')
       )
     }
     log.warn(
@@ -152,11 +153,11 @@ export async function runAssistedCommitPlanningRequest(
     options.signal?.aborted
       ? new CopilotAssistedCommitError(
           'cancelled',
-          'Assisted commit planning cancelled'
+          tr('Assisted commit planning cancelled')
         )
       : new CopilotAssistedCommitError(
           'timed-out',
-          'Assisted commit planning timed out'
+          tr('Assisted commit planning timed out')
         )
   const throwIfCancelled = () => {
     if (signal.aborted) {
@@ -248,7 +249,7 @@ export async function runAssistedCommitPlanningRequest(
     if (cleanupErrors.length > 0) {
       throw new CopilotAssistedCommitError(
         'cleanup-failed',
-        'Copilot assisted commit resources could not be cleaned up',
+        tr('Copilot assisted commit resources could not be cleaned up'),
         {
           cause: failed
             ? failure

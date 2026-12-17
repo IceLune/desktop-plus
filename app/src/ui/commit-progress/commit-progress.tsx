@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
@@ -37,7 +38,7 @@ export class CommitProgress extends React.Component<ICommitProgressProps> {
     return (
       <Dialog
         id="commit-progress-dialog"
-        title={`Committing changes`}
+        title={tr('Committing changes')}
         onDismissed={this.onDismissed}
         onSubmit={this.onDismissed}
       >
@@ -52,7 +53,7 @@ export class CommitProgress extends React.Component<ICommitProgressProps> {
 
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText={'Close'}
+            okButtonText={tr('Close')}
             cancelButtonVisible={false}
           />
         </DialogFooter>

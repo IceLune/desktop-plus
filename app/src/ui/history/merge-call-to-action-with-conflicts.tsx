@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { HistoryTabMode } from '../../lib/app-state'
@@ -192,7 +193,7 @@ export class MergeCallToActionWithConflicts extends React.Component<
         <DropdownSelectButton
           checkedOption={this.state.selectedOperation}
           options={getMergeOptions()}
-          dropdownAriaLabel="Merge options"
+          dropdownAriaLabel={tr('Merge options')}
           disabled={disabled}
           onCheckedOptionChange={this.onOperationChange}
           onSubmit={this.onOperationInvoked}
@@ -250,8 +251,8 @@ export class MergeCallToActionWithConflicts extends React.Component<
   private renderLoadingMessage() {
     return (
       <div className="merge-message merge-message-loading">
-        Checking for ability to {this.state.selectedOperation.toLowerCase()}{' '}
-        automatically…
+        {tr('Checking for ability to ')}
+        {this.state.selectedOperation.toLowerCase()} {tr('automatically…')}
       </div>
     )
   }
@@ -261,15 +262,16 @@ export class MergeCallToActionWithConflicts extends React.Component<
       return null
     }
 
-    const pluralized = this.commitCount === 1 ? 'commit' : 'commits'
+    const pluralized = this.commitCount === 1 ? tr('commit') : tr('commits')
 
     if (this.state.selectedOperation === MultiCommitOperationKind.Rebase) {
       return (
         <div className="merge-message">
-          This will update <strong>{currentBranch.name}</strong>
-          {` by applying its `}
+          {tr('This will update ')}
+          <strong>{currentBranch.name}</strong>
+          {tr(' by applying its ')}
           <strong>{`${this.commitCount} ${pluralized}`}</strong>
-          {` on top of `}
+          {tr(' on top of ')}
           <strong>{branch.name}</strong>
         </div>
       )
@@ -277,11 +279,11 @@ export class MergeCallToActionWithConflicts extends React.Component<
 
     return (
       <div className="merge-message">
-        This will merge
+        {tr('This will merge')}
         <strong>{` ${this.commitCount} ${pluralized}`}</strong>
-        {` from `}
+        {tr(' from ')}
         <strong>{branch.name}</strong>
-        {` into `}
+        {tr(' into ')}
         <strong>{currentBranch.name}</strong>
       </div>
     )
@@ -291,14 +293,14 @@ export class MergeCallToActionWithConflicts extends React.Component<
     if (this.state.selectedOperation === MultiCommitOperationKind.Rebase) {
       return (
         <div className="merge-message">
-          Unable to start rebase. Check you have chosen a valid branch.
+          {tr('Unable to start rebase. Check you have chosen a valid branch.')}
         </div>
       )
     }
 
     return (
       <div className="merge-message">
-        Unable to merge unrelated histories in this repository
+        {tr('Unable to merge unrelated histories in this repository')}
       </div>
     )
   }
@@ -308,14 +310,14 @@ export class MergeCallToActionWithConflicts extends React.Component<
     branch: Branch,
     count: number
   ) {
-    const pluralized = count === 1 ? 'file' : 'files'
+    const pluralized = count === 1 ? tr('file') : tr('files')
     return (
       <div className="merge-message">
-        There will be
-        <strong>{` ${count} conflicted ${pluralized}`}</strong>
-        {` when merging `}
+        {tr('There will be')}
+        <strong>{tr(' {0} conflicted {1?}', count, pluralized)}</strong>
+        {tr(' when merging ')}
         <strong>{branch.name}</strong>
-        {` into `}
+        {tr(' into ')}
         <strong>{currentBranch.name}</strong>
       </div>
     )

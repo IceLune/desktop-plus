@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dispatcher } from '../dispatcher'
 import { DialogFooter, DialogContent, Dialog } from '../dialog'
@@ -31,7 +32,9 @@ export class PushNeedsPullWarning extends React.Component<
     return (
       <Dialog
         title={
-          __DARWIN__ ? 'Newer Commits on Remote' : 'Newer commits on remote'
+          __DARWIN__
+            ? tr('Newer Commits on Remote')
+            : tr('Newer commits on remote')
         }
         dismissDisabled={this.state.isLoading}
         disabled={this.state.isLoading}
@@ -42,15 +45,14 @@ export class PushNeedsPullWarning extends React.Component<
       >
         <DialogContent>
           <p>
-            Desktop Plus is unable to push commits to this branch because there
-            are commits on the remote that are not present on your local branch.
-            Fetch these new commits before pushing in order to reconcile them
-            with your local commits.
+            {tr(
+              'Desktop Plus is unable to push commits to this branch because there are commits on the remote that are not present on your local branch. Fetch these new commits before pushing in order to reconcile them with your local commits.'
+            )}
           </p>
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Fetch"
+            okButtonText={tr('Fetch')}
             okButtonDisabled={this.state.isLoading}
           />
         </DialogFooter>

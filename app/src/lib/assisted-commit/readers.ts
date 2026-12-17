@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { GitError } from '../git/core'
 import { GitError as DugiteError } from 'dugite'
 import { Repository } from '../../models/repository'
@@ -202,7 +203,7 @@ export class AssistedCommitReaders {
             ? state.error
             : new AggregateError(
                 [state.error, error],
-                'Assisted commit selection refresh failed'
+                tr('Assisted commit selection refresh failed')
               )
           : error
       run.selectionReadError = cause
@@ -212,7 +213,7 @@ export class AssistedCommitReaders {
         new ErrorWithMetadata(
           error instanceof Error
             ? error
-            : new Error('Could not verify restored assisted selections', {
+            : new Error(tr('Could not verify restored assisted selections'), {
                 cause: error,
               }),
           { repository }
@@ -281,7 +282,7 @@ export class AssistedCommitReaders {
       const metadata = new ErrorWithMetadata(
         error instanceof Error
           ? error
-          : new Error('Could not load deferred History', { cause: error }),
+          : new Error(tr('Could not load deferred History'), { cause: error }),
         { repository: deferred }
       )
       if (accepted !== undefined) {
@@ -312,7 +313,7 @@ export class AssistedCommitReaders {
       } catch (notificationError) {
         throw new AggregateError(
           [metadata, notificationError],
-          'Desktop could not present the deferred History error'
+          tr('Desktop could not present the deferred History error')
         )
       }
       return metadata

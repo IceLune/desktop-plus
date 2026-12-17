@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { Account, getAccountKey, IAccountIdentity } from '../models/account'
 import { lookupPreferredEmail } from './email'
 import { gitAuthorNameIsValid } from '../ui/lib/identifier-rules'
@@ -52,13 +53,13 @@ export function refreshManagedCommitIdentities(
 /** Describe why a managed commit name is invalid, if it is. */
 export function getManagedCommitNameError(name: string): string | undefined {
   if (name.trim().length === 0) {
-    return 'Enter a name.'
+    return tr('Enter a name.')
   }
   if (!gitAuthorNameIsValid(name)) {
-    return 'Name can’t consist only of punctuation.'
+    return tr('Name can’t consist only of punctuation.')
   }
   if (/[\0\r\n]/.test(name)) {
-    return 'Name can’t contain line breaks.'
+    return tr('Name can’t contain line breaks.')
   }
   return undefined
 }
@@ -66,10 +67,10 @@ export function getManagedCommitNameError(name: string): string | undefined {
 /** Describe why a managed commit email is invalid, if it is. */
 export function getManagedCommitEmailError(email: string): string | undefined {
   if (email.trim().length === 0) {
-    return 'Enter an email.'
+    return tr('Enter an email.')
   }
   if (/[\0\r\n<>]/.test(email)) {
-    return 'Email can’t contain angle brackets or line breaks.'
+    return tr('Email can’t contain angle brackets or line breaks.')
   }
   return undefined
 }
@@ -153,7 +154,7 @@ export function getManagedCommitEnvironment(
   }
   if (!isValidManagedCommitIdentity(identity)) {
     throw new Error(
-      'The managed commit name or email is invalid. Update Git preferences.'
+      tr('The managed commit name or email is invalid. Update Git preferences.')
     )
   }
   return {

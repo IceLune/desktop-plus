@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { IRevertProgress } from '../../models/progress'
 import { ToolbarButton, ToolbarButtonStyle } from './button'
@@ -41,7 +42,7 @@ export class RevertProgress extends React.Component<IRevertProgressProps, {}> {
 
   public render() {
     const progress = this.props.progress
-    const title = progress.title || 'Hang on…'
+    const title = progress.title || tr('Hang on…')
 
     return (
       <Resizable
@@ -50,10 +51,10 @@ export class RevertProgress extends React.Component<IRevertProgressProps, {}> {
         onResize={this.onResize}
         maximumWidth={this.props.width.max}
         minimumWidth={this.props.width.min}
-        description="Revert progress button"
+        description={tr('Revert progress button')}
       >
         <ToolbarButton
-          title="Reverting…"
+          title={tr('Reverting…')}
           description={title}
           progressValue={progress.value}
           className="revert-progress"

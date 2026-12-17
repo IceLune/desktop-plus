@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import {
   AppFileStatusKind,
   AppFileStatus,
@@ -19,7 +20,7 @@ import { ManualConflictResolution } from '../models/manual-conflict-resolution'
  *
  * Used in file lists.
  */
-export function mapStatus(status: AppFileStatus): string {
+export function mapStatus(status: AppFileStatus) {
   switch (status.kind) {
     case AppFileStatusKind.New:
     case AppFileStatusKind.Untracked:
@@ -98,15 +99,15 @@ export function getUnmergedStatusEntryDescription(
   entry: UnmergedStatusEntry,
   branch?: string
 ): string {
-  const suffix = branch ? ` from ${branch}` : ''
+  const suffix = branch ? tr(' from {0}', branch) : ''
 
   switch (entry) {
     case GitStatusEntry.Added:
-      return `Using the added file${suffix}`
+      return tr('Using the added file{0}', suffix)
     case GitStatusEntry.UpdatedButUnmerged:
-      return `Using the modified file${suffix}`
+      return tr('Using the modified file{0}', suffix)
     case GitStatusEntry.Deleted:
-      return `Using the deleted file${suffix}`
+      return tr('Using the deleted file{0}', suffix)
     default:
       return assertNever(entry, 'Unknown status entry to format')
   }
@@ -119,16 +120,16 @@ export function getLabelForManualResolutionOption(
   entry: UnmergedStatusEntry,
   branch?: string
 ): string {
-  const suffix = branch ? ` from ${branch}` : ''
+  const suffix = branch ? tr(' from {0}', branch) : ''
 
   switch (entry) {
     case GitStatusEntry.Added:
-      return `Use the added file${suffix}`
+      return tr('Use the added file{0}', suffix)
     case GitStatusEntry.UpdatedButUnmerged:
-      return `Use the modified file${suffix}`
+      return tr('Use the modified file{0}', suffix)
     case GitStatusEntry.Deleted:
-      const deleteSuffix = branch ? ` on ${branch}` : ''
-      return `Do not include this file${deleteSuffix}`
+      const deleteSuffix = branch ? tr(' on {0}', branch) : ''
+      return tr('Do not include this file{0}', deleteSuffix)
     default:
       return assertNever(entry, 'Unknown status entry to format')
   }

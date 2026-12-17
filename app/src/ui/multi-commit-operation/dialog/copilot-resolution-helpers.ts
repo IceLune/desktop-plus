@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import { ManualConflictResolution } from '../../../models/manual-conflict-resolution'
 import {
   ConflictedFileStatus,
@@ -12,8 +13,18 @@ export type CopilotFileResolutionChoice = 'copilot' | 'ours' | 'theirs'
 /** Label and icon for each resolution choice. */
 export const resolutionChoices = {
   copilot: { label: 'Copilot', icon: octicons.copilot },
-  ours: { label: 'Current', icon: octicons.chevronLeft },
-  theirs: { label: 'Incoming', icon: octicons.chevronRight },
+  ours: {
+    get label() {
+      return tr('Current')
+    },
+    icon: octicons.chevronLeft,
+  },
+  theirs: {
+    get label() {
+      return tr('Incoming')
+    },
+    icon: octicons.chevronRight,
+  },
 } as const
 
 /**
@@ -79,19 +90,19 @@ export function getDeleteConflictLabels(
   const deletedSide = getDeletedSide(status)
 
   if (deletedSide === 'ours') {
-    const keepSuffix = theirBranch ? ` from ${theirBranch}` : ''
-    const deleteSuffix = ourBranch ? ` on ${ourBranch}` : ''
+    const keepSuffix = theirBranch ? tr(' from {0}', theirBranch) : ''
+    const deleteSuffix = ourBranch ? tr(' on {0}', ourBranch) : ''
     return {
-      oursLabel: `Delete file${deleteSuffix}`,
-      theirsLabel: `Keep file${keepSuffix}`,
+      oursLabel: tr('Delete file{0}', deleteSuffix),
+      theirsLabel: tr('Keep file{0}', keepSuffix),
     }
   }
 
-  const keepSuffix = ourBranch ? ` from ${ourBranch}` : ''
-  const deleteSuffix = theirBranch ? ` on ${theirBranch}` : ''
+  const keepSuffix = ourBranch ? tr(' from {0}', ourBranch) : ''
+  const deleteSuffix = theirBranch ? tr(' on {0}', theirBranch) : ''
   return {
-    oursLabel: `Keep file${keepSuffix}`,
-    theirsLabel: `Delete file${deleteSuffix}`,
+    oursLabel: tr('Keep file{0}', keepSuffix),
+    theirsLabel: tr('Delete file{0}', deleteSuffix),
   }
 }
 
@@ -110,10 +121,10 @@ export function getDeleteConflictChoiceLabel(
   }
 
   if (deletedSide === 'ours') {
-    return choice === 'ours' ? 'Delete file' : 'Keep file'
+    return choice === 'ours' ? tr('Delete file') : tr('Keep file')
   }
 
-  return choice === 'ours' ? 'Keep file' : 'Delete file'
+  return choice === 'ours' ? tr('Keep file') : tr('Delete file')
 }
 
 /**
@@ -130,10 +141,10 @@ export function getOursTheirsLabels(
   }
 
   const oursLabel = ourBranch
-    ? `Use current file from ${ourBranch}`
-    : 'Use current file'
+    ? tr('Use current file from {0}', ourBranch)
+    : tr('Use current file')
   const theirsLabel = theirBranch
-    ? `Use incoming file from ${theirBranch}`
-    : 'Use incoming file'
+    ? tr('Use incoming file from {0}', theirBranch)
+    : tr('Use incoming file')
   return { oursLabel, theirsLabel }
 }

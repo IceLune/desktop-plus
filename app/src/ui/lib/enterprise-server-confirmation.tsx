@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { getHTMLURL } from '../../lib/api'
 import { Ref } from './ref'
@@ -19,7 +20,7 @@ export class EnterpriseServerConfirmation extends React.Component<IEnterpriseSer
         id={enterpriseServerConfirmationDescriptionId}
         className="enterprise-server-confirmation"
       >
-        <p>Git is requesting permission to sign in to this server:</p>
+        <p>{tr('Git is requesting permission to sign in to this server:')}</p>
         <p>
           <Ref>{getHTMLURL(this.props.endpoint)}</Ref>
         </p>
@@ -27,10 +28,11 @@ export class EnterpriseServerConfirmation extends React.Component<IEnterpriseSer
           <Octicon symbol={octicons.alert} />
           <p>
             <strong>
-              Only continue if you recognize and trust this server.
+              {tr('Only continue if you recognize and trust this server.')}
             </strong>{' '}
-            Confirm this address appears in your browser. Otherwise, cancel and
-            contact your repository administrator.
+            {tr(
+              'Confirm this address appears in your browser. Otherwise, cancel and contact your repository administrator.'
+            )}
           </p>
         </div>
       </div>

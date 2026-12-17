@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
@@ -15,28 +16,32 @@ export class CantDeleteMainBranch extends React.Component<ICantDeleteMainBranchP
     return (
       <Dialog
         id="cant-delete-main-branch"
-        title={__DARWIN__ ? 'Cannot Delete Branch' : 'Cannot delete branch'}
+        title={
+          __DARWIN__ ? tr('Cannot Delete Branch') : tr('Cannot delete branch')
+        }
         onSubmit={this.props.onDismissed}
         onDismissed={this.props.onDismissed}
       >
         <DialogContent>
           <p>
-            You cannot delete the default branch{' '}
-            <Ref>{branchToDelete.name}</Ref> because it is currently
-            checked-out.
+            {tr('You cannot delete the default branch')}{' '}
+            <Ref>{branchToDelete.name}</Ref>
+            {tr(' because it is currently checked-out.')}
           </p>
           <p>
-            You will need to switch to a different branch before removing this
-            one.
+            {tr(
+              'You will need to switch to a different branch before removing this one.'
+            )}
           </p>
           <div className="secondary-text">
-            Tip: You can right-click on a branch and select "Set as default
-            branch" to change the default branch for the repository.
+            {tr(
+              'Tip: You can right-click on a branch and select "Set as default branch" to change the default branch for the repository.'
+            )}
           </div>
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Close"
+            okButtonText={tr('Close')}
             cancelButtonVisible={false}
           />
         </DialogFooter>

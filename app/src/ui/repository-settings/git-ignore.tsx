@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { DialogContent } from '../dialog'
 import { TextArea } from '../lib/text-area'
@@ -16,18 +17,20 @@ export class GitIgnore extends React.Component<IGitIgnoreProps, {}> {
     return (
       <DialogContent>
         <p id="ignored-files-description">
-          Editing <Ref>.gitignore</Ref>. This file specifies intentionally
-          untracked files that Git should ignore. Files already tracked by Git
-          are not affected.{' '}
+          {tr('Editing ')}
+          <Ref>.gitignore</Ref>
+          {tr(
+            '. This file specifies intentionally untracked files that Git should ignore. Files already tracked by Git are not affected.'
+          )}{' '}
           <LinkButton onClick={this.props.onShowExamples}>
-            Learn more about gitignore files
+            {tr('Learn more about gitignore files')}
           </LinkButton>
         </p>
 
         <TextArea
-          ariaLabel="Ignored files"
+          ariaLabel={tr('Ignored files')}
           ariaDescribedBy="ignored-files-description"
-          placeholder="Ignored files"
+          placeholder={tr('Ignored files')}
           value={this.props.text || ''}
           onValueChanged={this.props.onIgnoreTextChanged}
           textareaClassName="gitignore"

@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import * as React from 'react'
 import { ErrorType } from './shared'
 import { TitleBar } from '../ui/window/title-bar'
@@ -71,7 +72,7 @@ function prepareErrorMessage(error: Error) {
     message = `${error.name}: ${error.message}`
   }
 
-  return `${message}\n\nVersion: ${getVersion()}\nOS: ${getOS()}\n`
+  return tr('{0}\n\nVersion: {1}\nOS: {2}\n', message, getVersion(), getOS())
 }
 
 /**
@@ -134,8 +135,8 @@ export class CrashApp extends React.Component<CrashAppProps, ICrashAppState> {
   private renderTitle() {
     const message =
       this.state.type === 'launch'
-        ? 'Desktop Plus failed to launch'
-        : 'Desktop Plus encountered an error'
+        ? tr('Desktop Plus failed to launch')
+        : tr('Desktop Plus encountered an error')
 
     return (
       <header>
@@ -149,19 +150,19 @@ export class CrashApp extends React.Component<CrashAppProps, ICrashAppState> {
     if (this.state.type === 'launch') {
       return (
         <p>
-          Desktop Plus encountered a catastrophic error that prevents it from
-          launching. This has been reported to the team, but if you encounter
-          this repeatedly please report this issue to the Desktop Plus{' '}
-          <LinkButton uri={issuesUri}>issue tracker</LinkButton>.
+          {tr(
+            'Desktop Plus encountered a catastrophic error that prevents it from launching. This has been reported to the team, but if you encounter this repeatedly please report this issue to the Desktop Plus'
+          )}{' '}
+          <LinkButton uri={issuesUri}>{tr('issue tracker')}</LinkButton>.
         </p>
       )
     } else {
       return (
         <p>
-          Desktop Plus has encountered an unrecoverable error and will need to
-          restart. This has been reported to the team, but if you encounter this
-          repeatedly please report this issue to the Desktop Plus{' '}
-          <LinkButton uri={issuesUri}>issue tracker</LinkButton>.
+          {tr(
+            'Desktop Plus has encountered an unrecoverable error and will need to restart. This has been reported to the team, but if you encounter this repeatedly please report this issue to the Desktop Plus'
+          )}{' '}
+          <LinkButton uri={issuesUri}>{tr('issue tracker')}</LinkButton>.
         </p>
       )
     }
@@ -186,9 +187,9 @@ export class CrashApp extends React.Component<CrashAppProps, ICrashAppState> {
     // We don't support restarting in dev mode since we can't
     // control the life time of the dev server.
     if (__DEV__) {
-      quitText = __DARWIN__ ? 'Quit' : 'Exit'
+      quitText = __DARWIN__ ? tr('Quit') : tr('Exit')
     } else {
-      quitText = __DARWIN__ ? 'Quit and Restart' : 'Exit and restart'
+      quitText = __DARWIN__ ? tr('Quit and Restart') : tr('Exit and restart')
     }
 
     return (

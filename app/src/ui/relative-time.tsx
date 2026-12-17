@@ -1,3 +1,5 @@
+import { getLanguage, tr } from '../lib/i18n'
+import { LanguageContext } from './lib/language-context'
 import * as React from 'react'
 import { TooltippedContent } from './lib/tooltipped-content'
 import { formatDate } from '../lib/format-date'
@@ -66,7 +68,7 @@ export function getRelativeTimeInfoFromDate(
   } else if (duration < MINUTE) {
     return {
       absoluteText,
-      relativeText: 'just now',
+      relativeText: tr('just now'),
       duration: MINUTE - duration,
     }
   } else if (duration < HOUR) {
@@ -104,7 +106,10 @@ export class RelativeTime extends React.Component<
   IRelativeTimeProps,
   IRelativeTimeState
 > {
+  public static contextType = LanguageContext
+
   private timer: number | null = null
+  private language = getLanguage()
 
   public constructor(props: IRelativeTimeProps) {
     super(props)
@@ -132,6 +137,7 @@ export class RelativeTime extends React.Component<
   }
 
   private updateWithDate(then: Date) {
+    this.language = getLanguage()
     const { onlyRelative } = this.props
 
     const { absoluteText, relativeText, duration } =
@@ -149,13 +155,19 @@ export class RelativeTime extends React.Component<
   }
 
   public componentWillReceiveProps(nextProps: IRelativeTimeProps) {
-    if (this.props.date !== nextProps.date) {
+    if (this.props.date !== nextProps.date || this.language !== getLanguage()) {
       this.updateWithDate(nextProps.date)
     }
   }
 
   public componentWillMount() {
     this.updateWithDate(this.props.date)
+  }
+
+  public componentDidUpdate() {
+    if (this.language !== getLanguage()) {
+      this.updateWithDate(this.props.date)
+    }
   }
 
   public componentWillUnmount() {

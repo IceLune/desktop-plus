@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import * as URL from 'url'
 import { Account, AccountAPIType, UnknownLogin } from '../models/account'
 import {
@@ -2017,7 +2018,10 @@ export class API {
       if (e instanceof APIError) {
         if (org !== null) {
           throw new Error(
-            `Unable to create repository for organization '${org.login}'. Verify that the repository does not already exist and that you have permission to create a repository there.`
+            tr(
+              "Unable to create repository for organization '{0}'. Verify that the repository does not already exist and that you have permission to create a repository there.",
+              org.login
+            )
           )
         }
         throw e
@@ -2025,7 +2029,9 @@ export class API {
 
       log.error(`createRepository: failed with endpoint ${this.endpoint}`, e)
       throw new Error(
-        `Unable to publish repository. Please check if you have an internet connection and try again.`
+        tr(
+          'Unable to publish repository. Please check if you have an internet connection and try again.'
+        )
       )
     }
   }
@@ -2834,7 +2840,7 @@ export class API {
     message: string
   ): Promise<CopilotChatCompletionResponse> {
     if (!this.copilotEndpoint) {
-      throw new Error('No Copilot endpoint available')
+      throw new Error(tr('No Copilot endpoint available'))
     }
 
     const response = await this.request(this.copilotEndpoint, 'POST', path, {
@@ -2861,12 +2867,12 @@ export class API {
       const retryAfter = response.headers.get('Retry-After')
       if (retryAfter) {
         throw new CopilotError(
-          `Rate limited, retry after ${retryAfter} seconds.`,
+          tr('Rate limited, retry after {0} seconds.', retryAfter),
           response.status
         )
       } else {
         throw new CopilotError(
-          'Rate limited, try again in a few minutes.',
+          tr('Rate limited, try again in a few minutes.'),
           response.status
         )
       }
@@ -2877,14 +2883,14 @@ export class API {
       )
     } else if (response.status === HttpStatusCode.Unauthorized) {
       throw new CopilotError(
-        'Unauthorized: error with authentication.',
+        tr('Unauthorized: error with authentication.'),
         response.status
       )
     } else if (response.status === HttpStatusCode.Forbidden) {
       const body = await response.text()
       if (body.includes('unauthorized: not licensed to use Copilot')) {
         throw new CopilotError(
-          'Unauthorized: not licensed to use Copilot.',
+          tr('Unauthorized: not licensed to use Copilot.'),
           response.status
         )
       } else if (
@@ -2893,14 +2899,14 @@ export class API {
         )
       ) {
         throw new CopilotError(
-          'Unauthorized: not authorized to use this Copilot feature.',
+          tr('Unauthorized: not authorized to use this Copilot feature.'),
           response.status
         )
       } else if (
         body.includes('integration does not have GitHub chat enabled')
       ) {
         throw new CopilotError(
-          'Integration does not have GitHub chat enabled.',
+          tr('Integration does not have GitHub chat enabled.'),
           response.status
         )
       } else {
@@ -2908,18 +2914,20 @@ export class API {
       }
     } else if (response.status === 466) {
       throw new CopilotError(
-        'Client issue: unsupported API version.',
+        tr('Client issue: unsupported API version.'),
         response.status
       )
     } else if (response.status >= HttpStatusCode.BadRequest) {
-      const internalError = `Internal server error, code: ${
-        response.status
-      }, request ID: ${response.headers.get('X-Github-Request-Id')}.`
+      const internalError = tr(
+        'Internal server error, code: {0}, request ID: {1}.',
+        response.status,
+        response.headers.get('X-Github-Request-Id')
+      )
       console.error(
         `Copilot request failed with status ${response.status}: ${internalError}`
       )
       throw new CopilotError(
-        'Something went wrong. Please, try again later.',
+        tr('Something went wrong. Please, try again later.'),
         response.status
       )
     }
@@ -2938,7 +2946,7 @@ export class API {
       }
     }
 
-    throw new Error('No data line found in response')
+    throw new Error(tr('No data line found in response'))
   }
 
   /**
@@ -2960,12 +2968,12 @@ export class API {
       const choice = response.choices.at(0)
 
       if (!choice) {
-        throw new Error('No choice found in response')
+        throw new Error(tr('No choice found in response'))
       }
 
       const message = choice.message.content
       if (!message) {
-        throw new Error('No message found in response')
+        throw new Error(tr('No message found in response'))
       }
 
       return parseCopilotCommitMessage(message)
@@ -3164,13 +3172,14 @@ export class API {
         response
       )
     } catch (e) {
-      const msg = `Unable to create push protection bypass.
-
-    Repository: ${owner}/${name}
-    Reason: ${reason}
-    Placeholder Id: ${placeholderId}.
-
-    Try again at: ${bypassURL}`
+      const msg = tr(
+        'Unable to create push protection bypass.\n\n    Repository: {0}/{1}\n    Reason: {2}\n    Placeholder Id: {3}.\n\n    Try again at: {4}',
+        owner,
+        name,
+        reason,
+        placeholderId,
+        bypassURL
+      )
 
       log.error(msg, e)
       throw new Error(msg)
@@ -4578,7 +4587,12 @@ export class ForgejoAPI extends API {
     const headSha = await this.fetchPullRequestHeadSha(owner, name, prNumber)
     if (!headSha) {
       throw new Error(
-        `Unable to resolve head SHA for PR ${prNumber} (${owner}/${name})`
+        tr(
+          'Unable to resolve head SHA for PR {0} ({1}/{2})',
+          prNumber,
+          owner,
+          name
+        )
       )
     }
     return encodeURIComponent(headSha)
@@ -4678,7 +4692,10 @@ export class ForgejoAPI extends API {
       if (e instanceof APIError) {
         if (org !== null) {
           throw new Error(
-            `Unable to create repository for organization '${org.login}'. Verify that the repository does not already exist and that you have permission to create a repository there.`
+            tr(
+              "Unable to create repository for organization '{0}'. Verify that the repository does not already exist and that you have permission to create a repository there.",
+              org.login
+            )
           )
         }
         throw e
@@ -4686,7 +4703,9 @@ export class ForgejoAPI extends API {
 
       log.error(`createRepository: failed with endpoint ${this.endpoint}`, e)
       throw new Error(
-        `Unable to publish repository. Please check if you have an internet connection and try again.`
+        tr(
+          'Unable to publish repository. Please check if you have an internet connection and try again.'
+        )
       )
     }
   }

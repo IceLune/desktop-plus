@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { Disposable } from 'event-kit'
 import { Account, AccountAPIType, UnknownLogin } from '../../models/account'
 import { assertNever, fatalError } from '../fatal-error'
@@ -35,6 +36,7 @@ import { TypedBaseStore } from './base-store'
 import { generatePKCEParameters } from '../pkce'
 import { IOAuthAction } from '../parse-app-url'
 import { shell } from '../app-shell'
+import { preparePreviewOAuth } from '../../ui/main-process-proxy'
 import noop from 'lodash/noop'
 import { AccountsStore } from './accounts-store'
 import { RepoType } from '../../models/github-repository'
@@ -264,11 +266,17 @@ function parseSelfHostedInstanceURL(
   } catch (e) {
     if (e.name === InvalidURLErrorName) {
       throw new Error(
-        `The ${name} instance address doesn't appear to be a valid URL. We're expecting something like https://git.example.com.`
+        tr(
+          "The {0} instance address doesn't appear to be a valid URL. We're expecting something like https://git.example.com.",
+          name
+        )
       )
     } else if (e.name === InvalidProtocolErrorName) {
       throw new Error(
-        `Unsupported protocol. Only https is supported when signing in to a self-hosted ${name} instance.`
+        tr(
+          'Unsupported protocol. Only https is supported when signing in to a self-hosted {0} instance.',
+          name
+        )
       )
     }
     throw e
@@ -279,31 +287,46 @@ function parseSelfHostedInstanceURL(
     parsed = new URL(validUrl)
   } catch {
     throw new Error(
-      `The ${name} instance address doesn't appear to be a valid URL. We're expecting something like https://git.example.com.`
+      tr(
+        "The {0} instance address doesn't appear to be a valid URL. We're expecting something like https://git.example.com.",
+        name
+      )
     )
   }
 
   if (parsed.username !== '' || parsed.password !== '') {
     throw new Error(
-      `The ${name} instance address must not contain a username or a password.`
+      tr(
+        'The {0} instance address must not contain a username or a password.',
+        name
+      )
     )
   }
 
   if (parsed.search !== '' || parsed.hash !== '') {
     throw new Error(
-      `The ${name} instance address must not contain a query string or a fragment.`
+      tr(
+        'The {0} instance address must not contain a query string or a fragment.',
+        name
+      )
     )
   }
 
   if (parsed.pathname.replace(/\/+/g, '') !== '') {
     throw new Error(
-      `Only ${name} instances installed at the root of a host are supported, so the address can't contain a path. We're expecting something like https://git.example.com.`
+      tr(
+        "Only {0} instances installed at the root of a host are supported, so the address can't contain a path. We're expecting something like https://git.example.com.",
+        name
+      )
     )
   }
 
   if (isGitHubHostname(parsed.hostname)) {
     throw new Error(
-      `${parsed.hostname} is a GitHub address. Sign in to GitHub.com or to a GitHub Enterprise instance instead.`
+      tr(
+        '{0} is a GitHub address. Sign in to GitHub.com or to a GitHub Enterprise instance instead.',
+        parsed.hostname
+      )
     )
   }
 
@@ -326,17 +349,28 @@ function toTokenSignInError(
     switch (e.responseStatus) {
       case 401:
         return new Error(
-          `The personal access token was rejected by ${webBaseUrl}. Make sure it hasn't expired and that you copied it correctly.`
+          tr(
+            "The personal access token was rejected by {0}. Make sure it hasn't expired and that you copied it correctly.",
+            webBaseUrl
+          )
         )
       case 403: {
         const scopes = selfHostedTokenScopes[apiType].join(', ')
         return new Error(
-          `The personal access token doesn't grant enough access. Create one with the scopes ${scopes}.`
+          tr(
+            "The personal access token doesn't grant enough access. Create one with the scopes {0}.",
+            scopes
+          )
         )
       }
       case 404:
         return new Error(
-          `Couldn't find a ${name} API at ${endpoint}. Make sure the address points to a ${name} instance.`
+          tr(
+            "Couldn't find a {0} API at {1}. Make sure the address points to a {2} instance.",
+            name,
+            endpoint,
+            name
+          )
         )
       default:
         return e
@@ -345,11 +379,14 @@ function toTokenSignInError(
 
   if (e instanceof SyntaxError) {
     return new Error(
-      `Could not sign in to ${webBaseUrl}. We received an invalid response from the API. Make sure the address is correct and the API is not protected by Anubis, Cloudflare, or similar security mechanisms.`
+      tr(
+        'Could not sign in to {0}. We received an invalid response from the API. Make sure the address is correct and the API is not protected by Anubis, Cloudflare, or similar security mechanisms.',
+        webBaseUrl
+      )
     )
   }
 
-  return new Error(`Could not sign in to ${webBaseUrl}. ${e.message}`)
+  return new Error(tr('Could not sign in to {0}. {1}', webBaseUrl, e.message))
 }
 
 type OAuthProvider = RepoType
@@ -518,6 +555,25 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
       return
     }
 
+    if (__WIN32__ && __RELEASE_CHANNEL__ === 'preview') {
+      const ready = await preparePreviewOAuth().catch(() => false)
+      if (this.state !== loadingState) {
+        return
+      }
+      if (!ready) {
+        this.setState({
+          ...currentState,
+          loading: false,
+          error: new Error(
+            tr(
+              'Desktop Plus Preview cannot receive the sign-in callback. Check the default app for x-github-desktop-dev-auth in Windows Settings, then try again.'
+            )
+          ),
+        })
+        return
+      }
+    }
+
     const shortLived = await shouldRequestShortLivedTokens(
       currentState.endpoint
     )
@@ -527,6 +583,9 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
 
     const csrfToken = crypto.randomUUID()
     const { codeVerifier, codeChallenge } = await generatePKCEParameters()
+    if (this.state !== authenticatingState) {
+      return
+    }
 
     new Promise<Account>((resolve, reject) => {
       const { endpoint, apiType, resultCallback } = currentState
@@ -556,16 +615,25 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
           onAuthError: reject,
         },
       })
-      shell.openExternal(
-        this.getOauthAuthorizationURL(
-          oauthProvider,
-          endpoint,
-          csrfToken,
-          codeChallenge,
-          currentState.expectedLogin,
-          shortLived
-        )
+      const url = this.getOauthAuthorizationURL(
+        oauthProvider,
+        endpoint,
+        csrfToken,
+        codeChallenge,
+        currentState.expectedLogin,
+        shortLived
       )
+      shell.openExternal(url).then(opened => {
+        if (opened === false) {
+          reject(
+            new Error(
+              tr(
+                'Could not open your browser. Check your default browser and try again.'
+              )
+            )
+          )
+        }
+      }, reject)
     })
       .then(account => {
         if (
@@ -693,9 +761,11 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
         account.login.toLowerCase() !== expectedLogin.toLowerCase()
       ) {
         throw new Error(
-          `Please sign in as ${expectedLogin} on ${
+          tr(
+            'Please sign in as {0} on {1}. The browser signed in to a different account.',
+            expectedLogin,
             new URL(getHTMLURL(endpoint)).host
-          }. The browser signed in to a different account.`
+          )
         )
       }
       const stored = await this.accountStore.addAccount(account, credential)
@@ -707,7 +777,7 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
       }
       if (stored === null) {
         throw new Error(
-          'Unable to save your credentials. Please try signing in again.'
+          tr('Unable to save your credentials. Please try signing in again.')
         )
       }
       oauthState.onAuthCompleted(stored)
@@ -884,11 +954,15 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
       let error = e
       if (e.name === InvalidURLErrorName) {
         error = new Error(
-          `The GitHub Enterprise instance address doesn't appear to be a valid URL. We're expecting something like https://example.ghe.com.`
+          tr(
+            "The GitHub Enterprise instance address doesn't appear to be a valid URL. We're expecting something like https://example.ghe.com."
+          )
         )
       } else if (e.name === InvalidProtocolErrorName) {
         error = new Error(
-          'Unsupported protocol. Only https is supported when authenticating with GitHub Enterprise instances.'
+          tr(
+            'Unsupported protocol. Only https is supported when authenticating with GitHub Enterprise instances.'
+          )
         )
       }
 
@@ -1022,7 +1096,7 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
         ...currentState,
         loading: false,
         error: new Error(
-          'Unable to save your credentials. Please try signing in again.'
+          tr('Unable to save your credentials. Please try signing in again.')
         ),
       })
       return

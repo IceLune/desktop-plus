@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Row } from '../lib/row'
@@ -65,7 +66,7 @@ export class InstallingUpdate extends React.Component<IInstallingUpdateProps> {
     return (
       <Dialog
         id="installing-update"
-        title={__DARWIN__ ? 'Installing Update…' : 'Installing update…'}
+        title={__DARWIN__ ? tr('Installing Update…') : tr('Installing update…')}
         loading={true}
         onSubmit={this.props.onDismissed}
         backdropDismissable={false}
@@ -74,13 +75,14 @@ export class InstallingUpdate extends React.Component<IInstallingUpdateProps> {
       >
         <DialogContent>
           <Row className="updating-message">
-            Do not close Desktop Plus while the update is in progress. Closing
-            now may break your installation.
+            {tr(
+              'Do not close Desktop Plus while the update is in progress. Closing now may break your installation.'
+            )}
           </Row>
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText={__DARWIN__ ? 'Quit Anyway' : 'Quit anyway'}
+            okButtonText={__DARWIN__ ? tr('Quit Anyway') : tr('Quit anyway')}
             onOkButtonClick={this.onQuitAnywayButtonClicked}
             onCancelButtonClick={this.props.onDismissed}
             destructive={true}

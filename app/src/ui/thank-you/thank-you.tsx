@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { DesktopFakeRepository } from '../../lib/desktop-fake-repository'
 import { ReleaseNote } from '../../models/release-notes'
@@ -91,9 +92,11 @@ export class ThankYou extends React.Component<IThankYouProps, IThankYouState> {
       this.props.latestVersion !== null ? ` ${this.props.latestVersion}` : ''
     const thankYouNote = (
       <>
-        Thanks so much for all your hard work on Desktop Plus{version}. We're so
-        grateful for your willingness to contribute and make the app better for
-        everyone!
+        {tr('Thanks so much for all your hard work on Desktop Plus')}
+        {version}
+        {tr(
+          ". We're so grateful for your willingness to contribute and make the app better for everyone!"
+        )}
       </>
     )
 
@@ -101,13 +104,15 @@ export class ThankYou extends React.Component<IThankYouProps, IThankYouState> {
       <Dialog
         id="thank-you-notes"
         onDismissed={this.props.onDismissed}
-        title={`Thank you ${this.props.friendlyName}! 🎉`}
+        title={tr('Thank you {0}! 🎉', this.props.friendlyName)}
         onDialogRef={this.onDialogRef}
       >
         <DialogContent>
           <div className="container">
             <div className="thank-you-note">{thankYouNote}</div>
-            <div className="contributions-heading">You contributed:</div>
+            <div className="contributions-heading">
+              {tr('You contributed:')}
+            </div>
             <div className="contributions">
               {this.renderList(this.props.userContributions)}
             </div>

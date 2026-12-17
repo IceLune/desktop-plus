@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import {
   Dialog,
@@ -51,12 +52,12 @@ export class LocalChangesOverwrittenDialog extends React.Component<
   public render() {
     const overwrittenText =
       this.props.files.length > 0
-        ? ' The following files would be overwritten:'
+        ? tr(' The following files would be overwritten:')
         : null
 
     return (
       <Dialog
-        title="Error"
+        title={tr('Error')}
         id="local-changes-overwritten"
         loading={this.state.stashing}
         disabled={this.state.stashing}
@@ -69,8 +70,10 @@ export class LocalChangesOverwrittenDialog extends React.Component<
         <DialogContent>
           <div id="local-changes-error-description">
             <p>
-              Unable to {this.getRetryActionName()} when changes are present on
-              your branch.{overwrittenText}
+              {tr('Unable to ')}
+              {this.getRetryActionName()}
+              {tr(' when changes are present on your branch.')}
+              {overwrittenText}
             </p>
             {this.renderFiles()}
             {this.renderStashText()}
@@ -113,7 +116,9 @@ export class LocalChangesOverwrittenDialog extends React.Component<
       return null
     }
 
-    return <p>You can stash your changes now and recover them afterwards.</p>
+    return (
+      <p>{tr('You can stash your changes now and recover them afterwards.')}</p>
+    )
   }
 
   private renderFooter() {
@@ -126,11 +131,13 @@ export class LocalChangesOverwrittenDialog extends React.Component<
         <OkCancelButtonGroup
           okButtonText={
             __DARWIN__
-              ? 'Stash Changes and Continue'
-              : 'Stash changes and continue'
+              ? tr('Stash Changes and Continue')
+              : tr('Stash changes and continue')
           }
-          okButtonTitle="This will create a stash with your current changes. You can recover them by restoring the stash afterwards."
-          cancelButtonText="Close"
+          okButtonTitle={tr(
+            'This will create a stash with your current changes. You can recover them by restoring the stash afterwards.'
+          )}
+          cancelButtonText={tr('Close')}
         />
       </DialogFooter>
     )
@@ -183,35 +190,35 @@ export class LocalChangesOverwrittenDialog extends React.Component<
   private getRetryActionName() {
     switch (this.props.retryAction.type) {
       case RetryActionType.Checkout:
-        return 'checkout'
+        return tr('checkout')
       case RetryActionType.Pull:
-        return 'pull'
+        return tr('pull')
       case RetryActionType.Merge:
-        return 'merge'
+        return tr('merge')
       case RetryActionType.Rebase:
-        return 'rebase'
+        return tr('rebase')
       case RetryActionType.Clone:
-        return 'clone'
+        return tr('clone')
       case RetryActionType.Fetch:
-        return 'fetch'
+        return tr('fetch')
       case RetryActionType.Push:
-        return 'push'
+        return tr('push')
       case RetryActionType.CherryPick:
       case RetryActionType.CreateBranchForCherryPick:
       case RetryActionType.CherryPickToBranches:
-        return 'cherry-pick'
+        return tr('cherry-pick')
       case RetryActionType.Squash:
-        return 'squash'
+        return tr('squash')
       case RetryActionType.Reorder:
-        return 'reorder'
+        return tr('reorder')
       case RetryActionType.DiscardChanges:
-        return 'discard changes'
+        return tr('discard changes')
       case RetryActionType.StashChanges:
-        return 'stash changes'
+        return tr('stash changes')
       case RetryActionType.ResetAndPull:
-        return 'reset and pull'
+        return tr('reset and pull')
       case RetryActionType.PopStash:
-        return 'restore stashed changes'
+        return tr('restore stashed changes')
       default:
         assertNever(
           this.props.retryAction,

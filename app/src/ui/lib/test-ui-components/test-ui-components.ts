@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import { TestMenuEvent } from '../../../main-process/menu'
 import {
   isRepositoryWithGitHubRepository,
@@ -121,11 +122,11 @@ export function showTestUI(
     case 'test-unable-to-open-shell':
       return dispatcher.postError(
         new ShellError(
-          `Could not find executable for '${
-            __DARWIN__ ? 'Terminal' : 'Command Prompt'
-          }' at path 'some/invalid/path'.  Please open ${
-            __DARWIN__ ? 'Settings' : 'Options'
-          } and select an available shell.`
+          tr(
+            "Could not find executable for '{0}' at path 'some/invalid/path'.  Please open {1} and select an available shell.",
+            __DARWIN__ ? 'Terminal' : 'Command Prompt',
+            __DARWIN__ ? tr('Settings') : tr('Options')
+          )
         )
       )
     case 'test-undone-banner':
@@ -186,7 +187,7 @@ export function showTestUI(
   function testAppError() {
     return dispatcher.postError(
       new Error(
-        'Test Error - to use default error handler' + crypto.randomUUID()
+        tr('Test Error - to use default error handler') + crypto.randomUUID()
       )
     )
   }
@@ -217,7 +218,9 @@ export function showTestUI(
     if (repository == null || repository instanceof CloningRepository) {
       return dispatcher.postError(
         new Error(
-          'No repository to test with - check out a repository and try again'
+          tr(
+            'No repository to test with - check out a repository and try again'
+          )
         )
       )
     }
@@ -238,8 +241,8 @@ export function showTestUI(
       ],
       repository,
       context: {
-        summary: 'Test summary',
-        description: 'Test description',
+        summary: tr('Test summary'),
+        description: tr('Test description'),
       },
     })
   }
@@ -256,7 +259,9 @@ export function showTestUI(
     if (repository == null || repository instanceof CloningRepository) {
       return dispatcher.postError(
         new Error(
-          'No repository to test with - check out a repository and try again'
+          tr(
+            'No repository to test with - check out a repository and try again'
+          )
         )
       )
     }
@@ -290,7 +295,9 @@ export function showTestUI(
     ) {
       return dispatcher.postError(
         new Error(
-          'No GitHub repository to test with - check out a GitHub repository and try again'
+          tr(
+            'No GitHub repository to test with - check out a GitHub repository and try again'
+          )
         )
       )
     }
@@ -310,7 +317,9 @@ export function showTestUI(
     ) {
       return dispatcher.postError(
         new Error(
-          'No GitHub repository to test with - check out a GitHub repository and try again'
+          tr(
+            'No GitHub repository to test with - check out a GitHub repository and try again'
+          )
         )
       )
     }
@@ -319,8 +328,8 @@ export function showTestUI(
       type: PopupType.OversizedFiles,
       oversizedFiles: ['test/app.tsx', 'test/popup.tsx'],
       context: {
-        summary: 'Test summary',
-        description: 'Test description',
+        summary: tr('Test summary'),
+        description: tr('Test description'),
       },
       repository,
     })
@@ -349,7 +358,10 @@ export function showTestUI(
   function showTestNoExternalEditor() {
     dispatcher.postError(
       new ExternalEditorError(
-        `No suitable editors installed for Desktop Plus to launch. Install ${suggestedExternalEditor.name} for your platform and restart Desktop Plus to try again.`,
+        tr(
+          'No suitable editors installed for Desktop Plus to launch. Install {0} for your platform and restart Desktop Plus to try again.',
+          suggestedExternalEditor.name
+        ),
         { suggestDefaultEditor: true }
       )
     )
@@ -383,7 +395,9 @@ export function showTestUI(
     ) {
       return dispatcher.postError(
         new Error(
-          'No GitHub repository to test with - check out a GitHub repository and try again'
+          tr(
+            'No GitHub repository to test with - check out a GitHub repository and try again'
+          )
         )
       )
     }
@@ -424,12 +438,15 @@ export function showTestUI(
     const userContributions: ReadonlyArray<ReleaseNote> = [
       {
         kind: 'fixed',
-        message: 'A totally awesome fix that fixes something - #123. Thanks!',
+        message: tr(
+          'A totally awesome fix that fixes something - #123. Thanks!'
+        ),
       },
       {
         kind: 'added',
-        message:
-          'You can now do this new thing that was added here - #456. Thanks!',
+        message: tr(
+          'You can now do this new thing that was added here - #456. Thanks!'
+        ),
       },
     ]
 
@@ -457,7 +474,7 @@ export function showTestUI(
       userContributions: [
         {
           kind: 'new',
-          message: '[New] Added fake thank you dialog',
+          message: tr('[New] Added fake thank you dialog'),
         },
       ],
       friendlyName: 'kind contributor',
@@ -480,7 +497,9 @@ export function showTestUI(
     ) {
       return dispatcher.postError(
         new Error(
-          'No GitHub repository to test with - check out a github repo and try again'
+          tr(
+            'No GitHub repository to test with - check out a github repo and try again'
+          )
         )
       )
     }

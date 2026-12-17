@@ -1,9 +1,10 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { WelcomeStep } from './welcome'
 import { Button } from '../lib/button'
 import { SignIn } from '../lib/sign-in'
 import { Dispatcher } from '../dispatcher'
-import { SignInState } from '../../lib/stores'
+import { SignInState, SignInStep } from '../../lib/stores'
 
 interface ISignInEnterpriseProps {
   readonly dispatcher: Dispatcher
@@ -26,12 +27,17 @@ export class SignInEnterprise extends React.Component<
     return (
       <section
         id="sign-in-enterprise"
-        aria-label="Sign in to your GitHub Enterprise"
+        aria-label={tr('Sign in to your GitHub Enterprise')}
       >
-        <h1 className="welcome-title">Sign in to your GitHub Enterprise</h1>
+        <h1 className="welcome-title">
+          {tr('Sign in to your GitHub Enterprise')}
+        </h1>
 
+        {state.kind === SignInStep.Authentication && state.error && (
+          <p role="alert">{state.error.message}</p>
+        )}
         <SignIn signInState={state} dispatcher={this.props.dispatcher}>
-          <Button onClick={this.cancel}>Cancel</Button>
+          <Button onClick={this.cancel}>{tr('Cancel')}</Button>
         </SignIn>
       </section>
     )

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { SuccessBanner } from './success-banner'
 
@@ -14,12 +15,13 @@ export class SuccessfulSquash extends React.Component<
   public render() {
     const { count, onDismissed, onUndo } = this.props
 
-    const pluralized = count === 1 ? 'commit' : 'commits'
+    const pluralized = count === 1 ? tr('commit') : tr('commits')
 
     return (
       <SuccessBanner timeout={15000} onDismissed={onDismissed} onUndo={onUndo}>
         <span>
-          Successfully squashed {count} {pluralized}.
+          {tr('Successfully squashed ')}
+          {count} {pluralized}.
         </span>
       </SuccessBanner>
     )

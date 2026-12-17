@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import React from 'react'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
@@ -67,12 +68,11 @@ export class DiffContentsWarning extends React.Component<IDiffContentsWarningPro
       case DiffContentsWarningType.UnicodeBidiCharacters:
         return (
           <>
-            This diff contains bidirectional Unicode text that may be
-            interpreted or compiled differently than what appears below. To
-            review, open the file in an editor that reveals hidden Unicode
-            characters.{' '}
+            {tr(
+              'This diff contains bidirectional Unicode text that may be interpreted or compiled differently than what appears below. To review, open the file in an editor that reveals hidden Unicode characters.'
+            )}{' '}
             <LinkButton uri="https://github.co/hiddenchars">
-              Learn more about bidirectional Unicode characters
+              {tr('Learn more about bidirectional Unicode characters')}
             </LinkButton>
           </>
         )
@@ -81,11 +81,15 @@ export class DiffContentsWarning extends React.Component<IDiffContentsWarningPro
         const { lineEndingsChange } = item
         return (
           <>
-            This file uses '{lineEndingsChange.from}' line endings, but{' '}
+            {tr("This file uses '")}
+            {lineEndingsChange.from}
+            {tr("' line endings, but")}{' '}
             <LinkButton uri="https://docs.github.com/get-started/git-basics/configuring-git-to-handle-line-endings">
-              Git is configured to convert them
+              {tr('Git is configured to convert them')}
             </LinkButton>{' '}
-            to '{lineEndingsChange.to}' the next time the file is checked out.
+            {tr("to '")}
+            {lineEndingsChange.to}
+            {tr("' the next time the file is checked out.")}
           </>
         )
     }

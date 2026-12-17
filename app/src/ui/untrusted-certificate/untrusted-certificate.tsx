@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import * as URL from 'url'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
@@ -37,36 +38,43 @@ export class UntrustedCertificate extends React.Component<
 
     return (
       <Dialog
-        title={__DARWIN__ ? 'Untrusted Server' : 'Untrusted server'}
+        title={__DARWIN__ ? tr('Untrusted Server') : tr('Untrusted server')}
         onDismissed={this.props.onDismissed}
         onSubmit={this.onContinue}
         type={__DARWIN__ ? 'warning' : 'error'}
       >
         <DialogContent>
           <p>
-            Desktop Plus cannot verify the identity of {host}. The certificate (
-            {this.props.certificate.subjectName}) is invalid or untrusted.{' '}
+            {tr('Desktop Plus cannot verify the identity of ')}
+            {host}
+            {tr('. The certificate (')}
+            {this.props.certificate.subjectName}
+            {tr(') is invalid or untrusted.')}{' '}
             <strong>
-              This may indicate attackers are trying to steal your data.
+              {tr('This may indicate attackers are trying to steal your data.')}
             </strong>
           </p>
-          <p>In some cases, this may be expected. For example:</p>
+          <p>{tr('In some cases, this may be expected. For example:')}</p>
           <ul>
-            <li>If this is a GitHub Enterprise trial.</li>
+            <li>{tr('If this is a GitHub Enterprise trial.')}</li>
             <li>
-              If your GitHub Enterprise instance is run on an unusual top-level
-              domain.
+              {tr(
+                'If your GitHub Enterprise instance is run on an unusual top-level domain.'
+              )}
             </li>
           </ul>
           <p>
-            If you are unsure of what to do, cancel and contact your system
-            administrator.
+            {tr(
+              'If you are unsure of what to do, cancel and contact your system administrator.'
+            )}
           </p>
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
             destructive={true}
-            okButtonText={__DARWIN__ ? 'View Certificate' : 'Add certificate'}
+            okButtonText={
+              __DARWIN__ ? tr('View Certificate') : tr('Add certificate')
+            }
           />
         </DialogFooter>
       </Dialog>

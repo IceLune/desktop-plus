@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as Path from 'path'
 import * as React from 'react'
 import { Dispatcher } from '../dispatcher'
@@ -407,7 +408,7 @@ export class CloneRepository extends React.Component<
     return (
       <Dialog
         className="clone-repository"
-        title={__DARWIN__ ? 'Clone a Repository' : 'Clone a repository'}
+        title={__DARWIN__ ? tr('Clone a Repository') : tr('Clone a repository')}
         onSubmit={this.clone}
         onDismissed={this.props.onDismissed}
         loading={this.state.loading}
@@ -528,7 +529,10 @@ export class CloneRepository extends React.Component<
 
     return (
       <DialogFooter>
-        <OkCancelButtonGroup okButtonText="Clone" okButtonDisabled={disabled} />
+        <OkCancelButtonGroup
+          okButtonText={tr('Clone')}
+          okButtonDisabled={disabled}
+        />
       </DialogFooter>
     )
   }
@@ -844,19 +848,21 @@ export class CloneRepository extends React.Component<
   }
 
   private renderSignIn() {
-    const signInTitle = __DARWIN__ ? 'Sign In' : 'Sign in'
+    const signInTitle = __DARWIN__ ? tr('Sign In') : tr('Sign in')
     return (
       <>
         <CallToAction actionTitle={signInTitle} onAction={this.signInDotCom}>
           <div>
-            Sign in to your GitHub.com account to access your repositories.
+            {tr(
+              'Sign in to your GitHub.com account to access your repositories.'
+            )}
           </div>
         </CallToAction>
         <Row className="sign-in-enterprise">
           <LinkButton onClick={this.signInEnterprise}>
             {__DARWIN__
-              ? 'Sign In to GitHub Enterprise'
-              : 'Sign in to GitHub Enterprise'}
+              ? tr('Sign In to GitHub Enterprise')
+              : tr('Sign in to GitHub Enterprise')}
           </LinkButton>
         </Row>
       </>
@@ -965,8 +971,8 @@ export class CloneRepository extends React.Component<
     const tabState = this.getSelectedTabState()
 
     const path = await showSaveDialog({
-      buttonLabel: 'Select',
-      nameFieldLabel: 'Clone As:',
+      buttonLabel: tr('Select'),
+      nameFieldLabel: tr('Clone As:'),
       showsTagField: false,
       defaultPath: tabState.path ?? '',
       properties: ['createDirectory'],
@@ -1023,7 +1029,7 @@ export class CloneRepository extends React.Component<
   private async validateClonePath(path: string | null): Promise<null | Error> {
     if (path === null) {
       return new Error(
-        'Unable to read path on disk. Please check the path and try again.'
+        tr('Unable to read path on disk. Please check the path and try again.')
       )
     }
 
@@ -1032,7 +1038,9 @@ export class CloneRepository extends React.Component<
       Path.basename(Path.resolve(path)).toLowerCase().endsWith('.app')
     ) {
       return new Error(
-        'The local path cannot end in .app on macOS. Choose a different folder name to avoid creating an application bundle.'
+        tr(
+          'The local path cannot end in .app on macOS. Choose a different folder name to avoid creating an application bundle.'
+        )
       )
     }
 
@@ -1043,7 +1051,9 @@ export class CloneRepository extends React.Component<
       }
       if (isRepositoryAffectedByAssistedCommit(canonical)) {
         return new Error(
-          'Finish or cancel the assisted commit run before cloning into this directory.'
+          tr(
+            'Finish or cancel the assisted commit run before cloning into this directory.'
+          )
         )
       }
       const directoryFiles = await readdir(path)
@@ -1052,14 +1062,16 @@ export class CloneRepository extends React.Component<
         return null
       } else {
         return new Error(
-          'This folder contains files. Git can only clone to empty folders.'
+          tr('This folder contains files. Git can only clone to empty folders.')
         )
       }
     } catch (error) {
       if (error.code === 'ENOTDIR') {
         // path refers to a file or other file system entry
         return new Error(
-          'There is already a file with this name. Git can only clone to a folder.'
+          tr(
+            'There is already a file with this name. Git can only clone to a folder.'
+          )
         )
       }
 
@@ -1072,7 +1084,7 @@ export class CloneRepository extends React.Component<
         'CloneRepository: Path validation failed. Error: ' + error.message
       )
       return new Error(
-        'Unable to read path on disk. Please check the path and try again.'
+        tr('Unable to read path on disk. Please check the path and try again.')
       )
     }
   }
@@ -1128,7 +1140,9 @@ export class CloneRepository extends React.Component<
     const { path } = request
 
     if (path == null) {
-      const error = new Error(`Directory could not be created at this path.`)
+      const error = new Error(
+        tr('Directory could not be created at this path.')
+      )
       this.setState({ loading: false })
       this.setSelectedTabState({ error })
       return
@@ -1144,7 +1158,9 @@ export class CloneRepository extends React.Component<
     const cloneInfo = await this.resolveCloneInfo(request)
     if (!cloneInfo) {
       const error = new Error(
-        `We couldn't find that repository. Check that you are logged in, the network is accessible, and the URL or repository alias are spelled correctly.`
+        tr(
+          "We couldn't find that repository. Check that you are logged in, the network is accessible, and the URL or repository alias are spelled correctly."
+        )
       )
       this.setState({ loading: false })
       this.setSelectedTabState({ error })

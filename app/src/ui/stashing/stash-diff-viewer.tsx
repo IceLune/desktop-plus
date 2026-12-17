@@ -1,3 +1,5 @@
+import { LanguageContext } from '../lib/language-context'
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { IStashEntry, StashedChangesLoadStates } from '../../models/stash-entry'
 import { FileList } from '../history/file-list'
@@ -72,6 +74,8 @@ export const StashDiffViewerId = 'stash-diff-viewer'
  * _(Like viewing a selected commit in history but for a stash)_
  */
 export class StashDiffViewer extends React.PureComponent<IStashDiffViewerProps> {
+  public static contextType = LanguageContext
+
   private onSelectedFileChanged = (file: CommittedFileChange) =>
     this.props.dispatcher.selectStashedFile(
       this.props.repository,
@@ -161,7 +165,7 @@ export class StashDiffViewer extends React.PureComponent<IStashDiffViewerProps> 
             maximumWidth={fileListWidth.max}
             onResize={this.onResize}
             onReset={this.onReset}
-            description="Stash file list"
+            description={tr('Stash file list')}
           >
             <FileList
               files={files}

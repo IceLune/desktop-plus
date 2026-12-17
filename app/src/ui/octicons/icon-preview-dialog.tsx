@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent } from '../dialog'
 import * as octicons from './octicons.generated'
@@ -13,7 +14,7 @@ export class IconPreviewDialog extends React.Component<IIconPreviewDialogProps> 
       <Dialog
         id="octicons-preview-dialog"
         className="octicons-preview-dialog"
-        title="Icon Preview"
+        title={tr('Icon Preview')}
         onDismissed={this.props.onDismissed}
       >
         <DialogContent>

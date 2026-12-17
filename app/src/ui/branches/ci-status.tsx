@@ -1,3 +1,5 @@
+import { LanguageContext } from '../lib/language-context'
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Octicon, OcticonSymbol } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
@@ -41,6 +43,8 @@ export class CIStatus extends React.PureComponent<
   ICIStatusProps,
   ICIStatusState
 > {
+  public static contextType = LanguageContext
+
   private statusSubscription: Disposable | null = null
 
   public constructor(props: ICIStatusProps) {
@@ -123,7 +127,10 @@ export class CIStatus extends React.PureComponent<
           this.props.className
         )}
         symbol={getSymbolForCheck(check)}
-        title={`Checks: ${getCheckRunConclusionAdjective(check.conclusion)}`}
+        title={tr(
+          'Checks: {0}',
+          getCheckRunConclusionAdjective(check.conclusion)
+        )}
       />
     )
   }

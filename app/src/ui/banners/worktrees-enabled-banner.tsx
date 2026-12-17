@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dispatcher } from '../dispatcher'
 import { PopupType } from '../../models/popup'
@@ -19,11 +20,13 @@ export class WorktreesEnabledBanner extends React.Component<IWorktreesEnabledBan
   }
 
   public render() {
-    const label = __DARWIN__ ? 'Appearance Settings' : 'Appearance Options'
+    const label = __DARWIN__
+      ? tr('Appearance Settings')
+      : tr('Appearance Options')
 
     return (
       <SuccessBanner timeout={8000} onDismissed={this.props.onDismissed}>
-        Worktrees enabled. You can change this in{' '}
+        {tr('Worktrees enabled. You can change this in')}{' '}
         <LinkButton onClick={this.onOpenAppearanceSettings}>{label}</LinkButton>
         .
       </SuccessBanner>

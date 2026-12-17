@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Button } from './button'
 import { Popover, PopoverAnchorPosition, PopoverDecoration } from './popover'
@@ -117,7 +118,7 @@ export class PopoverDropdown extends React.Component<
             <button
               className="close"
               onClick={this.closePopover}
-              aria-label="Close"
+              aria-label={tr('Close')}
             >
               <Octicon symbol={octicons.x} />
             </button>

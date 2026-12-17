@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import type {
   AssistantMessageEvent,
   CopilotClient,
@@ -317,7 +318,7 @@ export async function sendCopilotPlanningRequest(
               finish(() =>
                 reject(
                   new CopilotSessionError(
-                    'Copilot run was aborted before completion',
+                    tr('Copilot run was aborted before completion'),
                     { errorType: 'session.aborted' }
                   )
                 )
@@ -336,7 +337,7 @@ export async function sendCopilotPlanningRequest(
               finish(() =>
                 reject(
                   new CopilotSessionError(
-                    `Copilot run stopped: ${event.data.reason}`,
+                    tr('Copilot run stopped: {0}', event.data.reason),
                     { errorType: `session.autopilot_${event.data.reason}` }
                   )
                 )
@@ -384,7 +385,7 @@ export async function sendCopilotPlanningRequest(
           if (!id) {
             finish(() =>
               reject(
-                new Error('Copilot send returned no originating message ID')
+                new Error(tr('Copilot send returned no originating message ID'))
               )
             )
             return

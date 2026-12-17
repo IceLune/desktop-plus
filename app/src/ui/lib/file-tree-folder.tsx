@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import classNames from 'classnames'
 import { Octicon } from '../octicons'
@@ -66,17 +67,17 @@ export function getFolderPathMenuItems(
 ): ReadonlyArray<IMenuItem> {
   return [
     {
-      label: CopyFolderPathLabel,
+      label: tr(CopyFolderPathLabel),
       action: () =>
         dispatcher.copyPathToClipboard(Path.join(repository.path, path)),
     },
     {
-      label: CopyRelativeFolderPathLabel,
+      label: tr(CopyRelativeFolderPathLabel),
       action: () => dispatcher.copyPathToClipboard(Path.normalize(path)),
     },
     { type: 'separator' },
     {
-      label: RevealInFileManagerLabel,
+      label: tr(RevealInFileManagerLabel),
       action: () => revealInFileManager(repository, path),
     },
   ]
@@ -165,7 +166,7 @@ export class FileTreeFolder extends React.Component<IFileTreeFolderProps> {
         <FileTreeGuides depth={depth} />
         {include !== undefined && (
           <Checkbox
-            ariaLabel={`Include changes in ${path}`}
+            ariaLabel={tr('Include changes in {0}', path)}
             value={include}
             onChange={this.onIncludeChanged}
             disabled={disableInclude}
@@ -175,7 +176,7 @@ export class FileTreeFolder extends React.Component<IFileTreeFolderProps> {
           className="file-tree-toggle"
           data-list-header-focus={true}
           aria-expanded={!collapsed}
-          aria-label={`${path} folder, ${fileCount} changed`}
+          aria-label={tr('{0} folder, {1} changed', path, fileCount)}
           onClick={this.onToggle}
         >
           <Octicon
@@ -214,7 +215,7 @@ export class FileTreeViewToggle extends React.Component<IFileTreeViewToggleProps
       <div
         className="file-tree-view-toggle view-mode-switch"
         role="group"
-        aria-label={this.props.ariaLabel ?? 'File list view mode'}
+        aria-label={this.props.ariaLabel ?? tr('File list view mode')}
       >
         <Button
           size="small"
@@ -222,9 +223,9 @@ export class FileTreeViewToggle extends React.Component<IFileTreeViewToggleProps
             selected: !treeView,
           })}
           onClick={this.onPathView}
-          ariaLabel="Plain list"
+          ariaLabel={tr('Plain list')}
           ariaPressed={!treeView}
-          tooltip="Plain list"
+          tooltip={tr('Plain list')}
         >
           <Octicon symbol={octicons.listUnordered} />
         </Button>
@@ -234,9 +235,9 @@ export class FileTreeViewToggle extends React.Component<IFileTreeViewToggleProps
             selected: treeView,
           })}
           onClick={this.onTreeView}
-          ariaLabel="Folder tree"
+          ariaLabel={tr('Folder tree')}
           ariaPressed={treeView}
-          tooltip="Folder tree"
+          tooltip={tr('Folder tree')}
         >
           <Octicon symbol={octicons.fileDirectory} />
         </Button>

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { Dispatcher } from '../dispatcher'
@@ -39,18 +40,26 @@ export class InvalidatedToken extends React.Component<IInvalidatedTokenProps> {
         id="invalidated-token"
         type="warning"
         title={
-          __DARWIN__ ? 'Invalidated Account Token' : 'Invalidated account token'
+          __DARWIN__
+            ? tr('Invalidated Account Token')
+            : tr('Invalidated account token')
         }
         onSubmit={this.onSubmit}
         onDismissed={this.props.onDismissed}
       >
         <DialogContent>
-          Your account token is no longer valid and you have been signed out
-          from your <Ref>{account.login}</Ref> account on{' '}
-          <Ref>{account.friendlyEndpoint}</Ref>. Do you want to sign in again?
+          {tr(
+            'Your account token is no longer valid and you have been signed out from your '
+          )}
+          <Ref>{account.login}</Ref>
+          {tr(' account on')} <Ref>{account.friendlyEndpoint}</Ref>
+          {tr('. Do you want to sign in again?')}
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup okButtonText="Yes" cancelButtonText="No" />
+          <OkCancelButtonGroup
+            okButtonText={tr('Yes')}
+            cancelButtonText={tr('No')}
+          />
         </DialogFooter>
       </Dialog>
     )

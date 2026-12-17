@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { HttpStatusCode } from './http-status-code'
 import { isRecord } from './is-record'
 
@@ -126,13 +127,13 @@ function getFallbackPaymentRequiredMessage(
 ) {
   switch (code) {
     case 'quota_exceeded':
-      return 'You have reached your GitHub Copilot usage limit.'
+      return tr('You have reached your GitHub Copilot usage limit.')
     case 'session_quota_exceeded':
-      return 'You have reached your GitHub Copilot session limit.'
+      return tr('You have reached your GitHub Copilot session limit.')
     case 'billing_not_configured':
-      return 'GitHub Copilot billing is not configured for this account.'
+      return tr('GitHub Copilot billing is not configured for this account.')
     default:
-      return 'GitHub Copilot returned a billing error.'
+      return tr('GitHub Copilot returned a billing error.')
   }
 }
 
@@ -193,10 +194,10 @@ function getRetryAfterMessage(retryAfter: string) {
   if (/^\d+$/.test(retryAfter)) {
     const seconds = Number(retryAfter)
     const unit = seconds === 1 ? 'second' : 'seconds'
-    return `You can try again in ${seconds} ${unit}.`
+    return tr('You can try again in {0} {1?}.', seconds, unit)
   }
 
-  return `You can try again after ${retryAfter}.`
+  return tr('You can try again after {0}.', retryAfter)
 }
 
 export function getCopilotErrorDisplayInfo(
@@ -209,7 +210,7 @@ export function getCopilotErrorDisplayInfo(
   switch (error.code) {
     case 'quota_exceeded':
       return {
-        title: 'Quota exceeded',
+        title: tr('Quota exceeded'),
         message: error.message,
         retryAfterMessage:
           error.retryAfter !== undefined
@@ -219,7 +220,7 @@ export function getCopilotErrorDisplayInfo(
 
     case 'session_quota_exceeded':
       return {
-        title: 'Session quota exceeded',
+        title: tr('Session quota exceeded'),
         message: error.message,
         retryAfterMessage:
           error.retryAfter !== undefined
@@ -229,15 +230,15 @@ export function getCopilotErrorDisplayInfo(
 
     case 'billing_not_configured':
       return {
-        title: 'Copilot billing not configured',
+        title: tr('Copilot billing not configured'),
         message: error.message,
-        actionText: 'Open GitHub Copilot settings',
+        actionText: tr('Open GitHub Copilot settings'),
         actionURL: 'https://github.com/settings/copilot',
       }
 
     default:
       return {
-        title: 'Copilot billing issue',
+        title: tr('Copilot billing issue'),
         message: error.message,
       }
   }

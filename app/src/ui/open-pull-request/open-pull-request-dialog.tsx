@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { IConstrainedValue, IPullRequestState } from '../../lib/app-state'
 import { getDotComAPIEndpoint } from '../../lib/api'
@@ -247,20 +248,23 @@ export class OpenPullRequestDialog extends React.Component<IOpenPullRequestDialo
     const hasMergeBase = mergeStatus?.kind !== ComputedAction.Invalid
     const message = hasMergeBase ? (
       <>
-        <Ref>{baseBranch.name}</Ref> is up to date with all commits from{' '}
+        <Ref>{baseBranch.name}</Ref>
+        {tr(' is up to date with all commits from')}{' '}
         <Ref>{currentBranch.name}</Ref>.
       </>
     ) : (
       <>
-        <Ref>{baseBranch.name}</Ref> and <Ref>{currentBranch.name}</Ref> are
-        entirely different commit histories.
+        <Ref>{baseBranch.name}</Ref>
+        {tr(' and ')}
+        <Ref>{currentBranch.name}</Ref>
+        {tr(' are entirely different commit histories.')}
       </>
     )
     return (
       <div className="open-pull-request-message">
         <div>
           <Octicon symbol={octicons.gitPullRequest} />
-          <h3>There are no changes.</h3>
+          <h3>{tr('There are no changes.')}</h3>
           {message}
         </div>
       </div>
@@ -278,8 +282,8 @@ export class OpenPullRequestDialog extends React.Component<IOpenPullRequestDialo
       <div className="open-pull-request-message">
         <div>
           <Octicon symbol={octicons.gitPullRequest} />
-          <h3>Could not find a default branch to compare against.</h3>
-          Select a base branch above.
+          <h3>{tr('Could not find a default branch to compare against.')}</h3>
+          {tr('Select a base branch above.')}
         </div>
       </div>
     )
@@ -291,10 +295,12 @@ export class OpenPullRequestDialog extends React.Component<IOpenPullRequestDialo
     const { mergeStatus, commitSHAs } = pullRequestState
     const gitHubRepository = repository.gitHubRepository
 
-    const viewCreate = currentBranchHasPullRequest ? 'View' : ' Create'
-    const buttonTitle = `${viewCreate} pull request on ${getProviderLabel(
-      gitHubRepository
-    )}.`
+    const viewCreate = currentBranchHasPullRequest ? tr('View') : tr(' Create')
+    const buttonTitle = tr(
+      '{0} pull request on {1}.',
+      viewCreate,
+      getProviderLabel(gitHubRepository)
+    )
 
     const okButton = (
       <>
@@ -302,8 +308,8 @@ export class OpenPullRequestDialog extends React.Component<IOpenPullRequestDialo
           <Octicon symbol={octicons.linkExternal} />
         )}
         {__DARWIN__
-          ? `${viewCreate} Pull Request`
-          : `${viewCreate} pull request`}
+          ? tr('{0} Pull Request', viewCreate)
+          : tr('{0} pull request', viewCreate)}
       </>
     )
 
@@ -314,7 +320,7 @@ export class OpenPullRequestDialog extends React.Component<IOpenPullRequestDialo
         <OkCancelButtonGroup
           okButtonText={okButton}
           okButtonTitle={buttonTitle}
-          cancelButtonText="Cancel"
+          cancelButtonText={tr('Cancel')}
           okButtonDisabled={commitSHAs === null || commitSHAs.length === 0}
         />
       </DialogFooter>

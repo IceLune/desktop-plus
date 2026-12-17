@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Button } from '../lib/button'
 import { Loading } from '../lib/loading'
@@ -33,7 +34,7 @@ export class ContinueRebase extends React.Component<IContinueRebaseProps, {}> {
     const { manualResolutions } = this.props.rebaseConflictState
 
     let canCommit = true
-    let tooltip = 'Continue rebase'
+    let tooltip = tr('Continue rebase')
 
     const conflictedFilesCount = getConflictedFiles(
       this.props.workingDirectory,
@@ -41,7 +42,7 @@ export class ContinueRebase extends React.Component<IContinueRebaseProps, {}> {
     ).length
 
     if (conflictedFilesCount > 0) {
-      tooltip = 'Resolve all conflicts before continuing'
+      tooltip = tr('Resolve all conflicts before continuing')
       canCommit = false
     }
 
@@ -51,7 +52,7 @@ export class ContinueRebase extends React.Component<IContinueRebaseProps, {}> {
 
     const warnAboutUntrackedFiles = this.props.hasUntrackedChanges ? (
       <div className="warning-untracked-files">
-        Untracked files will be excluded
+        {tr('Untracked files will be excluded')}
       </div>
     ) : undefined
 
@@ -65,7 +66,9 @@ export class ContinueRebase extends React.Component<IContinueRebaseProps, {}> {
           tooltip={tooltip}
         >
           {loading}
-          <span>{loading !== undefined ? 'Rebasing' : 'Continue rebase'}</span>
+          <span>
+            {loading !== undefined ? tr('Rebasing') : tr('Continue rebase')}
+          </span>
         </Button>
 
         {warnAboutUntrackedFiles}

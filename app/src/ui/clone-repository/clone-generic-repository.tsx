@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { TextBox } from '../lib/text-box'
 import { Button } from '../lib/button'
@@ -34,14 +35,14 @@ export class CloneGenericRepository extends React.Component<
       <DialogContent className="clone-generic-repository-content">
         <Row>
           <TextBox
-            placeholder="URL or username/repository"
+            placeholder={tr('URL or username/repository')}
             value={this.props.url}
             onValueChanged={this.onUrlChanged}
             autoFocus={true}
             label={
               <div className="clone-url-textbox-label">
                 <p>
-                  Repository URL or GitHub username and repository (
+                  {tr('Repository URL or GitHub username and repository (')}
                   <Ref>hubot/cool-repo</Ref>)
                 </p>
               </div>
@@ -52,11 +53,13 @@ export class CloneGenericRepository extends React.Component<
         <Row className="clone-generic-repository-space">
           <TextBox
             value={this.props.path}
-            label={__DARWIN__ ? 'Local Path' : 'Local path'}
-            placeholder="repository path"
+            label={__DARWIN__ ? tr('Local Path') : tr('Local path')}
+            placeholder={tr('repository path')}
             onValueChanged={this.props.onPathChanged}
           />
-          <Button onClick={this.props.onChooseDirectory}>Choose…</Button>
+          <Button onClick={this.props.onChooseDirectory}>
+            {tr('Choose…')}
+          </Button>
         </Row>
       </DialogContent>
     )

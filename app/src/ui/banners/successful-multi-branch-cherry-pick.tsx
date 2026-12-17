@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { SuccessBanner } from './success-banner'
 
@@ -15,13 +16,15 @@ export class SuccessfulMultiBranchCherryPick extends React.Component<
   public render() {
     const { countCherryPicked, onDismissed, targetBranchNames } = this.props
 
-    const pluralized = countCherryPicked === 1 ? 'commit' : 'commits'
+    const pluralized = countCherryPicked === 1 ? tr('commit') : tr('commits')
 
     return (
       <SuccessBanner timeout={15000} onDismissed={onDismissed}>
         <span>
-          Successfully copied {countCherryPicked} {pluralized} to{' '}
-          {targetBranchNames.length} branches:{' '}
+          {tr('Successfully copied ')}
+          {countCherryPicked} {pluralized}
+          {tr(' to')} {targetBranchNames.length}
+          {tr(' branches:')}{' '}
           {targetBranchNames.map((name, i) => (
             <React.Fragment key={name}>
               {i > 0 && ', '}

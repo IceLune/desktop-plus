@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { Row } from '../lib/row'
@@ -34,7 +35,9 @@ export class ConfirmCommitFilteredChanges extends React.Component<
         id="hidden-changes"
         type="warning"
         title={
-          __DARWIN__ ? 'Commit Filtered Changes?' : 'Commit filtered changes?'
+          __DARWIN__
+            ? tr('Commit Filtered Changes?')
+            : tr('Commit filtered changes?')
         }
         onSubmit={this.onSubmit}
         onDismissed={this.props.onDismissed}
@@ -43,16 +46,17 @@ export class ConfirmCommitFilteredChanges extends React.Component<
       >
         <DialogContent>
           <p id="confirm-commit-filtered-changes-message">
-            You have a filter applied. There are{' '}
+            {tr('You have a filter applied. There are')}{' '}
             <LinkButton onClick={this.showFilesToBeCommitted}>
-              hidden changes
+              {tr('hidden changes')}
             </LinkButton>{' '}
-            that will be committed. Are you sure you want to commit these
-            changes?
+            {tr(
+              'that will be committed. Are you sure you want to commit these changes?'
+            )}
           </p>
           <Row>
             <Checkbox
-              label="Do not show this message again"
+              label={tr('Do not show this message again')}
               value={
                 this.state.askForConfirmationOnCommitFilteredChanges
                   ? CheckboxValue.Off
@@ -65,8 +69,10 @@ export class ConfirmCommitFilteredChanges extends React.Component<
         <DialogFooter>
           <OkCancelButtonGroup
             destructive={true}
-            okButtonText={__DARWIN__ ? 'Commit Anyway' : 'Commit anyway'}
-            cancelButtonText={'Cancel'}
+            okButtonText={
+              __DARWIN__ ? tr('Commit Anyway') : tr('Commit anyway')
+            }
+            cancelButtonText={tr('Cancel')}
             onCancelButtonClick={this.props.onDismissed}
           />
         </DialogFooter>

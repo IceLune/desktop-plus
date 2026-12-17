@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import React from 'react'
 import { Branch } from '../../../models/branch'
 import { ComputedAction } from '../../../models/computed-action'
@@ -95,9 +96,9 @@ export class RebaseChooseBranchDialog extends React.Component<
         : false
 
     return selectedBranchIsCurrentBranch
-      ? 'You are not able to rebase this branch onto itself.'
+      ? tr('You are not able to rebase this branch onto itself.')
       : !currentBranchIsBehindSelectedBranch
-      ? 'The current branch is already up to date with the selected branch.'
+      ? tr('The current branch is already up to date with the selected branch.')
       : undefined
   }
 
@@ -108,7 +109,8 @@ export class RebaseChooseBranchDialog extends React.Component<
     )
     return (
       <>
-        Rebase <strong>{truncatedName}</strong>
+        {tr('Rebase ')}
+        <strong>{truncatedName}</strong>
       </>
     )
   }
@@ -148,11 +150,13 @@ export class RebaseChooseBranchDialog extends React.Component<
   }
 
   private renderLoadingRebaseMessage() {
-    return <>Checking for ability to rebase automatically…</>
+    return <>{tr('Checking for ability to rebase automatically…')}</>
   }
 
   private renderInvalidRebaseMessage() {
-    return <>Unable to start rebase. Check you have chosen a valid branch.</>
+    return (
+      <>{tr('Unable to start rebase. Check you have chosen a valid branch.')}</>
+    )
   }
 
   private renderCleanRebaseMessage(
@@ -163,12 +167,14 @@ export class RebaseChooseBranchDialog extends React.Component<
   ) {
     // The current branch is behind the base branch
     if (commitsBehindCount > 0 && commitsAheadCount <= 0) {
-      const pluralized = commitsBehindCount === 1 ? 'commit' : 'commits'
+      const pluralized = commitsBehindCount === 1 ? tr('commit') : tr('commits')
       return (
         <>
-          This will fast-forward <strong>{currentBranch.name}</strong> by
+          {tr('This will fast-forward ')}
+          <strong>{currentBranch.name}</strong>
+          {tr(' by')}
           <strong>{` ${commitsBehindCount} ${pluralized}`}</strong>
-          {` to match `}
+          {tr(' to match ')}
           <strong>{baseBranch.name}</strong>
         </>
       )
@@ -176,13 +182,14 @@ export class RebaseChooseBranchDialog extends React.Component<
 
     // The current branch is behind and ahead of the base branch
     if (commitsBehindCount > 0 && commitsAheadCount > 0) {
-      const pluralized = commitsAheadCount === 1 ? 'commit' : 'commits'
+      const pluralized = commitsAheadCount === 1 ? tr('commit') : tr('commits')
       return (
         <>
-          This will update <strong>{currentBranch.name}</strong>
-          {` by applying its `}
+          {tr('This will update ')}
+          <strong>{currentBranch.name}</strong>
+          {tr(' by applying its ')}
           <strong>{` ${commitsAheadCount} ${pluralized}`}</strong>
-          {` on top of `}
+          {tr(' on top of ')}
           <strong>{baseBranch.name}</strong>
         </>
       )
@@ -194,7 +201,8 @@ export class RebaseChooseBranchDialog extends React.Component<
       <>
         <strong>{currentBranch.name}</strong>
         {` `}
-        is already up to date with <strong>{baseBranch.name}</strong>
+        {tr('is already up to date with ')}
+        <strong>{baseBranch.name}</strong>
       </>
     )
   }

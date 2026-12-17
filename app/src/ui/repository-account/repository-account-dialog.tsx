@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import memoizeOne from 'memoize-one'
 import { SignInResult } from '../../lib/stores/sign-in-store'
@@ -120,13 +121,16 @@ export class RepositoryAccountDialog extends React.Component<
     return (
       <>
         <p>
-          <Ref>{this.repositoryFullName}</Ref> is assigned to @
-          {this.props.repository.login} on {friendlyEndpoint}. Sign in to
-          continue using this account.
+          <Ref>{this.repositoryFullName}</Ref>
+          {tr(' is assigned to @')}
+          {this.props.repository.login}
+          {tr(' on ')}
+          {friendlyEndpoint}
+          {tr('. Sign in to continue using this account.')}
         </p>
         {this.accounts.length > 0 && (
           <Button onClick={this.onChooseAnotherAccount}>
-            Choose another account
+            {tr('Choose another account')}
           </Button>
         )}
       </>
@@ -137,9 +141,13 @@ export class RepositoryAccountDialog extends React.Component<
     return (
       <>
         <p>
-          Choose the account to use for API requests and HTTPS authentication
-          for <Ref>{this.repositoryFullName}</Ref> on {friendlyEndpoint}. This
-          does not change your Git author name or email.
+          {tr(
+            'Choose the account to use for API requests and HTTPS authentication for '
+          )}
+          <Ref>{this.repositoryFullName}</Ref>
+          {tr(' on ')}
+          {friendlyEndpoint}
+          {tr('. This does not change your Git author name or email.')}
         </p>
         <AccountPicker
           accounts={this.accounts}
@@ -157,7 +165,7 @@ export class RepositoryAccountDialog extends React.Component<
     return (
       <Dialog
         id="repository-account"
-        title="Repository account"
+        title={tr('Repository account')}
         onDismissed={this.onDismissed}
         onSubmit={this.onSubmit}
       >
@@ -168,7 +176,7 @@ export class RepositoryAccountDialog extends React.Component<
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText={requiresSignIn ? 'Sign in' : 'Use account'}
+            okButtonText={requiresSignIn ? tr('Sign in') : tr('Use account')}
             okButtonDisabled={
               !requiresSignIn && this.state.selectedAccount === null
             }

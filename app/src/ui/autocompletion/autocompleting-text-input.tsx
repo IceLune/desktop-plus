@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import {
   List,
@@ -587,8 +588,8 @@ export abstract class AutocompletingTextInput<
 
     const suggestionsMessage =
       autoCompleteItems.length === 1
-        ? '1 suggestion'
-        : `${autoCompleteItems.length} suggestions`
+        ? tr('1 suggestion')
+        : tr('{0} suggestions', autoCompleteItems.length)
 
     return (
       <div className={className}>

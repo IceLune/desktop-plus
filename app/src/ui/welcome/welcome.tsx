@@ -158,17 +158,18 @@ export class Welcome extends React.Component<IWelcomeProps, IWelcomeState> {
     switch (step) {
       case WelcomeStep.Start:
       case WelcomeStep.SignInToDotComWithBrowser:
-        const loadingBrowserAuth =
+        const browserAuth =
           step === WelcomeStep.SignInToDotComWithBrowser &&
-          signInState !== null &&
-          signInState.kind === SignInStep.Authentication &&
-          signInState.loading
+          signInState?.kind === SignInStep.Authentication
+            ? signInState
+            : null
 
         return (
           <Start
             advance={this.advanceToStep}
             dispatcher={this.props.dispatcher}
-            loadingBrowserAuth={loadingBrowserAuth}
+            loadingBrowserAuth={browserAuth?.loading ?? false}
+            browserAuthError={browserAuth?.error}
           />
         )
 

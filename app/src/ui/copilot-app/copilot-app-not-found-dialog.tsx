@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { copilotAppMarketingUrl } from '../../lib/copilot-app'
 import { Dialog, DialogContent, DefaultDialogFooter } from '../dialog'
@@ -25,17 +26,18 @@ export class CopilotAppNotFoundDialog extends React.Component<ICopilotAppNotFoun
       >
         <DialogContent>
           <p>
-            Couldn't find the GitHub Copilot App on your machine. Experience
-            agent-driven development built natively on GitHub by{' '}
+            {tr(
+              "Couldn't find the GitHub Copilot App on your machine. Experience agent-driven development built natively on GitHub by"
+            )}{' '}
             <LinkButton uri={copilotAppMarketingUrl}>
-              downloading GitHub Copilot
+              {tr('downloading GitHub Copilot')}
             </LinkButton>
             .
           </p>
           <p>
-            Already installed it? Let us know where in{' '}
+            {tr('Already installed it? Let us know where in')}{' '}
             <LinkButton onClick={this.onShowPreferences}>
-              Preferences
+              {tr('Preferences')}
             </LinkButton>
             .
           </p>

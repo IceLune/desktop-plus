@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
@@ -26,7 +27,7 @@ export class UnknownAuthors extends React.Component<IUnknownAuthorsProps> {
     return (
       <Dialog
         id="unknown-authors"
-        title={__DARWIN__ ? 'Unknown Co-Authors' : 'Unknown co-authors'}
+        title={__DARWIN__ ? tr('Unknown Co-Authors') : tr('Unknown co-authors')}
         onDismissed={this.props.onDismissed}
         onSubmit={this.commit}
         type="warning"
@@ -36,7 +37,9 @@ export class UnknownAuthors extends React.Component<IUnknownAuthorsProps> {
         <DialogFooter>
           <OkCancelButtonGroup
             destructive={true}
-            okButtonText={__DARWIN__ ? 'Commit Anyway' : 'Commit anyway'}
+            okButtonText={
+              __DARWIN__ ? tr('Commit Anyway') : tr('Commit anyway')
+            }
           />
         </DialogFooter>
       </Dialog>
@@ -47,16 +50,19 @@ export class UnknownAuthors extends React.Component<IUnknownAuthorsProps> {
     if (this.props.authors.length > MaxAuthorsToList) {
       return (
         <p>
-          {this.props.authors.length} users weren't found and won't be added as
-          co-authors of this commit. Are you sure you want to commit?
+          {this.props.authors.length}
+          {tr(
+            " users weren't found and won't be added as co-authors of this commit. Are you sure you want to commit?"
+          )}
         </p>
       )
     } else {
       return (
         <div>
           <p>
-            These users weren't found and won't be added as co-authors of this
-            commit. Are you sure you want to commit?
+            {tr(
+              "These users weren't found and won't be added as co-authors of this commit. Are you sure you want to commit?"
+            )}
           </p>
           <div className="author-list">
             <ul>

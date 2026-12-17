@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { TabBar, TabBarType } from '../tab-bar'
 import { Remote } from './remote'
@@ -165,7 +166,7 @@ export class RepositorySettings extends React.Component<
         `RepositorySettings: unable to read root .gitignore file for ${this.props.repository.path}`,
         e
       )
-      this.setState({ errors: [`Could not read root .gitignore: ${e}`] })
+      this.setState({ errors: [tr('Could not read root .gitignore: {0}', e)] })
     }
 
     const localCommitterName = await getConfigValue(
@@ -246,7 +247,9 @@ export class RepositorySettings extends React.Component<
     return (
       <Dialog
         id="repository-settings"
-        title={__DARWIN__ ? 'Repository Settings' : 'Repository settings'}
+        title={
+          __DARWIN__ ? tr('Repository Settings') : tr('Repository settings')
+        }
         onDismissed={this.props.onDismissed}
         onSubmit={this.onSubmit}
         disabled={this.state.disabled}
@@ -261,28 +264,28 @@ export class RepositorySettings extends React.Component<
           >
             <span>
               <Octicon className="icon" symbol={octicons.server} />
-              Remote
+              {tr('Remote')}
             </span>
             <span>
               <Octicon className="icon" symbol={octicons.file} />
-              {__DARWIN__ ? 'Ignored Files' : 'Ignored files'}
+              {__DARWIN__ ? tr('Ignored Files') : tr('Ignored files')}
             </span>
             <span>
               <Octicon className="icon" symbol={octicons.gitCommit} />
-              {__DARWIN__ ? 'Git Config' : 'Git config'}
+              {__DARWIN__ ? tr('Git Config') : tr('Git config')}
             </span>
             <span>
               <Octicon className="icon" symbol={octicons.person} />
-              Integrations
+              {tr('Integrations')}
             </span>
             <span>
               <Octicon className="icon" symbol={octicons.paintbrush} />
-              Appearance
+              {tr('Appearance')}
             </span>
             {showForkSettings && (
               <span>
                 <Octicon className="icon" symbol={octicons.repoForked} />
-                {__DARWIN__ ? 'Fork Behavior' : 'Fork behavior'}
+                {__DARWIN__ ? tr('Fork Behavior') : tr('Fork behavior')}
               </span>
             )}
           </TabBar>
@@ -291,7 +294,7 @@ export class RepositorySettings extends React.Component<
         </div>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Save"
+            okButtonText={tr('Save')}
             okButtonDisabled={this.state.saveDisabled}
           />
         </DialogFooter>
@@ -491,7 +494,7 @@ export class RepositorySettings extends React.Component<
     return (
       <div className="repository-account">
         <Select
-          label="Account"
+          label={tr('Account')}
           value={
             identity === null
               ? ''
@@ -499,13 +502,14 @@ export class RepositorySettings extends React.Component<
           }
           onChange={this.onAccountChanged}
         >
-          <option value="">None (unassigned)</option>
+          <option value="">{tr('None (unassigned)')}</option>
           {identity !== null && signedOut && (
             <option
               value={this.getAccountOptionValue(identity)}
               disabled={true}
             >
-              {this.getAccountLabel(identity)} (signed out)
+              {this.getAccountLabel(identity)}
+              {tr(' (signed out)')}
             </option>
           )}
           {this.eligibleAccounts.map(account => (
@@ -518,10 +522,12 @@ export class RepositorySettings extends React.Component<
           ))}
         </Select>
         <p className="repository-account-description">
-          The account used for API requests and HTTPS authentication.
+          {tr('The account used for API requests and HTTPS authentication.')}
           {this.props.commitIdentitySettings?.mode === 'desktop'
-            ? ' This also selects the commit identity used by GitHub Desktop.'
-            : ' This does not change your Git author name or email.'}
+            ? tr(
+                ' This also selects the commit identity used by GitHub Desktop.'
+              )
+            : tr(' This does not change your Git author name or email.')}
         </p>
       </div>
     )
@@ -577,7 +583,7 @@ export class RepositorySettings extends React.Component<
           'repositoryAccountChangedFromSettingsCount'
         )
       } catch (e) {
-        errors.push(`Failed saving the repository account: ${e}`)
+        errors.push(tr('Failed saving the repository account: {0}', e))
       }
     }
 
@@ -596,7 +602,7 @@ export class RepositorySettings extends React.Component<
             `RepositorySettings: unable to set remote URL at ${this.props.repository.path}`,
             e
           )
-          errors.push(`Failed setting the remote URL: ${e}`)
+          errors.push(tr('Failed setting the remote URL: {0}', e))
         }
       }
     }
@@ -615,7 +621,7 @@ export class RepositorySettings extends React.Component<
           `RepositorySettings: unable to change default branch at ${this.props.repository.path}`,
           e
         )
-        errors.push(`Failed changing the default branch: ${e}`)
+        errors.push(tr('Failed changing the default branch: {0}', e))
       }
     }
 
@@ -630,7 +636,7 @@ export class RepositorySettings extends React.Component<
           `RepositorySettings: unable to save gitignore at ${this.props.repository.path}`,
           e
         )
-        errors.push(`Failed saving the .gitignore file: ${e}`)
+        errors.push(tr('Failed saving the .gitignore file: {0}', e))
       }
     }
 
@@ -699,7 +705,7 @@ export class RepositorySettings extends React.Component<
         `RepositorySettings: unable to update Git identity at ${this.props.repository.path}`,
         error
       )
-      errors.push(`Failed updating Git identity: ${error}`)
+      errors.push(tr('Failed updating Git identity: {0}', error))
     }
 
     if (shouldRefreshAuthor) {
@@ -737,7 +743,7 @@ export class RepositorySettings extends React.Component<
           `RepositorySettings: unable to change alias at ${this.props.repository.path}`,
           e
         )
-        errors.push(`Failed changing the repository alias: ${e}`)
+        errors.push(tr('Failed changing the repository alias: {0}', e))
       }
     }
 
@@ -754,7 +760,7 @@ export class RepositorySettings extends React.Component<
           `RepositorySettings: unable to change icon appearance at ${this.props.repository.path}`,
           e
         )
-        errors.push(`Failed changing the repository icon: ${e}`)
+        errors.push(tr('Failed changing the repository icon: {0}', e))
       }
     }
 
@@ -811,7 +817,7 @@ export class RepositorySettings extends React.Component<
       this.setState({ saveDisabled: false })
     } else {
       this.setState({ saveDisabled: true })
-      errors.push(InvalidGitAuthorNameMessage)
+      errors.push(tr(InvalidGitAuthorNameMessage))
     }
 
     this.setState({ committerName, errors })

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { Repository } from '../../models/repository'
@@ -36,7 +37,7 @@ export class RenameStashDialog extends React.Component<
   }
 
   public render() {
-    const title = __DARWIN__ ? 'Rename Stash' : 'Rename stash'
+    const title = __DARWIN__ ? tr('Rename Stash') : tr('Rename stash')
 
     return (
       <Dialog
@@ -50,10 +51,10 @@ export class RenameStashDialog extends React.Component<
         <DialogContent>
           <Row>
             <TextBox
-              label="Name"
+              label={tr('Name')}
               value={this.state.name}
               autoFocus={true}
-              placeholder="Leave empty to remove the name"
+              placeholder={tr('Leave empty to remove the name')}
               onValueChanged={this.onNameChanged}
             />
           </Row>

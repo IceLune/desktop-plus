@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
@@ -16,24 +17,28 @@ export class CantDeleteCurrentBranch extends React.Component<ICantDeleteCurrentB
     return (
       <Dialog
         id="cant-delete-current-branch"
-        title={__DARWIN__ ? 'Cannot Delete Branch' : 'Cannot delete branch'}
+        title={
+          __DARWIN__ ? tr('Cannot Delete Branch') : tr('Cannot delete branch')
+        }
         onSubmit={this.props.onDismissed}
         onDismissed={this.props.onDismissed}
       >
         <DialogContent>
           <p>
-            You cannot delete the currently used branch because{' '}
-            <Ref>{blockedByBranch.name}</Ref> is in use by another worktree so
-            it cannot be checked out automatically.
+            {tr('You cannot delete the currently used branch because')}{' '}
+            <Ref>{blockedByBranch.name}</Ref>
+            {tr(
+              ' is in use by another worktree so it cannot be checked out automatically.'
+            )}
           </p>
           <p>
-            Consider switching to a new branch before deleting{' '}
+            {tr('Consider switching to a new branch before deleting')}{' '}
             <Ref>{branchToDelete.name}</Ref>.
           </p>
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Close"
+            okButtonText={tr('Close')}
             cancelButtonVisible={false}
           />
         </DialogFooter>

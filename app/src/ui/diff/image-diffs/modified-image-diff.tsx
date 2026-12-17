@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import * as React from 'react'
 
 import { Image, ImageDiffType } from '../../../models/diff'
@@ -179,11 +180,11 @@ export class ModifiedImageDiff extends React.Component<
             onTabClicked={this.onSvgTabClicked}
             type={TabBarType.Switch}
           >
-            <span>Code</span>
-            <span>2-up</span>
-            <span>Swipe</span>
-            <span>Onion Skin</span>
-            <span>Difference</span>
+            <span>{tr('Code')}</span>
+            <span>{tr('2-up')}</span>
+            <span>{tr('Swipe')}</span>
+            <span>{tr('Onion Skin')}</span>
+            <span>{tr('Difference')}</span>
           </TabBar>
           {this.props.renderCodeDiff!()}
         </div>
@@ -197,11 +198,11 @@ export class ModifiedImageDiff extends React.Component<
           onTabClicked={this.onSvgTabClicked}
           type={TabBarType.Switch}
         >
-          <span>Code</span>
-          <span>2-up</span>
-          <span>Swipe</span>
-          <span>Onion Skin</span>
-          <span>Difference</span>
+          <span>{tr('Code')}</span>
+          <span>{tr('2-up')}</span>
+          <span>{tr('Swipe')}</span>
+          <span>{tr('Onion Skin')}</span>
+          <span>{tr('Difference')}</span>
         </TabBar>
         {this.renderCurrentDiffType()}
       </div>
@@ -216,10 +217,10 @@ export class ModifiedImageDiff extends React.Component<
           onTabClicked={this.props.onChangeDiffType}
           type={TabBarType.Switch}
         >
-          <span>2-up</span>
-          <span>Swipe</span>
-          <span>Onion Skin</span>
-          <span>Difference</span>
+          <span>{tr('2-up')}</span>
+          <span>{tr('Swipe')}</span>
+          <span>{tr('Onion Skin')}</span>
+          <span>{tr('Difference')}</span>
         </TabBar>
 
         {this.renderCurrentDiffType()}

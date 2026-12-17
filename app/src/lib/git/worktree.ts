@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import * as Path from 'path'
 import type { Repository } from '../../models/repository'
 import type { WorktreeEntry, WorktreeType } from '../../models/worktree'
@@ -176,7 +177,9 @@ export async function moveWorktree(
   )
 
   if (mainWorktree === undefined) {
-    throw new Error('Could not determine the main worktree of the repository')
+    throw new Error(
+      tr('Could not determine the main worktree of the repository')
+    )
   }
 
   await git(

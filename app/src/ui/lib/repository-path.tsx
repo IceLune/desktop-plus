@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import * as Path from 'path'
 
@@ -164,11 +165,17 @@ export class RepositoryPath extends React.Component<
       <InputWarning
         id="repo-sanitized-name-warning"
         trackedUserInput={this.state.name}
-        ariaLiveMessage={`Will be created as ${sanitizedName}. Invalid characters have been replaced by hyphens.`}
+        ariaLiveMessage={tr(
+          'Will be created as {0}. Invalid characters have been replaced by hyphens.',
+          sanitizedName
+        )}
       >
-        <p>Will be created as {sanitizedName}</p>
+        <p>
+          {tr('Will be created as ')}
+          {sanitizedName}
+        </p>
         <span className="sr-only">
-          Invalid characters have been replaced by hyphens.
+          {tr('Invalid characters have been replaced by hyphens.')}
         </span>
       </InputWarning>
     )
@@ -182,8 +189,8 @@ export class RepositoryPath extends React.Component<
         <Row>
           <TextBox
             value={this.state.name}
-            label={this.props.nameLabel ?? 'Name'}
-            placeholder={this.props.namePlaceholder ?? 'name'}
+            label={this.props.nameLabel ?? tr('Name')}
+            placeholder={this.props.namePlaceholder ?? tr('name')}
             onValueChanged={this.onNameChanged}
             ariaDescribedBy={this.props.nameAriaDescribedBy}
           />
@@ -195,15 +202,16 @@ export class RepositoryPath extends React.Component<
           <TextBox
             value={this.state.path ?? ''}
             label={
-              this.props.pathLabel ?? (__DARWIN__ ? 'Local Path' : 'Local path')
+              this.props.pathLabel ??
+              (__DARWIN__ ? tr('Local Path') : tr('Local path'))
             }
-            placeholder={this.props.pathPlaceholder ?? 'path'}
+            placeholder={this.props.pathPlaceholder ?? tr('path')}
             onValueChanged={this.onPathChanged}
             disabled={loadingPath}
             ariaDescribedBy={this.props.pathAriaDescribedBy}
           />
           <Button onClick={this.showFilePicker} disabled={loadingPath}>
-            Choose…
+            {tr('Choose…')}
           </Button>
         </Row>
       </>

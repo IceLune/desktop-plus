@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { WelcomeStep } from './welcome'
 import { Account } from '../../models/account'
@@ -16,21 +17,22 @@ interface IConfigureGitProps {
 export class ConfigureGit extends React.Component<IConfigureGitProps, {}> {
   public render() {
     return (
-      <section id="configure-git" aria-label="Configure Git">
-        <h1 className="welcome-title">Configure Git</h1>
+      <section id="configure-git" aria-label={tr('Configure Git')}>
+        <h1 className="welcome-title">{tr('Configure Git')}</h1>
         <p className="welcome-text">
-          This is used to identify the commits you create. Anyone will be able
-          to see this information if you publish commits.
+          {tr(
+            'This is used to identify the commits you create. Anyone will be able to see this information if you publish commits.'
+          )}
         </p>
 
         <ConfigureGitUser
           accounts={this.props.accounts}
           onSave={this.props.done}
-          saveLabel="Finish"
+          saveLabel={tr('Finish')}
           globalUserName={this.props.globalUserName}
           globalUserEmail={this.props.globalUserEmail}
         >
-          <Button onClick={this.cancel}>Cancel</Button>
+          <Button onClick={this.cancel}>{tr('Cancel')}</Button>
         </ConfigureGitUser>
       </section>
     )

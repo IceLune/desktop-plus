@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { LinkButton } from '../lib/link-button'
 import { Octicon } from '../octicons'
@@ -25,7 +26,7 @@ export class SuccessBanner extends React.Component<ISuccessBannerProps, {}> {
     if (this.props.onUndo === undefined) {
       return
     }
-    return <LinkButton onClick={this.undo}>Undo</LinkButton>
+    return <LinkButton onClick={this.undo}>{tr('Undo')}</LinkButton>
   }
 
   public render() {

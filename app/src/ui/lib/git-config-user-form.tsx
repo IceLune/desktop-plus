@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { TextBox } from './text-box'
 import { Row } from './row'
@@ -144,7 +145,7 @@ export class GitConfigUserForm extends React.Component<
       <div>
         <Row>
           <TextBox
-            label="Name"
+            label={tr('Name')}
             value={this.props.name}
             disabled={this.props.disabled}
             onValueChanged={this.props.onNameChanged}
@@ -197,7 +198,7 @@ export class GitConfigUserForm extends React.Component<
     return (
       <Row>
         <Select
-          label="Email"
+          label={tr('Email')}
           value={
             this.state.emailIsOther ? OtherEmailSelectValue : this.props.email
           }
@@ -210,7 +211,7 @@ export class GitConfigUserForm extends React.Component<
             </option>
           ))}
           <option key={OtherEmailSelectValue} value={OtherEmailSelectValue}>
-            {OtherEmailSelectValue}
+            {tr('Other')}
           </option>
         </Select>
       </Row>
@@ -225,9 +226,9 @@ export class GitConfigUserForm extends React.Component<
     // Only show the "Email" label above the textbox when the textbox is
     // presented independently, without the email dropdown, not when presented
     // as a consequence of the option "Other" selected in the dropdown.
-    const label = this.state.emailIsOther ? undefined : 'Email'
+    const label = this.state.emailIsOther ? undefined : tr('Email')
     // If there is not a label, provide a screen reader announcement.
-    const ariaLabel = label ? undefined : 'Email'
+    const ariaLabel = label ? undefined : tr('Email')
 
     return (
       <Row>

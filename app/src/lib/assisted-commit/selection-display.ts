@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { DiffSelectionType, DiffType } from '../../models/diff'
 import { Repository } from '../../models/repository'
 import {
@@ -285,7 +286,9 @@ export async function updateWorkingDirectorySelectionDiff(
         run: active,
         error: new AssistedCommitError(
           'selection-changed',
-          'The original partial diff changed during display refresh. Review and reselect current changes.'
+          tr(
+            'The original partial diff changed during display refresh. Review and reselect current changes.'
+          )
         ),
       }
     }
@@ -336,7 +339,9 @@ export async function updateWorkingDirectorySelectionDiff(
           run: active,
           error: new AssistedCommitError(
             'selection-changed',
-            'The selected diff changed during refresh. Review and reselect current changes.'
+            tr(
+              'The selected diff changed during refresh. Review and reselect current changes.'
+            )
           ),
         }
       }
@@ -389,7 +394,9 @@ export async function updateWorkingDirectorySelectionDiff(
           run: active,
           error: new AssistedCommitError(
             'selection-changed',
-            'Selected files changed while their diff was being verified. Review and reselect current changes.'
+            tr(
+              'Selected files changed while their diff was being verified. Review and reselect current changes.'
+            )
           ),
         }
       }

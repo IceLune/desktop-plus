@@ -1,6 +1,10 @@
 import { bundleID, companyName, productName, version } from './package.json'
 
 export function getProductName() {
+  // Electron uses the product name for its per-user profile and instance lock.
+  if (process.env.RELEASE_CHANNEL === 'preview') {
+    return `${productName} Preview`
+  }
   return process.env.NODE_ENV === 'development'
     ? `${productName}-dev`
     : productName

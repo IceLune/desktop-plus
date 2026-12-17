@@ -1,3 +1,5 @@
+import { LanguageContext } from '../lib/language-context'
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import * as Path from 'path'
 
@@ -64,6 +66,8 @@ export class RepositoryListItem extends React.Component<
   IRepositoryListItemProps,
   {}
 > {
+  public static contextType = LanguageContext
+
   private readonly listItemRef = createObservableRef<HTMLDivElement>()
 
   public render() {
@@ -174,7 +178,12 @@ export class RepositoryListItem extends React.Component<
           {alias && <> ({alias})</>}
         </div>
         <div>{repo.path}</div>
-        {this.props.branchName && <div>Branch: {this.props.branchName}</div>}
+        {this.props.branchName && (
+          <div>
+            {tr('Branch: ')}
+            {this.props.branchName}
+          </div>
+        )}
       </>
     )
   }
@@ -183,7 +192,12 @@ export class RepositoryListItem extends React.Component<
     return (
       <>
         <div>{worktree.path}</div>
-        {this.props.branchName && <div>Branch: {this.props.branchName}</div>}
+        {this.props.branchName && (
+          <div>
+            {tr('Branch: ')}
+            {this.props.branchName}
+          </div>
+        )}
       </>
     )
   }
@@ -234,11 +248,11 @@ const renderAheadBehindIndicator = (aheadBehind: IAheadBehind) => {
   }
 
   const aheadBehindTooltip =
-    'The currently checked out branch is' +
-    (behind ? ` ${commitGrammar(behind)} behind ` : '') +
-    (behind && ahead ? 'and' : '') +
-    (ahead ? ` ${commitGrammar(ahead)} ahead of ` : '') +
-    'its tracked branch.'
+    tr('The currently checked out branch is') +
+    (behind ? tr(' {0} behind ', commitGrammar(behind)) : '') +
+    (behind && ahead ? tr('and') : '') +
+    (ahead ? tr(' {0} ahead of ', commitGrammar(ahead)) : '') +
+    tr('its tracked branch.')
 
   return (
     <TooltippedContent
@@ -260,7 +274,7 @@ const renderChangesIndicator = (
   return (
     <TooltippedContent
       className="change-indicator-wrapper"
-      tooltip="There are uncommitted changes in this repository"
+      tooltip={tr('There are uncommitted changes in this repository')}
       disabled={enableAccessibleListToolTips()}
     >
       {showChangedFileCount ? (
@@ -273,4 +287,4 @@ const renderChangesIndicator = (
 }
 
 export const commitGrammar = (commitNum: number) =>
-  `${commitNum} commit${commitNum > 1 ? 's' : ''}` // english is hard
+  tr('{0} commit{1?}', commitNum, commitNum > 1 ? 's' : '')

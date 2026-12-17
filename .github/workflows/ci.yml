@@ -84,6 +84,7 @@ jobs:
       - run: npm ci
       - run: npm run validate-electron-version
       - run: npm run lint
+      - run: npm run i18n:check
       - run: npm run validate-changelog
       - name: Ensure a clean working directory
         run: git diff --name-status --exit-code

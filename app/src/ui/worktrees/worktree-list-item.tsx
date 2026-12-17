@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import {
   WorktreeEntry,
@@ -32,20 +33,20 @@ export function renderWorktreeListItemTooltip(
   return (
     <div className="worktree-list-item-tooltip list-item-tooltip">
       <div>
-        <div className="label">Name: </div>
+        <div className="label">{tr('Name: ')}</div>
         <div className="value">
           {getWorktreeDisplayName(worktree)}
-          {worktree.isPrunable && ' (missing)'}
+          {worktree.isPrunable && tr(' (missing)')}
         </div>
       </div>
       <div>
-        <div className="label">Path: </div>
+        <div className="label">{tr('Path: ')}</div>
         <div className="value">{worktree.path}</div>
       </div>
       {(worktree.branch || worktree.head) && (
         <div>
           <div className="label">
-            {worktree.branch ? 'Branch: ' : 'Commit: '}
+            {worktree.branch ? tr('Branch: ') : tr('Commit: ')}
           </div>
           <div className="value">
             {worktree.branch ? getWorktreeDescription(worktree) : worktree.head}
@@ -86,7 +87,9 @@ export class WorktreeListItem extends React.Component<IWorktreeListItemProps> {
         <div className="name">
           <HighlightText text={name} highlight={matches.title} />
         </div>
-        {isMissing && <div className="missing-indicator">(missing)</div>}
+        {isMissing && (
+          <div className="missing-indicator">{tr('(missing)')}</div>
+        )}
         <div className="description">{description}</div>
       </div>
     )

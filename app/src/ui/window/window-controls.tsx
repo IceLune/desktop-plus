@@ -1,3 +1,5 @@
+import { tr } from '../../lib/i18n'
+import { LanguageContext } from '../lib/language-context'
 import * as React from 'react'
 import { WindowState } from '../../lib/window-state'
 import classNames from 'classnames'
@@ -37,6 +39,8 @@ interface IWindowControlState {
  * or out-of-bound events communicating the _current_ state as well.
  */
 export class WindowControls extends React.Component<{}, IWindowControlState> {
+  public static contextType = LanguageContext
+
   public componentWillMount() {
     this.setState({ windowState: null })
     this.initializeWindowState()
@@ -89,12 +93,18 @@ export class WindowControls extends React.Component<{}, IWindowControlState> {
   }
 
   private renderButton(
-    name: string,
+    name: 'minimize' | 'maximize' | 'restore' | 'close',
     onClick: React.EventHandler<React.MouseEvent<any>>,
     path: string
   ) {
     const className = classNames('window-control', name)
-    const title = name[0].toUpperCase() + name.substring(1)
+    const labels = {
+      minimize: 'Minimize',
+      maximize: 'Maximize',
+      restore: 'Restore',
+      close: 'Close',
+    } as const
+    const title = tr(labels[name])
 
     return (
       <Button

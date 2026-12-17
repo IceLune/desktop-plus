@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import {
   Dialog,
@@ -77,7 +78,7 @@ export class CreateForkDialog extends React.Component<
   public render() {
     return (
       <Dialog
-        title="Do you want to fork this repository?"
+        title={tr('Do you want to fork this repository?')}
         onDismissed={this.props.onDismissed}
         onSubmit={this.state.error ? undefined : this.onSubmit}
         dismissDisabled={this.state.loading}
@@ -112,23 +113,23 @@ function renderCreateForkDialogContent(
     <>
       <DialogContent>
         <p>
-          {`It looks like you don’t have write access to `}
+          {tr('It looks like you don’t have write access to ')}
           <strong>{repository.gitHubRepository.fullName}</strong>
-          {`. If you should, please check with a repository administrator.`}
+          {tr('. If you should, please check with a repository administrator.')}
         </p>
         <p>
-          {` Do you want to create a fork of this repository at `}
+          {tr(' Do you want to create a fork of this repository at ')}
           <strong>
             {`${account.login}/${repository.gitHubRepository.name}`}
           </strong>
-          {` to continue?`}
+          {tr(' to continue?')}
         </p>
       </DialogContent>
       <DialogFooter>
         <OkCancelButtonGroup
           destructive={true}
           okButtonText={
-            __DARWIN__ ? 'Fork This Repository' : 'Fork this repository'
+            __DARWIN__ ? tr('Fork This Repository') : tr('Fork this repository')
           }
           okButtonDisabled={loading}
           cancelButtonDisabled={loading}
@@ -147,9 +148,9 @@ function renderCreateForkDialogError(
   const suggestion =
     repository.gitHubRepository.htmlURL !== null ? (
       <>
-        {`You can try `}
+        {tr('You can try ')}
         <LinkButton uri={repository.gitHubRepository.htmlURL}>
-          creating the fork manually on GitHub
+          {tr('creating the fork manually on GitHub')}
         </LinkButton>
         .
       </>
@@ -158,15 +159,15 @@ function renderCreateForkDialogError(
     <>
       <DialogContent>
         <div>
-          {`Creating your fork `}
+          {tr('Creating your fork ')}
           <strong>
             {`${account.login}/${repository.gitHubRepository.name}`}
           </strong>
-          {` failed. `}
+          {tr(' failed. ')}
           {suggestion}
         </div>
         <details>
-          <summary>Error details</summary>
+          <summary>{tr('Error details')}</summary>
           <pre className="error">{error.message}</pre>
         </details>
       </DialogContent>

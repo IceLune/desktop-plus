@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import * as Path from 'path'
 import {
   getNonForkGitHubRepository,
@@ -914,7 +915,9 @@ export class GitStore extends BaseStore {
 
     if (status == null) {
       throw new Error(
-        `Unable to undo commit because there are too many files in your repository's working directory.`
+        tr(
+          "Unable to undo commit because there are too many files in your repository's working directory."
+        )
       )
     }
 
@@ -930,7 +933,7 @@ export class GitStore extends BaseStore {
     // Now that we have the working directory changes, as well the restored
     // deleted files, we can remove the HEAD ref to make the current branch
     // disappear
-    await deleteRef(repository, 'HEAD', 'Reverting first commit')
+    await deleteRef(repository, 'HEAD', tr('Reverting first commit'))
 
     // Finally, ensure any changes in the index are unstaged. This ensures all
     // files in the repository will be untracked.
@@ -1385,7 +1388,7 @@ export class GitStore extends BaseStore {
 
     if (!status) {
       if (strict) {
-        throw new Error('Required Git status could not be loaded')
+        throw new Error(tr('Required Git status could not be loaded'))
       }
       return null
     }
@@ -1442,7 +1445,7 @@ export class GitStore extends BaseStore {
       return foundCommit
     }
 
-    throw new Error(`Could not load commit: '${sha}'`)
+    throw new Error(tr("Could not load commit: '{0}'", sha))
   }
 
   /**
@@ -1806,7 +1809,10 @@ export class GitStore extends BaseStore {
   ): Promise<MergeResult | undefined> {
     if (this.tip.kind !== TipState.Valid) {
       throw new Error(
-        `unable to merge as tip state is '${this.tip.kind}' and the application expects the repository to be on a branch currently`
+        tr(
+          "unable to merge as tip state is '{0}' and the application expects the repository to be on a branch currently",
+          this.tip.kind
+        )
       )
     }
 

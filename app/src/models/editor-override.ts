@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { ICustomIntegration } from '../lib/custom-integration'
 
 export type EditorOverride = {
@@ -15,7 +16,7 @@ export function getEditorOverrideLabel(
   editorOverride: EditorOverride
 ): string | undefined {
   if (editorOverride.useSystemDefaultProgram) {
-    return SystemDefaultProgramLabel
+    return tr(SystemDefaultProgramLabel)
   }
   return editorOverride.useCustomEditor
     ? undefined

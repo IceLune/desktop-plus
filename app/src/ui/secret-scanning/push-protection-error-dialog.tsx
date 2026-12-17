@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
@@ -70,8 +71,8 @@ export class PushProtectionErrorDialog extends React.Component<
       <Dialog
         title={
           __DARWIN__
-            ? 'Push Blocked: Secret Detected'
-            : 'Push blocked: secret detected'
+            ? tr('Push Blocked: Secret Detected')
+            : tr('Push blocked: secret detected')
         }
         onDismissed={this.props.onDismissed}
         onSubmit={this.props.onDismissed}
@@ -84,26 +85,28 @@ export class PushProtectionErrorDialog extends React.Component<
           <div id="push-protection-error-dialog-description">
             <p>
               <LinkButton uri="https://docs.github.com/code-security/secret-scanning/protecting-pushes-with-secret-scanning">
-                Secret Scanning
+                {tr('Secret Scanning')}
               </LinkButton>{' '}
-              found secret(s) in the commit(s) you attempted to push.{' '}
+              {tr('found secret(s) in the commit(s) you attempted to push.')}{' '}
             </p>
             <p>
-              Allowing secrets risks exposure. Consider{' '}
+              {tr('Allowing secrets risks exposure. Consider')}{' '}
               <LinkButton
                 onClick={this.props.onRemediationInstructionsLinkClick}
                 uri="https://docs.github.com/code-security/secret-scanning/working-with-secret-scanning-and-push-protection/working-with-push-protection-in-the-github-ui#resolving-a-blocked-commit"
               >
-                removing the secret from your commit and commit history.
+                {tr('removing the secret from your commit and commit history.')}
               </LinkButton>
             </p>
-            Exposing this secret can allow someone to:
+            {tr('Exposing this secret can allow someone to:')}
             <ul>
-              <li>Verify the identity of the secret(s)</li>
-              <li>Know which resources the secret(s) can access</li>
-              <li>Act on behalf of the secret's owner</li>
+              <li>{tr('Verify the identity of the secret(s)')}</li>
+              <li>{tr('Know which resources the secret(s) can access')}</li>
+              <li>{tr("Act on behalf of the secret's owner")}</li>
               <li>
-                Push the secret(s) to this repository without being blocked
+                {tr(
+                  'Push the secret(s) to this repository without being blocked'
+                )}
               </li>
             </ul>
             {this.renderSecrets()}
@@ -141,11 +144,11 @@ export class PushProtectionErrorDialog extends React.Component<
     if (secret.requiresApproval) {
       return (
         <LinkButton
-          ariaLabel={`Bypass ${secret.description}`}
+          ariaLabel={tr('Bypass {0}', secret.description)}
           uri={secret.bypassURL}
           onClick={this.props.onDelegatedBypassLinkClick}
         >
-          Bypass
+          {tr('Bypass')}
         </LinkButton>
       )
     }
@@ -153,7 +156,7 @@ export class PushProtectionErrorDialog extends React.Component<
     if (this.state.secretsBypassed.get(secret.id)) {
       return (
         <span className="bypass-success">
-          Bypassed{' '}
+          {tr('Bypassed')}{' '}
           <Octicon symbol={octicons.check} className="bypass-success" />{' '}
         </span>
       )
@@ -161,10 +164,10 @@ export class PushProtectionErrorDialog extends React.Component<
 
     return (
       <LinkButton
-        ariaLabel={`Bypass ${secret.description}`}
+        ariaLabel={tr('Bypass {0}', secret.description)}
         onClick={this.bypassSecret(secret)}
       >
-        Bypass
+        {tr('Bypass')}
       </LinkButton>
     )
   }
@@ -180,7 +183,7 @@ export class PushProtectionErrorDialog extends React.Component<
       </li>
     ))
     return (
-      <ul aria-label="Secrets" className="secret-list">
+      <ul aria-label={tr('Secrets')} className="secret-list">
         {listItems}
       </ul>
     )

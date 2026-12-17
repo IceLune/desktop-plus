@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { Branch } from '../models/branch'
 import {
   ChooseBranchStep,
@@ -24,7 +25,9 @@ export function getMultiCommitOperationChooseBranchStep(
     currentBranch = tip.branch
   } else {
     throw new Error(
-      'Tip is not in a valid state, which is required to start the multi commit operation'
+      tr(
+        'Tip is not in a valid state, which is required to start the multi commit operation'
+      )
     )
   }
 

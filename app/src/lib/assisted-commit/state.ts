@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import {
   AssistedCommitRunState,
   isAssistedCommitRepositoryLocked,
@@ -67,7 +68,7 @@ export class AssistedCommitState {
     if (this.runs.get(run.repository.id) !== run) {
       throw new AssistedCommitError(
         'disposed',
-        'Assisted commit run was replaced'
+        tr('Assisted commit run was replaced')
       )
     }
     this.cache.updateChangesState(run.repository, () => ({
@@ -100,12 +101,12 @@ export class AssistedCommitState {
         ? existing.error
         : new AggregateError(
             [existing.error, error],
-            'Assisted commit run needs attention'
+            tr('Assisted commit run needs attention')
           )
     const metadata = new ErrorWithMetadata(
       preserved instanceof Error
         ? preserved
-        : new Error('Assisted commit failed', { cause: preserved }),
+        : new Error(tr('Assisted commit failed'), { cause: preserved }),
       {
         repository: run.repository,
         gitContext: { kind: 'commit' },
@@ -189,7 +190,9 @@ export class AssistedCommitState {
         throw new ErrorWithMetadata(
           new AssistedCommitError(
             'busy',
-            'Finish or cancel the assisted commit run before changing this repository'
+            tr(
+              'Finish or cancel the assisted commit run before changing this repository'
+            )
           ),
           { repository }
         )
@@ -198,7 +201,7 @@ export class AssistedCommitState {
     if (this.selectionReaders.has(repository.id)) {
       throw new AssistedCommitError(
         'busy',
-        'Assisted commit selections are still being verified'
+        tr('Assisted commit selections are still being verified')
       )
     }
     assertRepositoryGitAvailable(repository.path)
@@ -227,7 +230,9 @@ export class AssistedCommitState {
         if (paths.some(path => repositoryPathsOverlap(path, removingPath))) {
           throw new AssistedCommitError(
             'busy',
-            'An assisted commit run depends on files or Git metadata in this directory'
+            tr(
+              'An assisted commit run depends on files or Git metadata in this directory'
+            )
           )
         }
       }

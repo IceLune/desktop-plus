@@ -8,7 +8,10 @@ const autoInstallUpdatesDefault = true
  * every window sees changes made from another window's preferences.
  */
 export function getAutoInstallUpdates(): boolean {
-  return getBoolean(autoInstallUpdatesKey, autoInstallUpdatesDefault)
+  return (
+    __RELEASE_CHANNEL__ !== 'preview' &&
+    getBoolean(autoInstallUpdatesKey, autoInstallUpdatesDefault)
+  )
 }
 
 /** Enables or disables background update checks. */

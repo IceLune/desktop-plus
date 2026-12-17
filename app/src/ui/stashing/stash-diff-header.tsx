@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { IStashEntry } from '../../models/stash-entry'
 import { Dispatcher } from '../dispatcher'
@@ -28,16 +29,24 @@ const restoreModeOptions: ReadonlyArray<
 > = [
   {
     id: StashRestoreMode.Pop,
-    label: 'Restore Changes',
-    description:
-      'Move the changes to the working directory and delete the stash.',
+    get label() {
+      return tr('Restore Changes')
+    },
+    get description() {
+      return tr(
+        'Move the changes to the working directory and delete the stash.'
+      )
+    },
     icon: octicons.fileDiff,
   },
   {
     id: StashRestoreMode.Apply,
-    label: 'Apply Changes',
-    description:
-      'Copy the changes to the working directory, keeping the stash.',
+    get label() {
+      return tr('Apply Changes')
+    },
+    get description() {
+      return tr('Copy the changes to the working directory, keeping the stash.')
+    },
     icon: octicons.fileDiff,
   },
 ]
@@ -80,12 +89,12 @@ export class StashDiffHeader extends React.Component<
     return (
       <div className="header">
         <div className="title-row">
-          <h3>{stashEntry.customName ?? 'Stashed changes'}</h3>
+          <h3>{stashEntry.customName ?? tr('Stashed changes')}</h3>
           <Button
             className="rename-stash-button"
             onClick={this.onRenameClick}
-            tooltip="Rename stash"
-            ariaLabel="Rename stash"
+            tooltip={tr('Rename stash')}
+            ariaLabel={tr('Rename stash')}
             disabled={isRestoring || isDiscarding}
           >
             <Octicon symbol={octicons.pencil} />
@@ -94,29 +103,29 @@ export class StashDiffHeader extends React.Component<
         <div className="row button-group">
           <Button
             onClick={this.onCloseClick}
-            tooltip={'Close the stash view'}
+            tooltip={tr('Close the stash view')}
             className="button-with-icon"
           >
             <Octicon symbol={octicons.x} className="mr" />
-            Close
+            {tr('Close')}
           </Button>
           <DropdownSelectButton
             options={restoreModeOptions}
             checkedOption={restoreMode}
             disabled={isRestoring || isDiscarding}
             tooltip={this.getRestoreTooltip()}
-            dropdownAriaLabel="Restore options"
+            dropdownAriaLabel={tr('Restore options')}
             onCheckedOptionChange={this.onRestoreModeChange}
             onSubmit={this.onRestoreSubmit}
           />
           <Button
             onClick={this.onDiscardClick}
-            tooltip={'Discard the stashed changes'}
+            tooltip={tr('Discard the stashed changes')}
             className="destructive button-with-icon"
             disabled={isRestoring || isDiscarding}
           >
             <Octicon symbol={octicons.trash} className="mr" />
-            Discard
+            {tr('Discard')}
           </Button>
         </div>
       </div>

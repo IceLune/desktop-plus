@@ -1,4 +1,5 @@
 // an error that Electron raises when it can't find the installation for the running app
+import { tr } from './i18n'
 const squirrelMissingRegex = /^Can not find Squirrel$/
 
 // an error that occurs when Squirrel isn't able to reach the update server
@@ -18,17 +19,23 @@ const squirrelTimeoutRegex =
 export function parseError(error: Error): Error | null {
   if (squirrelMissingRegex.test(error.message)) {
     return new Error(
-      'The application is missing a dependency it needs to check and install updates. This is very, very bad.'
+      tr(
+        'The application is missing a dependency it needs to check and install updates. This is very, very bad.'
+      )
     )
   }
   if (squirrelDNSRegex.test(error.message)) {
     return new Error(
-      'GitHub Desktop was not able to contact the update server. Ensure you have internet connectivity and try again.'
+      tr(
+        'GitHub Desktop was not able to contact the update server. Ensure you have internet connectivity and try again.'
+      )
     )
   }
   if (squirrelTimeoutRegex.test(error.message)) {
     return new Error(
-      'GitHub Desktop was not able to check for updates due to a timeout. Ensure you have internet connectivity and try again.'
+      tr(
+        'GitHub Desktop was not able to check for updates due to a timeout. Ensure you have internet connectivity and try again.'
+      )
     )
   }
 

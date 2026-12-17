@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
@@ -15,7 +16,7 @@ interface IHookFailedProps {
 /** A component to confirm and then discard changes. */
 export class HookFailed extends React.Component<IHookFailedProps> {
   private getDialogTitle() {
-    return `${this.props.hookName} ${__DARWIN__ ? 'Failed' : 'failed'}`
+    return `${this.props.hookName} ${__DARWIN__ ? tr('Failed') : tr('failed')}`
   }
 
   private onDismissed = () => {
@@ -41,7 +42,9 @@ export class HookFailed extends React.Component<IHookFailedProps> {
       >
         <DialogContent>
           <p id="hook-failure-message">
-            The {this.props.hookName} hook failed. What would you like to do?
+            {tr('The ')}
+            {this.props.hookName}
+            {tr(' hook failed. What would you like to do?')}
           </p>
           <Terminal
             terminalOutput={this.props.terminalOutput}
@@ -53,8 +56,8 @@ export class HookFailed extends React.Component<IHookFailedProps> {
         <DialogFooter>
           <OkCancelButtonGroup
             destructive={true}
-            okButtonText={'Ignore and Continue'}
-            cancelButtonText={'Abort'}
+            okButtonText={tr('Ignore and Continue')}
+            cancelButtonText={tr('Abort')}
           />
         </DialogFooter>
       </Dialog>

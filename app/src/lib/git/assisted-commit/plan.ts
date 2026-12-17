@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import { join } from 'path'
 import {
   IAssistedCommitLineRange,
@@ -116,7 +117,9 @@ function parsePlan(
       commit.title.trim().length === 0 ||
       /[\r\n\0]/.test(commit.title)
     ) {
-      return invalidPlan('Every commit requires a nonblank, single-line title')
+      return invalidPlan(
+        tr('Every commit requires a nonblank, single-line title')
+      )
     }
     if (
       commit.description !== undefined &&
@@ -124,7 +127,7 @@ function parsePlan(
         commit.description.includes('\0'))
     ) {
       return invalidPlan(
-        'Commit descriptions must be strings without NUL bytes'
+        tr('Commit descriptions must be strings without NUL bytes')
       )
     }
     const ids = checkedArray(commit.changeIds)
@@ -195,13 +198,15 @@ function parsePlan(
           end > lineCount
         ) {
           return invalidPlan(
-            'Partial line ranges must be valid 1-based inclusive integer bounds'
+            tr(
+              'Partial line ranges must be valid 1-based inclusive integer bounds'
+            )
           )
         }
         for (let line = start; line <= end; line++) {
           if (ownedLines.has(line)) {
             return invalidPlan(
-              'A selected changed line occurs more than once across commits'
+              tr('A selected changed line occurs more than once across commits')
             )
           }
           ownedLines.add(line)

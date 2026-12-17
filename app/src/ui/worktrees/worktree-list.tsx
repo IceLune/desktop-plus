@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import {
   WorktreeEntry,
@@ -98,8 +99,10 @@ export class WorktreeList extends React.Component<IWorktreeListProps> {
     renderWorktreeListItemTooltip(item.worktree)
 
   private getGroupLabel(identifier: WorktreeGroupIdentifier) {
-    const worktree = __DARWIN__ ? 'Worktree' : 'worktree'
-    return identifier === 'main' ? `Main ${worktree}` : `Linked ${worktree}s`
+    const worktree = __DARWIN__ ? tr('Worktree') : tr('worktree')
+    return identifier === 'main'
+      ? tr('Main {0}', worktree)
+      : tr('Linked {0}s', worktree)
   }
 
   private getGroupAriaLabel = (group: number) => {
@@ -128,13 +131,13 @@ export class WorktreeList extends React.Component<IWorktreeListProps> {
         onClick={this.props.onCreateNewWorktree}
       >
         <Octicon symbol={octicons.plus} className="mr" />
-        {__DARWIN__ ? 'New Worktree' : 'New worktree'}
+        {__DARWIN__ ? tr('New Worktree') : tr('New worktree')}
       </Button>
     )
   }
 
   private onRenderNoItems = () => {
-    return <div className="no-items-found">No worktrees found</div>
+    return <div className="no-items-found">{tr('No worktrees found')}</div>
   }
 
   private onItemClick = (item: IWorktreeListItem, source: ClickSource) => {

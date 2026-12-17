@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Row } from '../lib/row'
@@ -91,7 +92,7 @@ class UpdateInfo extends React.Component<IUpdateInfoProps> {
  */
 export class About extends React.Component<IAboutProps> {
   private get canCheckForUpdates() {
-    if (!__WIN32__) {
+    if (!__WIN32__ || __RELEASE_CHANNEL__ === 'preview') {
       return false
     }
 
@@ -113,7 +114,7 @@ export class About extends React.Component<IAboutProps> {
         return (
           <Row>
             <Button onClick={this.props.onQuitAndInstall}>
-              Quit and Install Update
+              {tr('Quit and Install Update')}
             </Button>
           </Row>
         )
@@ -127,7 +128,7 @@ export class About extends React.Component<IAboutProps> {
             UpdateStatus.UpdateNotAvailable,
           ].includes(updateStatus) || isOSNoLongerSupportedByElectron()
 
-        const buttonTitle = 'Check for Updates'
+        const buttonTitle = tr('Check for Updates')
 
         return (
           <Row>
@@ -148,11 +149,16 @@ export class About extends React.Component<IAboutProps> {
   }
 
   private renderUpdateDetails() {
+    if (__RELEASE_CHANNEL__ === 'preview') {
+      return <p>{tr('Updates are disabled for this standalone preview.')}</p>
+    }
+
     if (__LINUX__) {
       return (
         <p>
-          Please visit the Desktop Plus release page for release notes and to
-          download the latest version.
+          {tr(
+            'Please visit the Desktop Plus release page for release notes and to download the latest version.'
+          )}
         </p>
       )
     }
@@ -164,8 +170,9 @@ export class About extends React.Component<IAboutProps> {
     if (!this.canCheckForUpdates) {
       return (
         <p>
-          The application is currently running in development and will not
-          receive any updates.
+          {tr(
+            'The application is currently running in development and will not receive any updates.'
+          )}
         </p>
       )
     }
@@ -174,9 +181,11 @@ export class About extends React.Component<IAboutProps> {
 
     switch (status) {
       case UpdateStatus.CheckingForUpdates:
-        return <UpdateInfo message="Checking for updates…" loading={true} />
+        return (
+          <UpdateInfo message={tr('Checking for updates…')} loading={true} />
+        )
       case UpdateStatus.UpdateAvailable:
-        return <UpdateInfo message="Downloading update…" loading={true} />
+        return <UpdateInfo message={tr('Downloading update…')} loading={true} />
       case UpdateStatus.UpdateNotAvailable:
         if (!lastSuccessfulCheck) {
           return null
@@ -184,7 +193,7 @@ export class About extends React.Component<IAboutProps> {
 
         const richMessage = (
           <p>
-            You have the latest version (last checked{' '}
+            {tr('You have the latest version (last checked')}{' '}
             <RelativeTime date={lastSuccessfulCheck} />)
           </p>
         )
@@ -193,13 +202,20 @@ export class About extends React.Component<IAboutProps> {
 
         return (
           <UpdateInfo
-            message={`You have the latest version (last checked ${absoluteDate})`}
+            message={tr(
+              'You have the latest version (last checked {0})',
+              absoluteDate
+            )}
             richMessage={richMessage}
           />
         )
       case UpdateStatus.UpdateReady:
         return (
-          <UpdateInfo message="An update has been downloaded and is ready to be installed." />
+          <UpdateInfo
+            message={tr(
+              'An update has been downloaded and is ready to be installed.'
+            )}
+          />
         )
       case UpdateStatus.UpdateNotChecked:
         return null
@@ -220,10 +236,11 @@ export class About extends React.Component<IAboutProps> {
     if (isOSNoLongerSupportedByElectron()) {
       return (
         <DialogError>
-          This operating system is no longer supported. Software updates have
-          been disabled.{' '}
+          {tr(
+            'This operating system is no longer supported. Software updates have been disabled.'
+          )}{' '}
           <LinkButton uri="https://docs.github.com/en/desktop/installing-and-configuring-github-desktop/overview/supported-operating-systems">
-            Supported operating systems
+            {tr('Supported operating systems')}
           </LinkButton>
         </DialogError>
       )
@@ -237,9 +254,9 @@ export class About extends React.Component<IAboutProps> {
     if (!this.props.updateState.lastSuccessfulCheck) {
       return (
         <DialogError>
-          Couldn't determine the last time an update check was performed. You
-          may be running an old version. Please try manually checking for
-          updates and contact GitHub Support if the problem persists
+          {tr(
+            "Couldn't determine the last time an update check was performed. You may be running an old version. Please try manually checking for updates and contact GitHub Support if the problem persists"
+          )}
         </DialogError>
       )
     }
@@ -252,11 +269,11 @@ export class About extends React.Component<IAboutProps> {
       <Row>
         <p className="no-padding">
           <LinkButton uri={DesktopPlusReleaseNotesUri}>
-            Desktop Plus Releases
+            {tr('Desktop Plus Releases')}
           </LinkButton>
           <span className="separator">|</span>
           <LinkButton uri={UpstreamReleaseNotesUri}>
-            Upstream Releases
+            {tr('Upstream Releases')}
           </LinkButton>
         </p>
       </Row>
@@ -267,10 +284,14 @@ export class About extends React.Component<IAboutProps> {
     const name = this.props.applicationName
     const version = this.props.applicationVersion
     const releaseNotesLink = (
-      <LinkButton uri={DesktopPlusReleaseNotesUri}>release notes</LinkButton>
+      <LinkButton uri={DesktopPlusReleaseNotesUri}>
+        {tr('release notes')}
+      </LinkButton>
     )
 
-    const versionText = __DEV__ ? `Build ${version}` : `Version ${version}`
+    const versionText = __DEV__
+      ? tr('Build {0}', version)
+      : tr('Version {0}', version)
     const titleId = 'Dialog_about'
 
     return (
@@ -285,7 +306,10 @@ export class About extends React.Component<IAboutProps> {
           <Row className="logo">
             <img src={DesktopLogo} alt="Desktop Plus" width="64" height="64" />
           </Row>
-          <h1 id={titleId}>About {name}</h1>
+          <h1 id={titleId}>
+            {tr('About ')}
+            {name}
+          </h1>
           <p className="no-padding">
             <span className="selectable-text">
               {versionText} ({this.props.applicationArchitecture})
@@ -298,17 +322,17 @@ export class About extends React.Component<IAboutProps> {
           <div className="terms-and-license-container">
             <p className="no-padding terms-and-license">
               <LinkButton onClick={this.props.onShowTermsAndConditions}>
-                Terms and Conditions
+                {tr('Terms and Conditions')}
               </LinkButton>
             </p>
             <p className="no-padding terms-and-license">
               <LinkButton onClick={this.props.onShowAcknowledgements}>
-                License and Open Source Notices
+                {tr('License and Open Source Notices')}
               </LinkButton>
             </p>
             <p className="terms-and-license">
               <LinkButton uri="https://gh.io/copilot-for-desktop-transparency">
-                Responsible use of Copilot in Desktop Plus
+                {tr('Responsible use of Copilot in Desktop Plus')}
               </LinkButton>
             </p>
           </div>

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { ForkContributionTarget } from '../../models/workflow-preferences'
 import { RepositoryWithForkedGitHubRepository } from '../../models/repository'
@@ -18,22 +19,25 @@ export function ForkSettingsDescription(props: IForkSettingsDescription) {
   return (
     <ul className="fork-settings-description">
       <li>
-        Pull requests targeting <strong>{targetRepository.fullName}</strong>{' '}
-        will be shown in the pull request list.
+        {tr('Pull requests targeting ')}
+        <strong>{targetRepository.fullName}</strong>{' '}
+        {tr('will be shown in the pull request list.')}
       </li>
       <li>
-        Issues will be created in <strong>{targetRepository.fullName}</strong>.
+        {tr('Issues will be created in ')}
+        <strong>{targetRepository.fullName}</strong>.
       </li>
       <li>
-        "View on GitHub" will open <strong>{targetRepository.fullName}</strong>{' '}
-        in the browser.
+        {tr('"View on GitHub" will open ')}
+        <strong>{targetRepository.fullName}</strong> {tr('in the browser.')}
       </li>
       <li>
-        New branches will be based on{' '}
-        <strong>{targetRepository.fullName}</strong>'s default branch.
+        {tr('New branches will be based on')}{' '}
+        <strong>{targetRepository.fullName}</strong>
+        {tr("'s default branch.")}
       </li>
       <li>
-        Autocompletion of user and issues will be based on{' '}
+        {tr('Autocompletion of user and issues will be based on')}{' '}
         <strong>{targetRepository.fullName}</strong>.
       </li>
     </ul>

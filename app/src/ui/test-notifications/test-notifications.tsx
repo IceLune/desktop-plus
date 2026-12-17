@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import classNames from 'classnames'
 import React from 'react'
 import { getHTMLURL, IAPIComment } from '../../lib/api'
@@ -199,11 +200,11 @@ export class TestNotifications extends React.Component<
       return (
         <>
           {' '}
-          You need to{' '}
+          {tr('You need to')}{' '}
           <LinkButton onClick={this.onGrantNotificationPermission}>
-            grant permission
+            {tr('grant permission')}
           </LinkButton>{' '}
-          to display these notifications from Desktop Plus.
+          {tr('to display these notifications from Desktop Plus.')}
         </>
       )
     }
@@ -217,36 +218,38 @@ export class TestNotifications extends React.Component<
     if (warnNotificationsDenied) {
       return (
         <>
-          <span className="warning-icon">⚠️</span> Desktop Plus has no
-          permission to display notifications. Please, enable them in the{' '}
+          <span className="warning-icon">⚠️</span>
+          {tr(
+            ' Desktop Plus has no permission to display notifications. Please, enable them in the'
+          )}{' '}
           <LinkButton uri={notificationSettingsURL}>
-            Notifications Settings
+            {tr('Notifications Settings')}
           </LinkButton>
-          .
+          {tr('.')}
         </>
       )
     }
 
     const verb = suggestConfigureNotifications
-      ? 'properly configured'
-      : 'enabled'
+      ? tr('properly configured')
+      : tr('enabled')
 
     return (
       <>
-        Make sure notifications are {verb} for Desktop Plus in the{' '}
+        {tr('Make sure notifications are {0} for Desktop Plus in the ', verb)}
         <LinkButton uri={notificationSettingsURL}>
-          Notifications Settings
+          {tr('Notifications Settings')}
         </LinkButton>
-        .
+        {tr('.')}
       </>
     )
   }
 
   private getTypeFriendlyName(type?: TestNotificationType): string {
     const titleMap = new Map<TestNotificationType, string>([
-      [TestNotificationType.PullRequestReview, 'Pull Request Review'],
-      [TestNotificationType.PullRequestComment, 'Pull Request Comment'],
-      [TestNotificationType.ChecksFailed, 'Pull Request Checks Failed'],
+      [TestNotificationType.PullRequestReview, tr('Pull Request Review')],
+      [TestNotificationType.PullRequestComment, tr('Pull Request Comment')],
+      [TestNotificationType.ChecksFailed, tr('Pull Request Checks Failed')],
     ])
 
     return (
@@ -473,7 +476,7 @@ export class TestNotifications extends React.Component<
     if (this.state.selectedFlow === null) {
       return (
         <div>
-          <p>Select the type of notification to display:</p>
+          <p>{tr('Select the type of notification to display:')}</p>
           <div className="notification-type-list">
             {this.renderNotificationType(
               TestNotificationType.PullRequestReview
@@ -492,7 +495,7 @@ export class TestNotifications extends React.Component<
     )
 
     if (currentStep === undefined) {
-      return <p>Done!</p>
+      return <p>{tr('Done!')}</p>
     }
 
     switch (currentStep) {
@@ -515,12 +518,13 @@ export class TestNotifications extends React.Component<
     const { pullRequests, selectedRows } = this.state
 
     if (pullRequests.length === 0) {
-      return <p>No pull requests found</p>
+      return <p>{tr('No pull requests found')}</p>
     }
 
     return (
       <div>
-        Pull requests for {this.getTypeFriendlyName()}:
+        {tr('Pull requests for ')}
+        {this.getTypeFriendlyName()}:
         <SectionList
           rowHeight={40}
           rowCount={[pullRequests.length]}
@@ -559,12 +563,12 @@ export class TestNotifications extends React.Component<
     const { reviews, selectedRows } = this.state
 
     if (reviews.length === 0) {
-      return <p>No reviews found</p>
+      return <p>{tr('No reviews found')}</p>
     }
 
     return (
       <div>
-        Reviews:
+        {tr('Reviews:')}
         <SectionList
           rowHeight={40}
           rowCount={[reviews.length]}
@@ -609,12 +613,12 @@ export class TestNotifications extends React.Component<
     const { comments, selectedRows } = this.state
 
     if (comments.length === 0) {
-      return <p>No comments found</p>
+      return <p>{tr('No comments found')}</p>
     }
 
     return (
       <div>
-        Comments:
+        {tr('Comments:')}
         <SectionList
           rowHeight={40}
           rowCount={[comments.length]}
@@ -652,12 +656,13 @@ export class TestNotifications extends React.Component<
       <TestNotificationItemRowContent
         dispatcher={this.props.dispatcher}
         html_url={comment.html_url}
-        linkButtonDescription={`Open in browser: ${comment.body}`}
+        linkButtonDescription={tr('Open in browser: {0}', comment.body)}
         leftAccessory={this.renderReviewStateIcon('COMMENTED')}
       >
         {comment.body}
         <br />
-        by <i>{comment.user.login}</i>
+        {tr('by ')}
+        <i>{comment.user.login}</i>
       </TestNotificationItemRowContent>
     )
   }
@@ -669,12 +674,13 @@ export class TestNotifications extends React.Component<
       <TestNotificationItemRowContent
         dispatcher={this.props.dispatcher}
         html_url={review.html_url}
-        linkButtonDescription={`Open in browser: ${review.body}`}
+        linkButtonDescription={tr('Open in browser: {0}', review.body)}
         leftAccessory={this.renderReviewStateIcon(review.state)}
       >
-        {review.body || <i>Review without body</i>}
+        {review.body || <i>{tr('Review without body')}</i>}
         <br />
-        by <i>{review.user.login}</i>
+        {tr('by ')}
+        <i>{review.user.login}</i>
       </TestNotificationItemRowContent>
     )
   }
@@ -700,15 +706,19 @@ export class TestNotifications extends React.Component<
       <TestNotificationItemRowContent
         dispatcher={this.props.dispatcher}
         html_url={htmlURL}
-        linkButtonDescription={`Open pull request #${pullRequest.pullRequestNumber} in browser`}
+        linkButtonDescription={tr(
+          'Open pull request #{0} in browser',
+          pullRequest.pullRequestNumber
+        )}
         leftAccessory={this.renderPullRequestStateIcon(pullRequest)}
       >
         <b>
           #{pullRequest.pullRequestNumber}
-          {pullRequest.draft ? ' (Draft)' : ''}:
+          {pullRequest.draft ? tr(' (Draft)') : ''}:
         </b>{' '}
         {pullRequest.title} <br />
-        by <i>{pullRequest.author}</i>
+        {tr('by ')}
+        <i>{pullRequest.author}</i>
       </TestNotificationItemRowContent>
     )
   }
@@ -732,7 +742,7 @@ export class TestNotifications extends React.Component<
     return (
       <Dialog
         id="test-notifications"
-        title="Test Notifications"
+        title={tr('Test Notifications')}
         onSubmit={this.props.onDismissed}
         onDismissed={this.props.onDismissed}
       >
@@ -742,11 +752,11 @@ export class TestNotifications extends React.Component<
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Close"
+            okButtonText={tr('Close')}
             okButtonDisabled={false}
             cancelButtonDisabled={false}
             cancelButtonVisible={this.state.selectedFlow !== null}
-            cancelButtonText="Back"
+            cancelButtonText={tr('Back')}
             onCancelButtonClick={this.onBack}
           />
         </DialogFooter>

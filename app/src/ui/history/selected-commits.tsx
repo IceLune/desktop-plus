@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import * as Path from 'path'
 import memoizeOne from 'memoize-one'
@@ -216,7 +217,9 @@ export class SelectedCommits extends DiffPresentationStateComponent<
     if (file == null) {
       // don't show both 'empty' messages
       const message =
-        this.props.changesetData.files.length === 0 ? '' : 'No file selected'
+        this.props.changesetData.files.length === 0
+          ? ''
+          : tr('No file selected')
 
       return (
         <div className="panel blankslate" id="diff">
@@ -337,7 +340,7 @@ export class SelectedCommits extends DiffPresentationStateComponent<
   private renderFileList() {
     const files = this.props.changesetData.files
     if (files.length === 0) {
-      return <div className="fill-window">No files in commit</div>
+      return <div className="fill-window">{tr('No files in commit')}</div>
     }
 
     // -1 for right hand side border
@@ -349,7 +352,7 @@ export class SelectedCommits extends DiffPresentationStateComponent<
       <>
         {this.renderFileHeader()}
         {filteredFiles.length === 0 && (
-          <div className="file-list-no-results">No matching files</div>
+          <div className="file-list-no-results">{tr('No matching files')}</div>
         )}
         <FileList
           files={filteredFiles}
@@ -419,7 +422,7 @@ export class SelectedCommits extends DiffPresentationStateComponent<
             maximumWidth={commitSummaryWidth.max}
             onResize={this.onCommitSummaryResize}
             onReset={this.onCommitSummaryReset}
-            description="Selected commit file list"
+            description={tr('Selected commit file list')}
           >
             {this.renderFileList()}
           </Resizable>
@@ -450,17 +453,22 @@ export class SelectedCommits extends DiffPresentationStateComponent<
           <img src={BlankSlateImage} className="blankslate-image" alt="" />
           <div>
             <p>
-              Unable to display diff when multiple non-consecutive selected.
+              {tr(
+                'Unable to display diff when multiple non-consecutive selected.'
+              )}
             </p>
-            <div>You can:</div>
+            <div>{tr('You can:')}</div>
             <ul>
               <li>
-                Select a single commit or a range of consecutive commits to view
-                a diff.
+                {tr(
+                  'Select a single commit or a range of consecutive commits to view a diff.'
+                )}
               </li>
-              <li>Drag the commits to the branch menu to cherry-pick them.</li>
-              <li>Drag the commits to squash or reorder them.</li>
-              <li>Right click on multiple commits to see options.</li>
+              <li>
+                {tr('Drag the commits to the branch menu to cherry-pick them.')}
+              </li>
+              <li>{tr('Drag the commits to squash or reorder them.')}</li>
+              <li>{tr('Right click on multiple commits to see options.')}</li>
             </ul>
           </div>
         </div>
@@ -488,8 +496,8 @@ export class SelectedCommits extends DiffPresentationStateComponent<
       showContextualMenu([
         {
           label: __DARWIN__
-            ? 'File Does Not Exist on Disk'
-            : 'File does not exist on disk',
+            ? tr('File Does Not Exist on Disk')
+            : tr('File does not exist on disk'),
           enabled: false,
         },
       ])
@@ -498,8 +506,8 @@ export class SelectedCommits extends DiffPresentationStateComponent<
 
     const canOpenWithDefaultProgram = getDefaultFileAction(fullPath) === 'open'
     const openInExternalEditor = externalEditorLabel
-      ? `Open in ${externalEditorLabel}`
-      : DefaultEditorLabel
+      ? tr('Open in {0}', externalEditorLabel)
+      : tr(DefaultEditorLabel)
 
     const visibleFiles = this.filteredFiles
     const selectedFiles = this.state.selectedFiles.filter(sf =>
@@ -513,11 +521,11 @@ export class SelectedCommits extends DiffPresentationStateComponent<
       filesToCopy.length === 1
         ? [
             {
-              label: CopyFilePathLabel,
+              label: tr(CopyFilePathLabel),
               action: () => this.props.dispatcher.copyPathToClipboard(fullPath),
             },
             {
-              label: CopyRelativeFilePathLabel,
+              label: tr(CopyRelativeFilePathLabel),
               action: () =>
                 this.props.dispatcher.copyPathToClipboard(
                   Path.normalize(file.path)
@@ -526,14 +534,14 @@ export class SelectedCommits extends DiffPresentationStateComponent<
           ]
         : [
             {
-              label: CopySelectedPathsLabel,
+              label: tr(CopySelectedPathsLabel),
               action: () =>
                 this.props.dispatcher.copyPathsToClipboard(
                   filesToCopy.map(f => Path.join(repository.path, f.path))
                 ),
             },
             {
-              label: CopySelectedRelativePathsLabel,
+              label: tr(CopySelectedRelativePathsLabel),
               action: () =>
                 this.props.dispatcher.copyPathsToClipboard(
                   filesToCopy.map(f => Path.normalize(f.path))
@@ -543,7 +551,7 @@ export class SelectedCommits extends DiffPresentationStateComponent<
 
     const items: IMenuItem[] = [
       {
-        label: RevealInFileManagerLabel,
+        label: tr(RevealInFileManagerLabel),
         action: () => revealInFileManager(repository, file.path),
         enabled: fileExistsOnDisk,
       },
@@ -553,7 +561,7 @@ export class SelectedCommits extends DiffPresentationStateComponent<
         enabled: fileExistsOnDisk,
       },
       {
-        label: OpenWithDefaultProgramLabel,
+        label: tr(OpenWithDefaultProgramLabel),
         action: () => this.onOpenItem(file.path),
         enabled: canOpenWithDefaultProgram && fileExistsOnDisk,
       },
@@ -567,7 +575,7 @@ export class SelectedCommits extends DiffPresentationStateComponent<
     items.push({
       label: gitHubRepository
         ? getViewOnGitHubLabel(gitHubRepository)
-        : 'Not uploaded to GitHub',
+        : tr('Not uploaded to GitHub'),
       action: () => this.onViewOnGitHub(selectedCommits[0].sha, file),
       enabled:
         selectedCommits.length === 1 &&
@@ -593,7 +601,7 @@ function NoCommitSelected() {
   return (
     <div className="panel blankslate">
       <img src={BlankSlateImage} className="blankslate-image" alt="" />
-      No commit selected
+      {tr('No commit selected')}
     </div>
   )
 }
@@ -602,16 +610,16 @@ function getViewOnGitHubLabel(gitHubRepository: GitHubRepository) {
   switch (gitHubRepository.type) {
     case 'github':
       return gitHubRepository.endpoint === getDotComAPIEndpoint()
-        ? 'View on GitHub'
-        : 'View on GitHub Enterprise'
+        ? tr('View on GitHub')
+        : tr('View on GitHub Enterprise')
     case 'bitbucket':
-      return 'View on Bitbucket'
+      return tr('View on Bitbucket')
     case 'gitlab':
-      return 'View on GitLab'
+      return tr('View on GitLab')
     case 'forgejo':
-      return `View on ${getForgejoName(gitHubRepository.endpoint)}`
+      return tr('View on {0}', getForgejoName(gitHubRepository.endpoint))
     case 'gitea':
-      return 'View on Gitea'
+      return tr('View on Gitea')
     default:
       assertNever(
         gitHubRepository.type,

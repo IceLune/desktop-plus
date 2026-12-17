@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { ExternalEditorError } from './shared'
 import { IFoundEditor } from './found-editor'
 import { getAvailableEditors as getAvailableEditorsDarwin } from './darwin'
@@ -58,7 +59,11 @@ export async function findEditorOrDefault(
     const match = editors.find(p => p.editor === name) || null
     if (!match) {
       const menuItemName = __DARWIN__ ? 'Settings' : 'Options'
-      const message = `The editor '${name}' could not be found. Please open ${menuItemName} and choose an available editor.`
+      const message = tr(
+        "The editor '{0}' could not be found. Please open {1} and choose an available editor.",
+        name,
+        menuItemName
+      )
 
       throw new ExternalEditorError(message, { openPreferences: true })
     }

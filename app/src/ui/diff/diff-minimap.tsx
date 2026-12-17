@@ -1,3 +1,5 @@
+import { LanguageContext } from '../lib/language-context'
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { DiffRowType, SimplifiedDiffRow } from './diff-helpers'
@@ -101,6 +103,8 @@ const MinMergedChangeRunRows = 2
 const DefaultLineHeight = 20
 
 export class DiffMinimap extends React.PureComponent<IDiffMinimapProps> {
+  public static contextType = LanguageContext
+
   private readonly containerRef = React.createRef<HTMLButtonElement>()
   private readonly canvasRef = React.createRef<HTMLCanvasElement>()
   private readonly viewportRef = React.createRef<HTMLDivElement>()
@@ -176,7 +180,7 @@ export class DiffMinimap extends React.PureComponent<IDiffMinimapProps> {
         ref={this.containerRef}
         type="button"
         className="diff-minimap"
-        aria-label="Diff minimap"
+        aria-label={tr('Diff minimap')}
         onMouseDown={this.onMouseDown}
         onKeyDown={this.onKeyDown}
       >

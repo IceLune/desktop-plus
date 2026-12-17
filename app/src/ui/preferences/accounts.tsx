@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Account, isDotComAccount } from '../../models/account'
 import { IAvatarUser } from '../../models/avatar'
@@ -94,9 +95,9 @@ export class Accounts extends React.Component<IAccountsProps, {}> {
       <DialogContent className="accounts-tab">
         <div className="accounts-header">
           <div className="accounts-header-text">
-            <h2 id="accounts-heading">Accounts</h2>
+            <h2 id="accounts-heading">{tr('Accounts')}</h2>
             <p className="accounts-description">
-              Sign in to access your repositories.
+              {tr('Sign in to access your repositories.')}
             </p>
           </div>
           <Button
@@ -105,13 +106,13 @@ export class Accounts extends React.Component<IAccountsProps, {}> {
             ariaHaspopup="menu"
           >
             <Octicon symbol={octicons.plus} className="mr" />
-            {__DARWIN__ ? 'Add Account' : 'Add account'}
+            {__DARWIN__ ? tr('Add Account') : tr('Add account')}
             <Octicon symbol={octicons.triangleDown} />
           </Button>
         </div>
         {accounts.length === 0 ? (
           <div className="accounts-list accounts-empty">
-            You are not signed in to any accounts.
+            {tr('You are not signed in to any accounts.')}
           </div>
         ) : (
           <ul className="accounts-list" aria-labelledby="accounts-heading">
@@ -150,9 +151,9 @@ export class Accounts extends React.Component<IAccountsProps, {}> {
         <Button
           className="account-actions-button"
           onClick={this.showAccountMenu(account)}
-          ariaLabel={`Actions for @${account.login}`}
+          ariaLabel={tr('Actions for @{0}', account.login)}
           ariaHaspopup="menu"
-          tooltip={`Actions for @${account.login}`}
+          tooltip={tr('Actions for @{0}', account.login)}
           applyTooltipAriaDescribedBy={false}
         >
           <Octicon symbol={octicons.kebabHorizontal} />
@@ -180,12 +181,14 @@ export class Accounts extends React.Component<IAccountsProps, {}> {
     return () => {
       const items: ReadonlyArray<IMenuItem> = [
         {
-          label: __DARWIN__ ? 'Manage Repositories…' : 'Manage repositories…',
+          label: __DARWIN__
+            ? tr('Manage Repositories…')
+            : tr('Manage repositories…'),
           action: () => this.props.onManageRepositories(account),
         },
         { type: 'separator' },
         {
-          label: __DARWIN__ ? 'Sign Out' : 'Sign out',
+          label: __DARWIN__ ? tr('Sign Out') : tr('Sign out'),
           action: () => this.props.onLogout(account),
         },
       ]
@@ -213,15 +216,17 @@ export class Accounts extends React.Component<IAccountsProps, {}> {
       { label: 'Gitea', action: () => this.props.onGiteaSignIn() },
       { type: 'separator' },
       {
-        label: __DARWIN__ ? 'Self-Hosted GitLab' : 'Self-hosted GitLab',
+        label: __DARWIN__ ? tr('Self-Hosted GitLab') : tr('Self-hosted GitLab'),
         action: () => this.props.onSelfHostedSignIn('gitlab'),
       },
       {
-        label: __DARWIN__ ? 'Self-Hosted Forgejo' : 'Self-hosted Forgejo',
+        label: __DARWIN__
+          ? tr('Self-Hosted Forgejo')
+          : tr('Self-hosted Forgejo'),
         action: () => this.props.onSelfHostedSignIn('forgejo'),
       },
       {
-        label: __DARWIN__ ? 'Self-Hosted Gitea' : 'Self-hosted Gitea',
+        label: __DARWIN__ ? tr('Self-Hosted Gitea') : tr('Self-hosted Gitea'),
         action: () => this.props.onSelfHostedSignIn('gitea'),
       },
     ]

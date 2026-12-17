@@ -1,3 +1,5 @@
+import { LanguageContext } from '../lib/language-context'
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Commit, CommitOneLine, ICommitContext } from '../../models/commit'
@@ -204,6 +206,8 @@ interface ICommitGraphBranchGroupRowProps {
 }
 
 class CommitGraphBranchGroupRow extends React.PureComponent<ICommitGraphBranchGroupRowProps> {
+  public static contextType = LanguageContext
+
   private onToggleSelection = () => {
     this.props.onToggleSelection(this.props.group)
   }
@@ -223,7 +227,9 @@ class CommitGraphBranchGroupRow extends React.PureComponent<ICommitGraphBranchGr
         <button
           type="button"
           className="commitGraph-group-disclosure"
-          aria-label={collapsed ? `Expand ${label}` : `Collapse ${label}`}
+          aria-label={
+            collapsed ? tr('Expand {0}', label) : tr('Collapse {0}', label)
+          }
           aria-expanded={!collapsed}
           onClick={this.onToggleCollapsed}
         >
@@ -616,11 +622,13 @@ export class CommitGraphSidebar extends React.Component<
         <div className="commitGraph-view-toolbar">
           <div className="commit-search-form">
             <CommitGraphFilterTextBox
-              ariaLabel="Commit filter"
+              ariaLabel={tr('Commit filter')}
               type="search"
               symbol={this.state.isSearching ? syncClockwise : octicons.search}
               symbolClassName={this.state.isSearching ? 'spin' : undefined}
-              placeholder={__DARWIN__ ? 'Search Commits' : 'Search commits'}
+              placeholder={
+                __DARWIN__ ? tr('Search Commits') : tr('Search commits')
+              }
               currentQuery={this.props.compareState.commitSearchQuery}
               filterAuthorsList={this.filterAuthorsList}
               accounts={this.props.accounts}
@@ -647,7 +655,7 @@ export class CommitGraphSidebar extends React.Component<
       <div
         className="commitGraph-view-mode-switch view-mode-switch"
         role="group"
-        aria-label="History view mode"
+        aria-label={tr('History view mode')}
       >
         <Button
           size="small"
@@ -658,8 +666,8 @@ export class CommitGraphSidebar extends React.Component<
           ariaPressed={
             this.state.commitGraphViewMode === CommitHistoryViewMode.List
           }
-          ariaLabel="List view"
-          tooltip="List view"
+          ariaLabel={tr('List view')}
+          tooltip={tr('List view')}
           onClick={this.commitGraph_onListModeClicked}
         >
           <Octicon symbol={octicons.listUnordered} />
@@ -673,8 +681,8 @@ export class CommitGraphSidebar extends React.Component<
           ariaPressed={
             this.state.commitGraphViewMode === CommitHistoryViewMode.Graph
           }
-          ariaLabel="Graph view"
-          tooltip="Graph view"
+          ariaLabel={tr('Graph view')}
+          tooltip={tr('Graph view')}
           onClick={this.commitGraph_onTreeModeClicked}
         >
           <Octicon symbol={octicons.gitBranch} />
@@ -714,7 +722,7 @@ export class CommitGraphSidebar extends React.Component<
         maximumWidth={commitGraphBranchListWidth.max}
         onResize={this.commitGraph_onBranchListResize}
         onReset={this.commitGraph_onBranchListReset}
-        description="Commit graph branch list"
+        description={tr('Commit graph branch list')}
       >
         <div className="commitGraph-branches-pane">
           <div className="commitGraph-branch-list" role="group">
@@ -799,13 +807,13 @@ export class CommitGraphSidebar extends React.Component<
 
     const emptyListMessage = commitGraphIsTreeMode
       ? this.commitGraph_getSelectedRefs().length === 0
-        ? 'No branches selected'
+        ? tr('No branches selected')
         : commitSearchQuery
-        ? 'No results found'
-        : 'No history'
+        ? tr('No results found')
+        : tr('No history')
       : commitSearchQuery
-      ? 'No results found'
-      : 'No history'
+      ? tr('No results found')
+      : tr('No history')
 
     const commitSHAs = commitGraphIsTreeMode
       ? commitGraphCommitSHAsForList
@@ -1077,15 +1085,15 @@ export class CommitGraphSidebar extends React.Component<
 
     switch (group) {
       case 'local':
-        return `Local Branches (${count})`
+        return tr('Local Branches ({0})', count)
       case 'origin':
         return `origin (${count})`
       case 'upstream':
         return `upstream (${count})`
       case 'remote':
-        return `Other Remotes (${count})`
+        return tr('Other Remotes ({0})', count)
       case 'tags':
-        return `Tags (${count})`
+        return tr('Tags ({0})', count)
     }
   }
 
@@ -1289,7 +1297,9 @@ export class CommitGraphSidebar extends React.Component<
     ) {
       defaultErrorHandler(
         new Error(
-          `Unable to reorder. Reordering replays all commits up to the last one required for the reorder. A merge commit cannot exist among those commits.`
+          tr(
+            'Unable to reorder. Reordering replays all commits up to the last one required for the reorder. A merge commit cannot exist among those commits.'
+          )
         ),
         this.props.dispatcher
       )
@@ -1537,7 +1547,9 @@ export class CommitGraphSidebar extends React.Component<
     ) {
       defaultErrorHandler(
         new Error(
-          `Unable to squash. Squashing replays all commits up to the last one required for the squash. A merge commit cannot exist among those commits.`
+          tr(
+            'Unable to squash. Squashing replays all commits up to the last one required for the squash. A merge commit cannot exist among those commits.'
+          )
         ),
         this.props.dispatcher
       )
@@ -1556,8 +1568,8 @@ export class CommitGraphSidebar extends React.Component<
         description: squashedDescription,
         timestamp: Date.now(),
       },
-      dialogTitle: `Squash ${allCommitsInSquash.length} Commits`,
-      dialogButtonText: `Squash ${allCommitsInSquash.length} Commits`,
+      dialogTitle: tr('Squash {0} Commits', allCommitsInSquash.length),
+      dialogButtonText: tr('Squash {0} Commits', allCommitsInSquash.length),
       prepopulateCommitSummary: true,
       onSubmitCommitMessage: async (context: ICommitContext) => {
         this.props.dispatcher.closePopup(PopupType.CommitMessage)

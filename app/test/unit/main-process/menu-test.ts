@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert'
+import { applyLanguage } from '../../../src/lib/i18n'
 import {
   ensureItemIds,
   buildDefaultMenuTemplate,
@@ -232,30 +233,34 @@ describe('main-process menu', () => {
       )
     })
 
-    it('has no duplicate access keys for any combination of label-affecting parameters', () => {
-      const combinationCount = 1 << variantKeys.length
+    for (const language of ['en', 'zh-CN'] as const) {
+      it(`has no duplicate access keys for any combination of label-affecting parameters (${language})`, t => {
+        t.after(() => applyLanguage('system', 'en-US'))
+        applyLanguage(language, 'en-US')
+        const combinationCount = 1 << variantKeys.length
 
-      for (let bits = 0; bits < combinationCount; bits++) {
-        const variantEntries = variantKeys.map(
-          (key, i) => [key, !!(bits & (1 << i))] as [VariantKey, boolean]
-        )
+        for (let bits = 0; bits < combinationCount; bits++) {
+          const variantEntries = variantKeys.map(
+            (key, i) => [key, !!(bits & (1 << i))] as [VariantKey, boolean]
+          )
 
-        const params: MenuLabelsEvent = {
-          ...baseParams,
-          ...Object.fromEntries(variantEntries),
+          const params: MenuLabelsEvent = {
+            ...baseParams,
+            ...Object.fromEntries(variantEntries),
+          }
+
+          const template = buildDefaultMenuTemplate(params)
+          const duplicates = findDuplicateAccessKeys(template)
+
+          assert.deepStrictEqual(
+            duplicates,
+            [],
+            `Duplicate access keys found with params ${JSON.stringify(
+              params
+            )}: ${JSON.stringify(duplicates)}`
+          )
         }
-
-        const template = buildDefaultMenuTemplate(params)
-        const duplicates = findDuplicateAccessKeys(template)
-
-        assert.deepStrictEqual(
-          duplicates,
-          [],
-          `Duplicate access keys found with params ${JSON.stringify(
-            params
-          )}: ${JSON.stringify(duplicates)}`
-        )
-      }
-    })
+      })
+    }
   })
 })

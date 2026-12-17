@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import {
   ValidNotificationPullRequestReview,
   ValidNotificationPullRequestReviewState,
@@ -11,11 +12,11 @@ export function getVerbForPullRequestReview(
 ) {
   switch (review.state) {
     case 'APPROVED':
-      return 'approved'
+      return tr('approved')
     case 'CHANGES_REQUESTED':
-      return 'requested changes on'
+      return tr('requested changes on')
     case 'COMMENTED':
-      return 'reviewed'
+      return tr('reviewed')
   }
 }
 

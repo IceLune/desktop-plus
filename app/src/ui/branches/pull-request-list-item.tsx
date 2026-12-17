@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import classNames from 'classnames'
 import { Octicon } from '../octicons'
@@ -86,7 +87,7 @@ export class PullRequestListItem extends React.Component<
       : formatRelative(this.props.created.getTime() - Date.now())
     const subtitle = `#${this.props.number} opened ${dateText} by ${this.props.author}`
 
-    return this.props.draft ? `${subtitle} • Draft` : subtitle
+    return this.props.draft ? tr('{0} • Draft', subtitle) : subtitle
   }
 
   private onMouseEnter = (e: React.MouseEvent) => {

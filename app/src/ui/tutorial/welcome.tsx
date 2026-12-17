@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { encodePathAsUrl } from '../../lib/path'
@@ -17,33 +18,36 @@ export class TutorialWelcome extends React.Component {
     return (
       <div id="tutorial-welcome">
         <div className="header">
-          <h1>Welcome to Desktop Plus</h1>
+          <h1>{tr('Welcome to Desktop Plus')}</h1>
           <p>
-            Use this tutorial to get comfortable with Git, GitHub, and Desktop
-            Plus.
+            {tr(
+              'Use this tutorial to get comfortable with Git, GitHub, and Desktop Plus.'
+            )}
           </p>
         </div>
         <ul className="definitions">
           <li>
-            <img src={CodeImage} alt="Html syntax icon" />
+            <img src={CodeImage} alt={tr('Html syntax icon')} />
             <p>
-              <strong>Git</strong> is the version control system.
+              <strong>Git</strong>
+              {tr(' is the version control system.')}
             </p>
           </li>
           <li>
             <img
               src={TeamDiscussionImage}
-              alt="People with discussion bubbles overhead"
+              alt={tr('People with discussion bubbles overhead')}
             />
             <p>
-              <strong>GitHub</strong> is where you store your code and
-              collaborate with others.
+              <strong>GitHub</strong>
+              {tr(' is where you store your code and collaborate with others.')}
             </p>
           </li>
           <li>
-            <img src={CloudServerImage} alt="Server stack with cloud" />
+            <img src={CloudServerImage} alt={tr('Server stack with cloud')} />
             <p>
-              <strong>Desktop Plus</strong> helps you work with GitHub locally.
+              <strong>Desktop Plus</strong>
+              {tr(' helps you work with GitHub locally.')}
             </p>
           </li>
         </ul>

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { Repository } from '../../models/repository'
@@ -33,8 +34,8 @@ export class WarnResetToPushedCommit extends React.Component<
 
   public render() {
     const title = __DARWIN__
-      ? 'Reset to Pushed Commit?'
-      : 'Reset to pushed commit?'
+      ? tr('Reset to Pushed Commit?')
+      : tr('Reset to pushed commit?')
 
     return (
       <Dialog
@@ -50,17 +51,18 @@ export class WarnResetToPushedCommit extends React.Component<
       >
         <DialogContent>
           <p id="reset-to-pushed-commit-warning-message">
-            Resetting to this commit may discard commits that have already been
-            pushed to the remote repository. If others have pulled those
-            commits, they may encounter issues when pushing or pulling.
+            {tr(
+              'Resetting to this commit may discard commits that have already been pushed to the remote repository. If others have pulled those commits, they may encounter issues when pushing or pulling.'
+            )}
           </p>
           <p>
-            This will rewrite your local history. Are you sure you want to
-            continue?
+            {tr(
+              'This will rewrite your local history. Are you sure you want to continue?'
+            )}
           </p>
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup destructive={true} okButtonText="Reset" />
+          <OkCancelButtonGroup destructive={true} okButtonText={tr('Reset')} />
         </DialogFooter>
       </Dialog>
     )

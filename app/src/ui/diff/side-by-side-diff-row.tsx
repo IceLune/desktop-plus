@@ -1,3 +1,5 @@
+import { LanguageContext } from '../lib/language-context'
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import {
@@ -251,6 +253,8 @@ export class SideBySideDiffRow extends React.Component<
   ISideBySideDiffRowProps,
   ISideBySideDiffRowState
 > {
+  public static contextType = LanguageContext
+
   public constructor(props: ISideBySideDiffRowProps) {
     super(props)
     this.state = { showWhitespaceHint: undefined }
@@ -456,7 +460,7 @@ export class SideBySideDiffRow extends React.Component<
             {data.noNewLineIndicator && (
               <span className="no-newline-indicator">
                 <Octicon symbol={narrowNoNewlineSymbol} />
-                <span> No newline at end of file</span>
+                <span>{tr(' No newline at end of file')}</span>
               </span>
             )}
           </div>
@@ -474,7 +478,7 @@ export class SideBySideDiffRow extends React.Component<
       case DiffHunkExpansionType.Up:
         return {
           icon: octicons.foldUp,
-          title: 'Expand Up',
+          title: tr('Expand Up'),
           handler: this.onExpandHunk(hunkIndex, expansionType),
         }
       // This can only be the last dummy hunk. In this case, we expand the
@@ -482,13 +486,13 @@ export class SideBySideDiffRow extends React.Component<
       case DiffHunkExpansionType.Down:
         return {
           icon: octicons.foldDown,
-          title: 'Expand Down',
+          title: tr('Expand Down'),
           handler: this.onExpandHunk(hunkIndex - 1, expansionType),
         }
       case DiffHunkExpansionType.Short:
         return {
           icon: octicons.fold,
-          title: 'Expand All',
+          title: tr('Expand All'),
           handler: this.onExpandHunk(hunkIndex, expansionType),
         }
     }
@@ -651,12 +655,15 @@ export class SideBySideDiffRow extends React.Component<
           {!isOnlyOneCheckInRow && (
             <span className="sr-only">
               {' '}
-              Lines {lineNumbers.at(0)} to {lineNumbers.at(-1)}{' '}
+              {tr('Lines ')}
+              {lineNumbers.at(0)}
+              {tr(' to ')}
+              {lineNumbers.at(-1)}{' '}
               {diffType === DiffRowType.Added
-                ? 'added'
+                ? tr('added')
                 : diffType === DiffRowType.Deleted
-                ? 'deleted'
-                : 'modified'}
+                ? tr('deleted')
+                : tr('modified')}
             </span>
           )}
         </span>
@@ -791,11 +798,11 @@ export class SideBySideDiffRow extends React.Component<
           {this.renderLineNumberCheck(isSelected)}
           {lineNumbers.map((lineNumber, index) => (
             <span key={index}>
-              {lineNumber && <span className="sr-only">Line </span>}
+              {lineNumber && <span className="sr-only">{tr('Line ')}</span>}
               {lineNumber}
               {lineNumber && isSelected !== undefined && (
                 <span className="sr-only">
-                  {column === DiffColumn.After ? ' added' : ' deleted'}
+                  {column === DiffColumn.After ? tr(' added') : tr(' deleted')}
                 </span>
               )}
             </span>

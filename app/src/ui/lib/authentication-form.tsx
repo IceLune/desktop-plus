@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
@@ -39,7 +40,7 @@ export class AuthenticationForm extends React.Component<IAuthenticationFormProps
   private renderEndpointRequiresWebFlow() {
     return (
       <>
-        {BrowserRedirectMessage}
+        {tr(BrowserRedirectMessage)}
         <Button
           type="submit"
           className="button-with-icon"
@@ -47,7 +48,7 @@ export class AuthenticationForm extends React.Component<IAuthenticationFormProps
           autoFocus={true}
           role="link"
         >
-          Sign in using your browser
+          {tr('Sign in using your browser')}
           <Octicon symbol={octicons.linkExternal} />
         </Button>
         {this.props.additionalButtons}

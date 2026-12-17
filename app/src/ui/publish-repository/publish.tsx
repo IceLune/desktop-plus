@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { PublishRepository } from './publish-repository'
 import { Dispatcher } from '../dispatcher'
@@ -136,7 +137,7 @@ export class Publish extends React.Component<IPublishProps, IPublishState> {
     return (
       <Dialog
         id="publish-repository"
-        title={__DARWIN__ ? 'Publish Repository' : 'Publish repository'}
+        title={__DARWIN__ ? tr('Publish Repository') : tr('Publish repository')}
         onDismissed={this.props.onDismissed}
         onSubmit={this.publishRepository}
         disabled={this.state.publishing}
@@ -223,19 +224,21 @@ export class Publish extends React.Component<IPublishProps, IPublishState> {
   }
 
   private renderSignIn() {
-    const signInTitle = __DARWIN__ ? 'Sign In' : 'Sign in'
+    const signInTitle = __DARWIN__ ? tr('Sign In') : tr('Sign in')
     return (
       <>
         <CallToAction actionTitle={signInTitle} onAction={this.signInDotCom}>
           <div>
-            Sign in to your GitHub.com account to publish your repository.
+            {tr(
+              'Sign in to your GitHub.com account to publish your repository.'
+            )}
           </div>
         </CallToAction>
         <Row className="sign-in-enterprise">
           <LinkButton onClick={this.signInEnterprise}>
             {__DARWIN__
-              ? 'Sign In to GitHub Enterprise'
-              : 'Sign in to GitHub Enterprise'}
+              ? tr('Sign In to GitHub Enterprise')
+              : tr('Sign in to GitHub Enterprise')}
           </LinkButton>
         </Row>
       </>
@@ -254,7 +257,7 @@ export class Publish extends React.Component<IPublishProps, IPublishState> {
       <DialogFooter>
         <OkCancelButtonGroup
           okButtonText={
-            __DARWIN__ ? 'Publish Repository' : 'Publish repository'
+            __DARWIN__ ? tr('Publish Repository') : tr('Publish repository')
           }
           okButtonDisabled={disabled}
         />

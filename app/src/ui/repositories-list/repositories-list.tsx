@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import * as ReactDOM from 'react-dom'
 
@@ -311,7 +312,7 @@ class RepositoryGroupHeader extends React.Component<IRepositoryGroupHeaderProps>
 
   private renderPullAllButton() {
     const { isPulling, label } = this.props
-    const pullLabel = `Pull all repositories in "${label}"`
+    const pullLabel = tr('Pull all repositories in "{0}"', label)
 
     return (
       <Button
@@ -331,7 +332,7 @@ class RepositoryGroupHeader extends React.Component<IRepositoryGroupHeaderProps>
   }
 
   private renderDeleteGroupButton(groupName: string) {
-    const deleteLabel = `Delete group "${groupName}"`
+    const deleteLabel = tr('Delete group "{0}"', groupName)
 
     return (
       <Button
@@ -662,11 +663,11 @@ export class RepositoriesList extends React.Component<
     }
 
     return (
-      'The currently checked out branch is' +
-      (behind ? ` ${commitGrammar(behind)} behind ` : '') +
-      (behind && ahead ? 'and' : '') +
-      (ahead ? ` ${commitGrammar(ahead)} ahead of ` : '') +
-      'its tracked branch.'
+      tr('The currently checked out branch is') +
+      (behind ? tr(' {0} behind ', commitGrammar(behind)) : '') +
+      (behind && ahead ? tr('and') : '') +
+      (ahead ? tr(' {0} ahead of ', commitGrammar(ahead)) : '') +
+      tr('its tracked branch.')
     )
   }
 
@@ -682,7 +683,7 @@ export class RepositoriesList extends React.Component<
     const aheadBehindTooltip = this.getAheadBehindTooltip(aheadBehind)
     const hasChanges = changedFilesCount > 0
     const uncommittedChangesTooltip = hasChanges
-      ? `There are uncommitted changes in this repository.`
+      ? tr('There are uncommitted changes in this repository.')
       : null
 
     const ahead = aheadBehind?.ahead ?? 0
@@ -691,17 +692,17 @@ export class RepositoriesList extends React.Component<
     return (
       <div className="repository-list-item-tooltip list-item-tooltip">
         <div>
-          <div className="label">Full Name: </div>
+          <div className="label">{tr('Full Name: ')}</div>
           {realName}
           {alias && <> ({alias})</>}
         </div>
         <div>
-          <div className="label">Path: </div>
+          <div className="label">{tr('Path: ')}</div>
           {repository.path}
         </div>
         {branchName && (
           <div>
-            <div className="label">Branch: </div>
+            <div className="label">{tr('Branch: ')}</div>
             {branchName}
           </div>
         )}
@@ -734,24 +735,24 @@ export class RepositoriesList extends React.Component<
     const { kind } = group
     const { displayName } = group
     if (kind === 'pins') {
-      return 'Pinned'
+      return tr('Pinned')
     }
     const qualifier =
       kind === 'recent' || group.accountLogin === undefined
         ? ''
         : ` \u2014 ${
             group.accountLogin === null
-              ? 'Unassociated'
+              ? tr('Unassociated')
               : `@${group.accountLogin}`
           }`
     if (kind === 'enterprise') {
       return displayName ?? group.host + qualifier
     } else if (kind === 'other') {
-      return displayName ?? 'Other' + qualifier
+      return displayName ?? tr('Other') + qualifier
     } else if (kind === 'dotcom') {
       return displayName ?? group.owner.login + qualifier
     } else if (kind === 'recent') {
-      return 'Recent'
+      return tr('Recent')
     } else {
       assertNever(kind, `Unknown repository group kind ${kind}`)
     }
@@ -968,9 +969,13 @@ export class RepositoriesList extends React.Component<
         .filter(key => displayedKeys.has(key))
         .indexOf(groupKey)
       const label = this.getGroupLabel(group)
-      const position = `${newIndex + 1} of ${keys.length}`
+      const position = tr('{0} of {1}', newIndex + 1, keys.length)
       this.setState({
-        groupOrderMessage: `Moved group "${label}" to position ${position}`,
+        groupOrderMessage: tr(
+          'Moved group "{0}" to position {1}',
+          label,
+          position
+        ),
       })
     }
   }
@@ -1034,23 +1039,25 @@ export class RepositoriesList extends React.Component<
       {
         label: collapsed
           ? __DARWIN__
-            ? 'Expand Group'
-            : 'Expand group'
+            ? tr('Expand Group')
+            : tr('Expand group')
           : __DARWIN__
-          ? 'Collapse Group'
-          : 'Collapse group',
+          ? tr('Collapse Group')
+          : tr('Collapse group'),
         action: () => this.onToggleGroupCollapsed(group),
         enabled: canToggle,
       },
       {
-        label: __DARWIN__ ? 'Collapse All Groups' : 'Collapse all groups',
+        label: __DARWIN__
+          ? tr('Collapse All Groups')
+          : tr('Collapse all groups'),
         action: this.onCollapseAllGroups,
         enabled:
           canToggle &&
           [...this.renderedGroupKeys].some(key => !collapsedGroups.has(key)),
       },
       {
-        label: __DARWIN__ ? 'Expand All Groups' : 'Expand all groups',
+        label: __DARWIN__ ? tr('Expand All Groups') : tr('Expand all groups'),
         action: this.onExpandAllGroups,
         enabled:
           canToggle &&
@@ -1060,8 +1067,8 @@ export class RepositoriesList extends React.Component<
       { type: 'separator' },
       {
         label: __DARWIN__
-          ? `Pull All Repositories in "${label}"`
-          : `Pull all repositories in "${label}"`,
+          ? tr('Pull All Repositories in "{0}"', label)
+          : tr('Pull all repositories in "{0}"', label),
         action: () => this.onPullAllInGroup(group),
       },
     ]
@@ -1072,7 +1079,7 @@ export class RepositoriesList extends React.Component<
       ? [
           { type: 'separator' },
           {
-            label: __DARWIN__ ? 'Edit Group' : 'Edit group',
+            label: __DARWIN__ ? tr('Edit Group') : tr('Edit group'),
             action: () => this.onEditGroup(group),
           },
         ]
@@ -1085,8 +1092,8 @@ export class RepositoriesList extends React.Component<
         : [
             {
               label: __DARWIN__
-                ? `Delete Group "${groupName}"`
-                : `Delete group "${groupName}"`,
+                ? tr('Delete Group "{0}"', groupName)
+                : tr('Delete group "{0}"', groupName),
               action: () => this.onDeleteGroup(groupName),
             },
           ]
@@ -1106,12 +1113,12 @@ export class RepositoriesList extends React.Component<
     )
       ? [
           {
-            label: __DARWIN__ ? 'Move Group Up' : 'Move group up',
+            label: __DARWIN__ ? tr('Move Group Up') : tr('Move group up'),
             action: () => this.moveGroupBy(group, -1),
             enabled: canMove && index > 0,
           },
           {
-            label: __DARWIN__ ? 'Move Group Down' : 'Move group down',
+            label: __DARWIN__ ? tr('Move Group Down') : tr('Move group down'),
             action: () => this.moveGroupBy(group, 1),
             enabled: canMove && index >= 0 && index < keys.length - 1,
           },
@@ -1122,7 +1129,7 @@ export class RepositoriesList extends React.Component<
       { type: 'separator' },
       ...moveItems,
       {
-        label: __DARWIN__ ? 'Reset Group Order' : 'Reset group order',
+        label: __DARWIN__ ? tr('Reset Group Order') : tr('Reset group order'),
         action: this.onResetGroupOrder,
         enabled: this.state.groupOrder.length > 0,
       },
@@ -1406,8 +1413,8 @@ export class RepositoriesList extends React.Component<
     }
 
     const label = __DARWIN__
-      ? `Snoozed Repositories (${count})`
-      : `Snoozed repositories (${count})`
+      ? tr('Snoozed Repositories ({0})', count)
+      : tr('Snoozed repositories ({0})', count)
 
     return (
       <button
@@ -1551,7 +1558,7 @@ export class RepositoriesList extends React.Component<
         ariaExpanded={this.state.newRepositoryMenuExpanded}
         onKeyDown={this.onNewRepositoryButtonKeyDown}
       >
-        Add
+        {tr('Add')}
         <Octicon symbol={octicons.triangleDown} />
       </Button>
     )
@@ -1564,7 +1571,7 @@ export class RepositoriesList extends React.Component<
         disabled={true}
       >
         <Octicon symbol={syncClockwise} className="spin" />
-        Pulling…
+        {tr('Pulling…')}
       </Button>
     ) : (
       <Button
@@ -1572,7 +1579,7 @@ export class RepositoriesList extends React.Component<
         onClick={this.onPullRepositoriesButtonClick}
       >
         <Octicon symbol={octicons.arrowDown} />
-        {__DARWIN__ ? 'Pull All' : 'Pull all'}
+        {__DARWIN__ ? tr('Pull All') : tr('Pull all')}
       </Button>
     )
   }
@@ -1589,21 +1596,21 @@ export class RepositoriesList extends React.Component<
     return (
       <div className="no-items no-results-found">
         <img src={BlankSlateImage} className="blankslate-image" alt="" />
-        <div className="title">Sorry, I can't find that repository</div>
+        <div className="title">{tr("Sorry, I can't find that repository")}</div>
 
         <div className="protip">
-          ProTip! Press{' '}
+          {tr('ProTip! Press')}{' '}
           <div className="kbd-shortcut">
             <KeyboardShortcut darwinKeys={['⌘', 'O']} keys={['Ctrl', 'O']} />
           </div>{' '}
-          to quickly add a local repository, and{' '}
+          {tr('to quickly add a local repository, and')}{' '}
           <div className="kbd-shortcut">
             <KeyboardShortcut
               darwinKeys={['⇧', '⌘', 'O']}
               keys={['Ctrl', 'Shift', 'O']}
             />
           </div>{' '}
-          to clone from anywhere within the app
+          {tr('to clone from anywhere within the app')}
         </div>
       </div>
     )
@@ -1612,22 +1619,24 @@ export class RepositoriesList extends React.Component<
   private onNewRepositoryButtonClick = () => {
     const items: IMenuItem[] = [
       {
-        label: __DARWIN__ ? 'Clone Repository…' : 'Clone repository…',
+        label: __DARWIN__ ? tr('Clone Repository…') : tr('Clone repository…'),
         action: this.onCloneRepository,
       },
       {
-        label: __DARWIN__ ? 'Create New Repository…' : 'Create new repository…',
+        label: __DARWIN__
+          ? tr('Create New Repository…')
+          : tr('Create new repository…'),
         action: this.onCreateNewRepository,
       },
       {
         label: __DARWIN__
-          ? 'Add Existing Repository…'
-          : 'Add existing repository…',
+          ? tr('Add Existing Repository…')
+          : tr('Add existing repository…'),
         action: this.onAddExistingRepository,
       },
       { type: 'separator' },
       {
-        label: __DARWIN__ ? 'New Group…' : 'New group…',
+        label: __DARWIN__ ? tr('New Group…') : tr('New group…'),
         action: this.onNewGroup,
       },
     ]

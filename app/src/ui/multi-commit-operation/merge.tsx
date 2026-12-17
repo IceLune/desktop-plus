@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import React from 'react'
 import { isMergeConflictState, RepositorySectionTab } from '../../lib/app-state'
 import { getConflictedFiles } from '../../lib/status'
@@ -91,7 +92,7 @@ export abstract class Merge extends BaseMultiCommitOperation {
         'anyConflictsLeftOnMergeConflictsDialogDismissalCount'
       )
     }
-    this.onInvokeConflictsDialogDismissed('merge into')
+    this.onInvokeConflictsDialogDismissed(tr('merge into'))
   }
 
   protected renderChooseBranch = (): JSX.Element | null => {

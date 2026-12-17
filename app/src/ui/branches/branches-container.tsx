@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { PullRequest } from '../../models/pull-request'
@@ -182,10 +183,10 @@ export class BranchesContainer extends React.Component<
         <Button
           className="merge-button button-with-icon"
           onClick={this.onMergeClick}
-          tooltip={`Choose a branch to merge into ${currentBranch.name}`}
+          tooltip={tr('Choose a branch to merge into {0}', currentBranch.name)}
         >
           <Octicon className="icon" symbol={octicons.gitMerge} />
-          <span>Choose a branch to merge into</span>
+          <span>{tr('Choose a branch to merge into')}</span>
           <strong>{currentBranch.name}</strong>
         </Button>
       </Row>
@@ -213,9 +214,9 @@ export class BranchesContainer extends React.Component<
         selectedIndex={this.props.selectedTab}
         allowDragOverSwitching={true}
       >
-        <span id="branches-tab">Branches</span>
+        <span id="branches-tab">{tr('Branches')}</span>
         <span id="pull-requests-tab" className="pull-request-tab">
-          {__DARWIN__ ? 'Pull Requests' : 'Pull requests'}
+          {__DARWIN__ ? tr('Pull Requests') : tr('Pull requests')}
           {this.renderOpenPullRequestsBubble()}
         </span>
       </TabBar>
@@ -315,7 +316,7 @@ export class BranchesContainer extends React.Component<
       return null
     }
 
-    const label = __DARWIN__ ? 'New Branch' : 'New branch'
+    const label = __DARWIN__ ? tr('New Branch') : tr('New branch')
 
     return (
       /**
@@ -361,7 +362,7 @@ export class BranchesContainer extends React.Component<
     // Thus, it doesn't have to be an actual branch name.
     dragAndDropManager.emitEnterDropTarget({
       type: DropTargetType.Branch,
-      branchName: 'a new branch',
+      branchName: tr('a new branch'),
     })
   }
 

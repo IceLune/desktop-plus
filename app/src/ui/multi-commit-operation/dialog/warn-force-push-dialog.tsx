@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import * as React from 'react'
 import { Checkbox, CheckboxValue } from '../../lib/checkbox'
 import { Dispatcher } from '../../dispatcher'
@@ -41,8 +42,8 @@ export class WarnForcePushDialog extends React.Component<
     const { operation, onDismissed } = this.props
 
     const title = __DARWIN__
-      ? `${operation} Will Require Force Push`
-      : `${operation} will require force push`
+      ? tr('{0} Will Require Force Push', operation)
+      : tr('{0} will require force push', operation)
 
     return (
       <Dialog
@@ -56,17 +57,19 @@ export class WarnForcePushDialog extends React.Component<
       >
         <DialogContent>
           <p id="warn-force-push-confirmation-title">
-            Are you sure you want to {operation.toLowerCase()}?
+            {tr('Are you sure you want to ')}
+            {operation.toLowerCase()}?
           </p>
           <p id="warn-force-push-confirmation-message">
-            At the end of the {operation.toLowerCase()} flow, Desktop Plus will
-            enable you to force push the branch to update the upstream branch.
-            Force pushing will alter the history on the remote and potentially
-            cause problems for others collaborating on this branch.
+            {tr('At the end of the ')}
+            {operation.toLowerCase()}
+            {tr(
+              ' flow, Desktop Plus will enable you to force push the branch to update the upstream branch. Force pushing will alter the history on the remote and potentially cause problems for others collaborating on this branch.'
+            )}
           </p>
           <div>
             <Checkbox
-              label="Do not show this message again"
+              label={tr('Do not show this message again')}
               value={
                 this.state.askForConfirmationOnForcePush
                   ? CheckboxValue.Off
@@ -78,9 +81,10 @@ export class WarnForcePushDialog extends React.Component<
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText={`Begin ${
+            okButtonText={tr(
+              'Begin {0}',
               __DARWIN__ ? operation : operation.toLowerCase()
-            }`}
+            )}
             onCancelButtonClick={this.props.onDismissed}
           />
         </DialogFooter>

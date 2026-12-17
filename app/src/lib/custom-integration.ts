@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { parseCommandLineArgv } from 'windows-argv-parser'
 import stringArgv from 'string-argv'
 import { promisify } from 'util'
@@ -45,7 +46,7 @@ async function getAppBundleID(path: string) {
     // Ensure the path ends with `.app` for applications
     if (!path.endsWith('.app')) {
       throw new Error(
-        'The provided path does not point to a macOS application.'
+        tr('The provided path does not point to a macOS application.')
       )
     }
 

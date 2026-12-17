@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { shell } from '../../lib/app-shell'
 import { Dispatcher } from '../dispatcher'
 import { getDefaultFileAction } from './default-file-action'
@@ -20,7 +21,10 @@ export async function openFile(
   if (errorMessage !== '') {
     const error = {
       name: 'no-external-program',
-      message: `Unable to open file ${fullPath} in an external program. Please check you have a program associated with this file extension`,
+      message: tr(
+        'Unable to open file {0} in an external program. Please check you have a program associated with this file extension',
+        fullPath
+      ),
     }
     await dispatcher.postError(error)
   }

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Account } from '../../models/account'
 import { LinkButton } from './link-button'
@@ -32,10 +33,10 @@ export class GitEmailNotFoundWarning extends React.Component<IGitEmailNotFoundWa
 
     const learnMore = !isAttributableEmail ? (
       <LinkButton
-        ariaLabel="Learn more about commit attribution"
+        ariaLabel={tr('Learn more about commit attribution')}
         uri="https://docs.github.com/en/github/committing-changes-to-your-project/why-are-my-commits-linked-to-the-wrong-user"
       >
-        Learn more.
+        {tr('Learn more.')}
       </LinkButton>
     ) : null
 
@@ -49,11 +50,16 @@ export class GitEmailNotFoundWarning extends React.Component<IGitEmailNotFoundWa
   }
 
   private buildScreenReaderMessage(isAttributableEmail: boolean) {
-    const verb = !isAttributableEmail ? 'does not match' : 'matches'
+    const verb = !isAttributableEmail ? tr('does not match') : tr('matches')
     const info = !isAttributableEmail
-      ? 'Your commits will be wrongly attributed. '
+      ? tr('Your commits will be wrongly attributed. ')
       : ''
-    return `This email address ${verb} ${this.getAccountTypeDescription()}. ${info}`
+    return tr(
+      'This email address {0} {1}. {2}',
+      verb,
+      this.getAccountTypeDescription(),
+      info
+    )
   }
 
   public render() {
@@ -89,9 +95,9 @@ export class GitEmailNotFoundWarning extends React.Component<IGitEmailNotFoundWa
 
   private getAccountTypeDescription() {
     if (this.props.accounts.length === 1) {
-      return `your ${this.getAccountType(this.props.accounts[0])} account`
+      return tr('your {0} account', this.getAccountType(this.props.accounts[0]))
     }
-    return 'either of your accounts'
+    return tr('either of your accounts')
   }
 
   private getAccountType(account: Account) {

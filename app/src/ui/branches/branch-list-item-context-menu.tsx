@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { IMenuItem } from '../../lib/menu-item'
 import { writeClipboardText } from '../main-process-proxy'
 import { Branch, BranchType } from '../../models/branch'
@@ -39,14 +40,14 @@ export function generateBranchContextMenuItems(
 
   if (onRenameBranch !== undefined) {
     items.push({
-      label: 'Rename…',
+      label: tr('Rename…'),
       action: () => onRenameBranch(branch.name),
       enabled: branch.type === BranchType.Local,
     })
   }
 
   items.push({
-    label: __DARWIN__ ? 'Copy Branch Name' : 'Copy branch name',
+    label: __DARWIN__ ? tr('Copy Branch Name') : tr('Copy branch name'),
     action: () => writeClipboardText(branch.name),
   })
 
@@ -67,15 +68,15 @@ export function generateBranchContextMenuItems(
   if (onCheckoutInNewWorktree !== undefined) {
     items.push({
       label: __DARWIN__
-        ? 'Checkout in New Worktree…'
-        : 'Checkout in new worktree…',
+        ? tr('Checkout in New Worktree…')
+        : tr('Checkout in new worktree…'),
       action: () => onCheckoutInNewWorktree(branch),
     })
   }
 
   if (onDuplicateBranch !== undefined) {
     items.push({
-      label: __DARWIN__ ? 'Duplicate Branch…' : 'Duplicate branch…',
+      label: __DARWIN__ ? tr('Duplicate Branch…') : tr('Duplicate branch…'),
       action: () => onDuplicateBranch(branch),
     })
   }
@@ -83,7 +84,7 @@ export function generateBranchContextMenuItems(
   if (onPullSingleBranch) {
     items.push({ type: 'separator' })
     items.push({
-      label: __DARWIN__ ? 'Pull Branch' : 'Pull branch',
+      label: __DARWIN__ ? tr('Pull Branch') : tr('Pull branch'),
       action: () => onPullSingleBranch(branch.name),
       enabled: true,
     })
@@ -91,7 +92,9 @@ export function generateBranchContextMenuItems(
 
   if (onSetAsDefaultBranch !== undefined) {
     items.push({
-      label: __DARWIN__ ? 'Set as Default Branch' : 'Set as default branch',
+      label: __DARWIN__
+        ? tr('Set as Default Branch')
+        : tr('Set as default branch'),
       action: () => onSetAsDefaultBranch(branch.nameWithoutRemote),
     })
   }
@@ -99,7 +102,7 @@ export function generateBranchContextMenuItems(
   if (onDeleteBranch !== undefined) {
     items.push({ type: 'separator' })
     items.push({
-      label: 'Delete…',
+      label: tr('Delete…'),
       action: () => onDeleteBranch(branch.name),
     })
   }
@@ -107,8 +110,8 @@ export function generateBranchContextMenuItems(
   if (onDeleteUnusedLocalBranches !== undefined) {
     items.push({
       label: __DARWIN__
-        ? 'Delete Unused Local Branches…'
-        : 'Delete unused local branches…',
+        ? tr('Delete Unused Local Branches…')
+        : tr('Delete unused local branches…'),
       action: () => onDeleteUnusedLocalBranches(),
     })
   }
@@ -117,18 +120,22 @@ export function generateBranchContextMenuItems(
 }
 
 function getViewBranchLabel(gitHubRepository: GitHubRepository): string {
-  const branch = __DARWIN__ ? 'Branch' : 'branch'
+  const branch = __DARWIN__ ? tr('Branch') : tr('branch')
   switch (gitHubRepository.type) {
     case 'github':
-      return `View ${branch} on GitHub`
+      return tr('View {0} on GitHub', branch)
     case 'bitbucket':
-      return `View ${branch} on Bitbucket`
+      return tr('View {0} on Bitbucket', branch)
     case 'gitlab':
-      return `View ${branch} on GitLab`
+      return tr('View {0} on GitLab', branch)
     case 'forgejo':
-      return `View ${branch} on ${getForgejoName(gitHubRepository.endpoint)}`
+      return tr(
+        'View {0} on {1}',
+        branch,
+        getForgejoName(gitHubRepository.endpoint)
+      )
     case 'gitea':
-      return `View ${branch} on Gitea`
+      return tr('View {0} on Gitea', branch)
     default:
       return assertNever(
         gitHubRepository.type,
@@ -140,15 +147,18 @@ function getViewBranchLabel(gitHubRepository: GitHubRepository): string {
 function getViewPullRequestLabel(gitHubRepository: GitHubRepository): string {
   switch (gitHubRepository.type) {
     case 'github':
-      return 'View Pull Request on GitHub'
+      return tr('View Pull Request on GitHub')
     case 'bitbucket':
-      return 'View Pull Request on Bitbucket'
+      return tr('View Pull Request on Bitbucket')
     case 'gitlab':
-      return 'View Merge Request on GitLab'
+      return tr('View Merge Request on GitLab')
     case 'forgejo':
-      return `View Pull Request on ${getForgejoName(gitHubRepository.endpoint)}`
+      return tr(
+        'View Pull Request on {0}',
+        getForgejoName(gitHubRepository.endpoint)
+      )
     case 'gitea':
-      return 'View Pull Request on Gitea'
+      return tr('View Pull Request on Gitea')
     default:
       return assertNever(
         gitHubRepository.type,

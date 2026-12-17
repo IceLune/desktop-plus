@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 
 import { Dispatcher } from '../dispatcher'
@@ -37,7 +38,9 @@ export class SnoozedRepositoriesDialog extends React.Component<ISnoozedRepositor
 
     if (snoozed.length === 0) {
       return (
-        <div className="no-snoozed-repositories">No snoozed repositories.</div>
+        <div className="no-snoozed-repositories">
+          {tr('No snoozed repositories.')}
+        </div>
       )
     }
 
@@ -59,7 +62,9 @@ export class SnoozedRepositoriesDialog extends React.Component<ISnoozedRepositor
     return (
       <Dialog
         id="snoozed-repositories"
-        title={__DARWIN__ ? 'Snoozed Repositories' : 'Snoozed repositories'}
+        title={
+          __DARWIN__ ? tr('Snoozed Repositories') : tr('Snoozed repositories')
+        }
         onSubmit={this.props.onDismissed}
         onDismissed={this.props.onDismissed}
       >

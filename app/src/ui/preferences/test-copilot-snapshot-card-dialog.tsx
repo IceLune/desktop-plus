@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Account } from '../../models/account'
 import type {
@@ -31,11 +32,36 @@ interface ISnapshotDefinition {
 }
 
 const snapshotDefinitions: ReadonlyArray<ISnapshotDefinition> = [
-  { key: 'chat', label: 'Chat messages' },
-  { key: 'completions', label: 'Code completions' },
-  { key: 'premium_interactions', label: 'Premium requests / AI credits' },
-  { key: 'session', label: 'Session limits' },
-  { key: 'weekly', label: 'Weekly limits' },
+  {
+    key: 'chat',
+    get label() {
+      return tr('Chat messages')
+    },
+  },
+  {
+    key: 'completions',
+    get label() {
+      return tr('Code completions')
+    },
+  },
+  {
+    key: 'premium_interactions',
+    get label() {
+      return tr('Premium requests / AI credits')
+    },
+  },
+  {
+    key: 'session',
+    get label() {
+      return tr('Session limits')
+    },
+  },
+  {
+    key: 'weekly',
+    get label() {
+      return tr('Weekly limits')
+    },
+  },
 ]
 
 interface IEditableSnapshot {
@@ -172,7 +198,7 @@ export class TestCopilotSnapshotCardDialog extends React.Component<
     return (
       <Dialog
         id="test-copilot-snapshot-card"
-        title="Test Copilot Snapshot Card"
+        title={tr('Test Copilot Snapshot Card')}
         onSubmit={this.props.onDismissed}
         onDismissed={this.props.onDismissed}
       >
@@ -193,13 +219,13 @@ export class TestCopilotSnapshotCardDialog extends React.Component<
         <DialogFooter>
           <div className="test-copilot-snapshot-card-footer-buttons">
             <Button type="button" onClick={this.onUseTokenBasedBillingPreset}>
-              AI credits preset
+              {tr('AI credits preset')}
             </Button>
             <Button type="button" onClick={this.onUseRateLimitPreset}>
-              Rate limit preset
+              {tr('Rate limit preset')}
             </Button>
           </div>
-          <OkCancelButtonGroup okButtonText="Done" />
+          <OkCancelButtonGroup okButtonText={tr('Done')} />
         </DialogFooter>
       </Dialog>
     )
@@ -239,26 +265,26 @@ export class TestCopilotSnapshotCardDialog extends React.Component<
   private renderAccountControls(): JSX.Element {
     return (
       <fieldset className="test-copilot-snapshot-card-fieldset">
-        <legend>Fake account</legend>
+        <legend>{tr('Fake account')}</legend>
         <div className="test-copilot-snapshot-card-grid">
           <TextBox
-            label="Login"
+            label={tr('Login')}
             value={this.state.login}
             onValueChanged={this.onLoginChanged}
             autoFocus={true}
           />
           <TextBox
-            label="Name"
+            label={tr('Name')}
             value={this.state.name}
             onValueChanged={this.onNameChanged}
           />
           <TextBox
-            label="Endpoint"
+            label={tr('Endpoint')}
             value={this.state.endpoint}
             onValueChanged={this.onEndpointChanged}
           />
           <TextBox
-            label="Avatar URL"
+            label={tr('Avatar URL')}
             value={this.state.avatarURL}
             onValueChanged={this.onAvatarURLChanged}
           />
@@ -278,48 +304,48 @@ export class TestCopilotSnapshotCardDialog extends React.Component<
         <legend>{definition.label}</legend>
         <Row className="test-copilot-snapshot-card-checkbox-row">
           <Checkbox
-            label="Enabled"
+            label={tr('Enabled')}
             value={checkboxValue(snapshot.enabled)}
             onChange={this.onSnapshotEnabledChanged(definition.key)}
           />
           <Checkbox
-            label="Token-based billing"
+            label={tr('Token-based billing')}
             value={checkboxValue(snapshot.tokenBasedBilling)}
             onChange={this.onSnapshotTokenBasedBillingChanged(definition.key)}
           />
           <Checkbox
-            label="Unlimited"
+            label={tr('Unlimited')}
             value={checkboxValue(snapshot.isUnlimitedEntitlement)}
             onChange={this.onSnapshotUnlimitedChanged(definition.key)}
           />
         </Row>
         <div className="test-copilot-snapshot-card-grid">
           <TextBox
-            label="Entitlement requests"
+            label={tr('Entitlement requests')}
             value={snapshot.entitlementRequests}
             onValueChanged={this.onSnapshotEntitlementRequestsChanged(
               definition.key
             )}
           />
           <TextBox
-            label="Used requests"
+            label={tr('Used requests')}
             value={snapshot.usedRequests}
             onValueChanged={this.onSnapshotUsedRequestsChanged(definition.key)}
           />
           <TextBox
-            label="Remaining percentage"
+            label={tr('Remaining percentage')}
             value={snapshot.remainingPercentage}
             onValueChanged={this.onSnapshotRemainingPercentageChanged(
               definition.key
             )}
           />
           <TextBox
-            label="Overage"
+            label={tr('Overage')}
             value={snapshot.overage}
             onValueChanged={this.onSnapshotOverageChanged(definition.key)}
           />
           <TextBox
-            label="Reset date"
+            label={tr('Reset date')}
             value={snapshot.resetDate}
             placeholder="2026-07-10T12:00:00Z"
             onValueChanged={this.onSnapshotResetDateChanged(definition.key)}
@@ -327,12 +353,12 @@ export class TestCopilotSnapshotCardDialog extends React.Component<
         </div>
         <Row className="test-copilot-snapshot-card-checkbox-row">
           <Checkbox
-            label="Usage allowed with exhausted quota"
+            label={tr('Usage allowed with exhausted quota')}
             value={checkboxValue(snapshot.usageAllowedWithExhaustedQuota)}
             onChange={this.onSnapshotUsageAllowedChanged(definition.key)}
           />
           <Checkbox
-            label="Overage allowed with exhausted quota"
+            label={tr('Overage allowed with exhausted quota')}
             value={checkboxValue(snapshot.overageAllowedWithExhaustedQuota)}
             onChange={this.onSnapshotOverageAllowedChanged(definition.key)}
           />

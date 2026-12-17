@@ -18,7 +18,10 @@ import {
 
 function renderAppearance(alwaysShowWorktreeList = false) {
   const changes: boolean[] = []
+  const languages: string[] = []
   const props = {
+    language: 'system' as const,
+    onLanguageChanged: (value: string) => languages.push(value),
     selectedTheme: ApplicationTheme.Light,
     onSelectedThemeChanged: () => {},
     selectedTabSize: 4,
@@ -57,7 +60,7 @@ function renderAppearance(alwaysShowWorktreeList = false) {
     onBranchSortOrderChanged: () => {},
   }
   const view = render(<Appearance {...props} />)
-  return { ...view, props, changes }
+  return { ...view, props, changes, languages }
 }
 
 // jsdom lacks the font APIs used to detect installed diff fonts. The detection
@@ -72,6 +75,19 @@ Object.defineProperty(globalThis, 'queryLocalFonts', {
 })
 
 describe('Appearance preferences', () => {
+  it('selects the display language without changing it until saved', () => {
+    const { languages, props, rerender } = renderAppearance()
+    const select = screen.getByRole('combobox', { name: 'Display language' })
+    assert.strictEqual((select as HTMLSelectElement).value, 'system')
+    for (const language of ['zh-CN', 'en', 'system'] as const) {
+      fireEvent.change(select, { target: { value: language } })
+      rerender(<Appearance {...props} language={language} />)
+      assert.strictEqual((select as HTMLSelectElement).value, language)
+      assert.ok(screen.getByRole('heading', { name: 'Language' }))
+    }
+    assert.deepStrictEqual(languages, ['zh-CN', 'en', 'system'])
+  })
+
   it('shows the worktree preference below the toolbar dropdown toggle in Worktrees', () => {
     renderAppearance()
 

@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import * as React from 'react'
 import { clamp } from '../lib/clamp'
 import { PullRequest } from '../models/pull-request'
@@ -170,7 +171,7 @@ export class PullRequestQuickView extends React.Component<
     return (
       <header className="header">
         <Octicon symbol={octicons.listUnordered} />
-        <div className="action-needed">Review requested</div>
+        <div className="action-needed">{tr('Review requested')}</div>
         <Button
           className="button-with-icon"
           onClick={this.onViewOnGitHub}
@@ -188,15 +189,15 @@ export class PullRequestQuickView extends React.Component<
   private getViewOnGitHubLabel(gitHubRepository: GitHubRepository): string {
     switch (gitHubRepository.type) {
       case 'github':
-        return 'View on GitHub'
+        return tr('View on GitHub')
       case 'bitbucket':
-        return 'View on Bitbucket'
+        return tr('View on Bitbucket')
       case 'gitlab':
-        return 'View on GitLab'
+        return tr('View on GitLab')
       case 'forgejo':
-        return `View on ${getForgejoName(gitHubRepository.endpoint)}`
+        return tr('View on {0}', getForgejoName(gitHubRepository.endpoint))
       case 'gitea':
-        return 'View on Gitea'
+        return tr('View on Gitea')
       default:
         assertNever(
           gitHubRepository.type,
@@ -214,7 +215,7 @@ export class PullRequestQuickView extends React.Component<
             isDraft ? octicons.gitPullRequestDraft : octicons.gitPullRequest
           }
         />
-        <span className="state">{isDraft ? 'Draft' : 'Open'}</span>
+        <span className="state">{isDraft ? tr('Draft') : tr('Open')}</span>
       </div>
     )
   }
@@ -225,7 +226,7 @@ export class PullRequestQuickView extends React.Component<
     const displayBody =
       body !== undefined && body !== null && body.trim() !== ''
         ? body
-        : '_No description provided._'
+        : tr('_No description provided._')
 
     return (
       <div className="pull-request">
@@ -248,7 +249,7 @@ export class PullRequestQuickView extends React.Component<
           onMarkdownLinkClicked={this.onMarkdownLinkClicked}
           onMarkdownParsed={this.onMarkdownParsed}
           underlineLinks={this.props.underlineLinks}
-          title="Pull request markdown body"
+          title={tr('Pull request markdown body')}
         />
       </div>
     )

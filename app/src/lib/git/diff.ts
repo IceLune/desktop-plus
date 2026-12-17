@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import * as Path from 'path'
 
 import { getBlobContents } from './show'
@@ -201,7 +202,7 @@ export async function getCommitRangeDiff(
   useNullTreeSHA: boolean = false
 ): Promise<IDiff> {
   if (commits.length === 0) {
-    throw new Error('No commits to diff...')
+    throw new Error(tr('No commits to diff...'))
   }
 
   const oldestCommit = useNullTreeSHA ? NullTreeSHA : commits[0]
@@ -302,7 +303,7 @@ export async function getCommitRangeChangedFiles(
   useNullTreeSHA: boolean = false
 ): Promise<IChangesetData> {
   if (shas.length === 0) {
-    throw new Error('No commits to diff...')
+    throw new Error(tr('No commits to diff...'))
   }
 
   const oldestCommitRef = useNullTreeSHA ? NullTreeSHA : `${shas[0]}^`
@@ -606,7 +607,7 @@ export async function getFilesDiffText(
 
   // No more than 10MB
   if (stdout.length > 10 * 1024 * 1024) {
-    throw new Error('Diff is too large to render')
+    throw new Error(tr('Diff is too large to render'))
   }
 
   // `.toString()` in a promise in case its a large buffer

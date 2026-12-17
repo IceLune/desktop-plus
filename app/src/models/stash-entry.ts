@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { CommittedFileChange } from './status'
 
 export interface IStashEntry {
@@ -54,16 +55,20 @@ export function entryToString(stashEntry: IStashEntry): string {
     return stashEntry.customName
   }
   if (stashEntry.files.kind !== StashedChangesLoadStates.Loaded) {
-    return `${stashEntry.name} | Loading...`
+    return tr('{0} | Loading...', stashEntry.name)
   }
   if (stashEntry.files.files.length === 0) {
-    return `${stashEntry.name} | No changes`
+    return tr('{0} | No changes', stashEntry.name)
   }
   const firstFileBaseName = baseName(stashEntry.files.files[0].path)
   if (stashEntry.files.files.length === 1) {
     return firstFileBaseName
   }
-  return `${firstFileBaseName} + ${stashEntry.files.files.length - 1} more`
+  return tr(
+    '{0} + {1} more',
+    firstFileBaseName,
+    stashEntry.files.files.length - 1
+  )
 }
 
 function baseName(filePath: string): string {

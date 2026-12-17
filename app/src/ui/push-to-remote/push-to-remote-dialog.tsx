@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import memoizeOne from 'memoize-one'
 
@@ -103,7 +104,9 @@ export class PushToRemoteDialog extends React.Component<
         id="push-to-remote"
         title={
           <>
-            Push <strong>{truncateWithEllipsis(branch.name, 40)}</strong> to…
+            {tr('Push ')}
+            <strong>{truncateWithEllipsis(branch.name, 40)}</strong>
+            {tr(' to…')}
           </>
         }
         onSubmit={this.onSubmit}
@@ -123,7 +126,7 @@ export class PushToRemoteDialog extends React.Component<
             renderRowFocusTooltip={this.renderRowFocusTooltip}
             renderNoItems={this.renderNoItems}
             getItemAriaLabel={this.getItemAriaLabel}
-            placeholderText="Filter remotes"
+            placeholderText={tr('Filter remotes')}
             invalidationProps={groups}
           />
           <div className="set-upstream">{this.renderSetUpstreamCheckbox()}</div>
@@ -155,10 +158,18 @@ export class PushToRemoteDialog extends React.Component<
       <Checkbox
         label={
           branch.upstream === null ? (
-            <>Track {target} from now on</>
+            <>
+              {tr('Track ')}
+              {target}
+              {tr(' from now on')}
+            </>
           ) : (
             <>
-              Track {target} instead of <Ref>{branch.upstream}</Ref> from now on
+              {tr('Track ')}
+              {target}
+              {tr(' instead of ')}
+              <Ref>{branch.upstream}</Ref>
+              {tr(' from now on')}
             </>
           )
         }
@@ -172,8 +183,8 @@ export class PushToRemoteDialog extends React.Component<
   private getOkButtonText() {
     const { selectedItem } = this.state
     return selectedItem === null
-      ? 'Push'
-      : `Push to ${selectedItem.remote.name}`
+      ? tr('Push')
+      : tr('Push to {0}', selectedItem.remote.name)
   }
 
   private renderItem = (item: IRemoteListItem, matches: IMatches) => {
@@ -206,7 +217,7 @@ export class PushToRemoteDialog extends React.Component<
   }
 
   private renderNoItems = () => {
-    return <div className="no-remotes">No remotes found</div>
+    return <div className="no-remotes">{tr('No remotes found')}</div>
   }
 
   private getItemAriaLabel = (item: IRemoteListItem) => {

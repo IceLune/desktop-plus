@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import * as React from 'react'
 
 import { CloningRepository } from '../models/cloning-repository'
@@ -26,7 +27,10 @@ export class CloningRepositoryView extends React.Component<
       <UiView id="cloning-repository-view">
         <div className="title-container">
           <Octicon symbol={octicons.desktopDownload} />
-          <div className="title">Cloning {this.props.repository.name}</div>
+          <div className="title">
+            {tr('Cloning ')}
+            {this.props.repository.name}
+          </div>
         </div>
         <progress value={progressValue} />
         <TooltippedContent

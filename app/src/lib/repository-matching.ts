@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import * as URL from 'url'
 import * as Path from 'path'
 
@@ -148,7 +149,7 @@ export async function chooseAccountForRemoteRepository(
   const match = accessible.find(match => isSameAccount(match.account, selected))
   if (match === undefined) {
     throw new Error(
-      `The account @${selected.login} can't access ${owner}/${name}.`
+      tr("The account @{0} can't access {1}/{2}.", selected.login, owner, name)
     )
   }
   return match

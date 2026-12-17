@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Branch } from '../../models/branch'
 import { BranchSelect } from '../branches/branch-select'
@@ -68,7 +69,9 @@ export class OpenPullRequestDialogHeader extends React.Component<IOpenPullReques
   }
 
   public render() {
-    const title = __DARWIN__ ? 'Open a Pull Request' : 'Open a pull request'
+    const title = __DARWIN__
+      ? tr('Open a Pull Request')
+      : tr('Open a pull request')
     const {
       baseBranch,
       currentBranch,
@@ -81,7 +84,11 @@ export class OpenPullRequestDialogHeader extends React.Component<IOpenPullReques
       onDismissed,
     } = this.props
     const { linesAdded, linesDeleted } = changesetData
-    const commits = `${commitCount} commit${commitCount > 1 ? 's' : ''}`
+    const commits = tr(
+      '{0} commit{1?}',
+      commitCount,
+      commitCount > 1 ? 's' : ''
+    )
 
     return (
       <DialogHeader
@@ -91,7 +98,9 @@ export class OpenPullRequestDialogHeader extends React.Component<IOpenPullReques
       >
         <div className="break"></div>
         <div className="base-branch-details">
-          Merge {commits} into{' '}
+          {tr('Merge ')}
+          {commits}
+          {tr(' into')}{' '}
           <BranchSelect
             repository={this.props.repository}
             branch={baseBranch}
@@ -103,18 +112,29 @@ export class OpenPullRequestDialogHeader extends React.Component<IOpenPullReques
             onChange={onBranchChange}
             noBranchesMessage={
               <>
-                <p>Sorry, I can't find that remote branch.</p>
-                <p>You can only open pull requests against remote branches.</p>
+                <p>{tr("Sorry, I can't find that remote branch.")}</p>
+                <p>
+                  {tr(
+                    'You can only open pull requests against remote branches.'
+                  )}
+                </p>
               </>
             }
           />{' '}
-          from <Ref>{currentBranch.name}</Ref>.
+          {tr('from ')}
+          <Ref>{currentBranch.name}</Ref>.
         </div>
         <div className="lines-added-deleted">
-          <span className="sr-only">Lines changed:</span>
-          <span className="lines-added">{linesAdded} added lines</span>
+          <span className="sr-only">{tr('Lines changed:')}</span>
+          <span className="lines-added">
+            {linesAdded}
+            {tr(' added lines')}
+          </span>
           <span>, </span>
-          <span className="lines-deleted">{linesDeleted} removed lines</span>
+          <span className="lines-deleted">
+            {linesDeleted}
+            {tr(' removed lines')}
+          </span>
         </div>
       </DialogHeader>
     )

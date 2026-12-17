@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n'
 import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../../dialog'
 import { OkCancelButtonGroup } from '../../dialog/ok-cancel-button-group'
@@ -54,8 +55,8 @@ export class ConfirmAbortDialog extends React.Component<
         id="abort-warning"
         title={
           __DARWIN__
-            ? `Confirm Abort ${operation}`
-            : `Confirm abort ${operation.toLowerCase()}`
+            ? tr('Confirm Abort {0}', operation)
+            : tr('Confirm abort {0}', operation.toLowerCase())
         }
         onDismissed={this.onCancel}
         onSubmit={this.onSubmit}
@@ -67,11 +68,13 @@ export class ConfirmAbortDialog extends React.Component<
         <DialogContent>
           <div className="column-left" id="abort-operation-confirmation">
             <p>
-              Are you sure you want to abort this {operation.toLowerCase()}?
+              {tr('Are you sure you want to abort this ')}
+              {operation.toLowerCase()}?
             </p>
             <p>
-              This will take you back to the original branch state and the
-              conflicts you have already resolved will be discarded.
+              {tr(
+                'This will take you back to the original branch state and the conflicts you have already resolved will be discarded.'
+              )}
             </p>
           </div>
         </DialogContent>
@@ -80,8 +83,8 @@ export class ConfirmAbortDialog extends React.Component<
             destructive={true}
             okButtonText={
               __DARWIN__
-                ? `Abort ${operation}`
-                : `Abort ${operation.toLowerCase()}`
+                ? tr('Abort {0}', operation)
+                : tr('Abort {0}', operation.toLowerCase())
             }
           />
         </DialogFooter>

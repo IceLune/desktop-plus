@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { assertNever } from '../../lib/fatal-error'
 import { IMenuItem } from '../../lib/menu-item'
 import { GitHubRepository } from '../../models/github-repository'
@@ -25,8 +26,8 @@ export function generatePullRequestContextMenuItems(
   if (onCheckoutInNewWorktree !== undefined) {
     items.push({
       label: __DARWIN__
-        ? 'Checkout in New Worktree…'
-        : 'Checkout in new worktree…',
+        ? tr('Checkout in New Worktree…')
+        : tr('Checkout in new worktree…'),
       action: () => onCheckoutInNewWorktree(),
     })
   }
@@ -37,15 +38,18 @@ export function generatePullRequestContextMenuItems(
 function getViewPullRequestLabel(gitHubRepository: GitHubRepository): string {
   switch (gitHubRepository.type) {
     case 'github':
-      return 'View Pull Request on GitHub'
+      return tr('View Pull Request on GitHub')
     case 'bitbucket':
-      return 'View Pull Request on Bitbucket'
+      return tr('View Pull Request on Bitbucket')
     case 'gitlab':
-      return 'View Merge Request on GitLab'
+      return tr('View Merge Request on GitLab')
     case 'forgejo':
-      return `View Pull Request on ${getForgejoName(gitHubRepository.endpoint)}`
+      return tr(
+        'View Pull Request on {0}',
+        getForgejoName(gitHubRepository.endpoint)
+      )
     case 'gitea':
-      return 'View Pull Request on Gitea'
+      return tr('View Pull Request on Gitea')
     default:
       assertNever(
         gitHubRepository.type,

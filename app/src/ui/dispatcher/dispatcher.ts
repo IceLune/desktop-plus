@@ -1,3 +1,4 @@
+import { LanguagePreference, tr } from '../../lib/i18n'
 import { Disposable } from 'event-kit'
 
 import {
@@ -662,7 +663,9 @@ export class Dispatcher {
       currentBranch = tip.branch
     } else {
       throw new Error(
-        'Tip is not in a valid state, which is required to start the rebase flow'
+        tr(
+          'Tip is not in a valid state, which is required to start the rebase flow'
+        )
       )
     }
 
@@ -3683,6 +3686,11 @@ export class Dispatcher {
     this.appStore._setShowConventionalCommitBadges(showConventionalCommitBadges)
   }
 
+  /** Save the display language and notify every window. */
+  public setLanguage(language: LanguagePreference) {
+    return this.appStore._setLanguage(language)
+  }
+
   public setHideWindowOnQuit(hideWindowOnQuit: boolean) {
     this.appStore._setHideWindowOnQuit(hideWindowOnQuit)
   }
@@ -4061,7 +4069,9 @@ export class Dispatcher {
     if (tip.kind !== TipState.Valid) {
       this.endMultiCommitOperation(repository)
       throw new Error(
-        'Tip is not in a valid state, which is required to start the cherry-pick flow.'
+        tr(
+          'Tip is not in a valid state, which is required to start the cherry-pick flow.'
+        )
       )
     }
     const sourceBranch = dragData.sourceBranch ?? tip.branch
@@ -4979,7 +4989,9 @@ export class Dispatcher {
       currentBranch = tip.branch
     } else {
       throw new Error(
-        'Tip is not in a valid state, which is required to start the merge operation'
+        tr(
+          'Tip is not in a valid state, which is required to start the merge operation'
+        )
       )
     }
 
@@ -5024,7 +5036,9 @@ export class Dispatcher {
       currentBranch = tip.branch
     } else {
       throw new Error(
-        'Tip is not in a valid state, which is required to initialize the merge operation'
+        tr(
+          'Tip is not in a valid state, which is required to initialize the merge operation'
+        )
       )
     }
 

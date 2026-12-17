@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { getCommitsBetweenCommits } from '../../lib/git'
 import { promiseWithMinimumTimeout } from '../../lib/promise'
 import { Branch } from '../../models/branch'
@@ -10,21 +11,24 @@ import { IDropdownSelectButtonOption } from '../dropdown-select-button'
 export function getMergeOptions(): ReadonlyArray<IDropdownSelectButtonOption> {
   return [
     {
-      label: 'Create a merge commit',
-      description:
-        'The commits from the selected branch will be added to the current branch via a merge commit.',
+      label: tr('Create a merge commit'),
+      description: tr(
+        'The commits from the selected branch will be added to the current branch via a merge commit.'
+      ),
       id: MultiCommitOperationKind.Merge,
     },
     {
-      label: 'Squash and merge',
-      description:
-        'The commits in the selected branch will be combined into one commit in the current branch.',
+      label: tr('Squash and merge'),
+      description: tr(
+        'The commits in the selected branch will be combined into one commit in the current branch.'
+      ),
       id: MultiCommitOperationKind.Squash,
     },
     {
-      label: 'Rebase',
-      description:
-        'The commits from the selected branch will be rebased and added to the current branch.',
+      label: tr('Rebase'),
+      description: tr(
+        'The commits from the selected branch will be rebased and added to the current branch.'
+      ),
       id: MultiCommitOperationKind.Rebase,
     },
   ]

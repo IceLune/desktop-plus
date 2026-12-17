@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
@@ -24,10 +25,11 @@ export class OSVersionNoLongerSupportedBanner extends React.Component<{
         onDismissed={this.onDismissed}
       >
         <Octicon className="alert-icon" symbol={octicons.alert} />
-        This operating system is no longer supported. Software updates have been
-        disabled.
+        {tr(
+          'This operating system is no longer supported. Software updates have been disabled.'
+        )}
         <LinkButton uri="https://docs.github.com/en/desktop/installing-and-configuring-github-desktop/overview/supported-operating-systems">
-          Support details
+          {tr('Support details')}
         </LinkButton>
       </Banner>
     )

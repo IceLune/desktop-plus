@@ -1,3 +1,4 @@
+import { getLanguage, tr } from '../../lib/i18n'
 import * as React from 'react'
 import { Dispatcher } from '../dispatcher'
 import { Branch } from '../../models/branch'
@@ -42,7 +43,7 @@ interface IPushBranchCommitsState {
  *                        greater than one.
  */
 function pluralize(numberOfCommits: number, unit: string) {
-  return numberOfCommits === 1
+  return numberOfCommits === 1 || getLanguage() === 'zh-CN'
     ? `${numberOfCommits} ${unit}`
     : `${numberOfCommits} ${unit}s`
 }
@@ -101,26 +102,33 @@ export class PushBranchCommits extends React.Component<
       return (
         <DialogContent>
           <p id="push-branch-commits-title">
-            Your branch must be published before opening a pull request.
+            {tr('Your branch must be published before opening a pull request.')}
           </p>
           <p id="push-branch-commits-message">
-            Would you like to publish <Ref>{this.props.branch.name}</Ref> now
-            and open a pull request?
+            {tr('Would you like to publish ')}
+            <Ref>{this.props.branch.name}</Ref>
+            {tr(' now and open a pull request?')}
           </p>
         </DialogContent>
       )
     }
 
-    const localCommits = pluralize(this.props.unPushedCommits, 'local commit')
+    const localCommits = pluralize(
+      this.props.unPushedCommits,
+      tr('local commit')
+    )
 
     return (
       <DialogContent>
         <p id="push-branch-commits-title">
-          You have {localCommits} that haven't been pushed to the remote yet.
+          {tr('You have ')}
+          {localCommits}
+          {tr(" that haven't been pushed to the remote yet.")}
         </p>
         <p id="push-branch-commits-message">
-          Would you like to push your changes to{' '}
-          <Ref>{this.props.branch.name}</Ref> before creating your pull request?
+          {tr('Would you like to push your changes to')}{' '}
+          <Ref>{this.props.branch.name}</Ref>
+          {tr(' before creating your pull request?')}
         </p>
       </DialogContent>
     )
@@ -128,26 +136,30 @@ export class PushBranchCommits extends React.Component<
 
   private renderDialogTitle() {
     if (renderPublishView(this.props.unPushedCommits)) {
-      return __DARWIN__ ? 'Publish Branch?' : 'Publish branch?'
+      return __DARWIN__ ? tr('Publish Branch?') : tr('Publish branch?')
     }
 
-    return __DARWIN__ ? `Push Local Changes?` : `Push local changes?`
+    return __DARWIN__ ? tr('Push Local Changes?') : tr('Push local changes?')
   }
 
   private renderButtonGroup() {
     if (renderPublishView(this.props.unPushedCommits)) {
       return (
         <OkCancelButtonGroup
-          okButtonText={__DARWIN__ ? 'Publish Branch' : 'Publish branch'}
+          okButtonText={
+            __DARWIN__ ? tr('Publish Branch') : tr('Publish branch')
+          }
         />
       )
     }
 
     return (
       <OkCancelButtonGroup
-        okButtonText={__DARWIN__ ? 'Push Commits' : 'Push commits'}
+        okButtonText={__DARWIN__ ? tr('Push Commits') : tr('Push commits')}
         cancelButtonText={
-          __DARWIN__ ? 'Create Without Pushing' : 'Create without pushing'
+          __DARWIN__
+            ? tr('Create Without Pushing')
+            : tr('Create without pushing')
         }
         onCancelButtonClick={this.onCreateWithoutPushButtonClick}
       />
