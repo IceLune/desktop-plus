@@ -1,0 +1,93 @@
+import { build, Platform, Arch } from 'electron-builder'
+import { createHash } from 'node:crypto'
+import { createReadStream } from 'node:fs'
+import { readFile, writeFile, stat } from 'node:fs/promises'
+import { resolve, join } from 'node:path'
+
+const config = JSON.parse(await readFile('app/custom.json', 'utf8'))
+const { name, id, version, repository } = config
+const output = resolve('dist/nsis')
+const prepackaged = join(output, id + '-win32-x64')
+const resources = join(prepackaged, 'resources')
+const app = join(resources, 'app')
+const pkg = JSON.parse(await readFile(join(app, 'package.json'), 'utf8'))
+if (
+  process.platform !== 'win32' ||
+  pkg.productName !== name ||
+  pkg.version !== version ||
+  !/^\d+\.\d+\.\d+$/.test(version)
+) {
+  throw new Error(
+    'Run npm run build:custom for this version on Windows x64 first'
+  )
+}
+const feed = 'https://github.com/' + repository + '/releases/'
+const file = id + '-v' + version + '-windows-x64.exe'
+const icon = resolve('app/static/logos/custom/icon-logo.ico')
+const provider = { provider: 'generic', url: feed + 'latest/download/' }
+await writeFile(
+  join(resources, 'app-update.yml'),
+  JSON.stringify({
+    ...provider,
+    updaterCacheDirName: 'desktop-plus-custom-updater',
+  })
+)
+
+await build({
+  targets: Platform.WINDOWS.createTarget('nsis', Arch.x64),
+  prepackaged,
+  publish: 'never',
+  config: {
+    appId: pkg.bundleID,
+    productName: name,
+    executableName: id,
+    extraMetadata: { name: 'desktop-plus-custom', author: 'IceLune' },
+    directories: { app, output },
+    electronVersion: JSON.parse(
+      await readFile('node_modules/electron/package.json', 'utf8')
+    ).version,
+    win: { icon, signAndEditExecutable: false },
+    publish: [provider],
+    nsis: {
+      artifactName: file,
+      oneClick: false,
+      perMachine: false,
+      allowElevation: false,
+      allowToChangeInstallationDirectory: true,
+      displayLanguageSelector: true,
+      installerLanguages: ['en_US', 'zh_CN'],
+      shortcutName: name,
+      createDesktopShortcut: true,
+      createStartMenuShortcut: true,
+      deleteAppDataOnUninstall: false,
+      differentialPackage: false,
+      installerIcon: icon,
+      uninstallerIcon: icon,
+      include: resolve('script/custom-installer.nsh'),
+    },
+  },
+})
+
+// Pin the payload to its tag so a newer Latest cannot race a pending download.
+const path = join(output, file)
+const sha = createHash('sha512')
+for await (const chunk of createReadStream(path)) {
+  sha.update(chunk)
+}
+const sha512 = sha.digest('base64')
+const url = feed + 'download/custom-v' + version + '/' + file
+const { size } = await stat(path)
+await writeFile(
+  join(output, 'latest.yml'),
+  JSON.stringify(
+    {
+      version,
+      files: [{ url, sha512, size }],
+      path: url,
+      sha512,
+      releaseDate: new Date().toISOString(),
+    },
+    null,
+    2
+  ) + '\n'
+)

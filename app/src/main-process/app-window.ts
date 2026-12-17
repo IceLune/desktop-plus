@@ -1,11 +1,5 @@
-import {
-  Menu,
-  app,
-  dialog,
-  BrowserWindow,
-  autoUpdater,
-  nativeTheme,
-} from 'electron'
+import { Menu, app, dialog, BrowserWindow, nativeTheme } from 'electron'
+import { autoUpdater, checkForUpdate, installUpdate } from './app-updater'
 import { shell } from '../lib/app-shell'
 import { Emitter, Disposable } from 'event-kit'
 import { encodePathAsUrl } from '../lib/path'
@@ -565,13 +559,7 @@ export class AppWindow {
 
   public async checkForUpdates(url: string) {
     try {
-      autoUpdater.setFeedURL({
-        url:
-          __RELEASE_CHANNEL__ === 'custom'
-            ? __UPDATES_URL__
-            : await trySetUpdaterGuid(url),
-      })
-      autoUpdater.checkForUpdates()
+      await checkForUpdate(() => trySetUpdaterGuid(url))
     } catch (e) {
       return e
     }
@@ -579,7 +567,7 @@ export class AppWindow {
   }
 
   public quitAndInstallUpdate() {
-    autoUpdater.quitAndInstall()
+    installUpdate()
   }
 
   public minimizeWindow() {

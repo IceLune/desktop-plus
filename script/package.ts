@@ -1,6 +1,5 @@
 /* eslint-disable no-sync */
 
-import custom from '../app/custom.json'
 import * as cp from 'child_process'
 import { createReadStream } from 'fs'
 import { writeFile, chmod, readFile } from 'fs/promises'
@@ -25,7 +24,6 @@ import {
   getBundleSizes,
   getDistRoot,
   getDistArchitecture,
-  getChannel,
   getIconDirectory,
   getWindowsReleaseNugetPackageName,
 } from './dist-info'
@@ -95,10 +93,10 @@ function packageWindows() {
     process.exit(1)
   }
 
-  const isCustom = getChannel() === 'custom'
-  const splashScreenPath = isCustom
-    ? join(getIconDirectory(), 'install.gif')
-    : path.resolve(__dirname, '../app/static/logos/win32-installer-splash.gif')
+  const splashScreenPath = path.resolve(
+    __dirname,
+    '../app/static/logos/win32-installer-splash.gif'
+  )
 
   if (!existsSync(splashScreenPath)) {
     console.error(
@@ -107,13 +105,10 @@ function packageWindows() {
     process.exit(1)
   }
 
-  const iconUrl = isCustom
-    ? `https://raw.githubusercontent.com/${custom.repository}/custom/app/static/logos/custom/icon-logo.ico`
-    : 'https://desktop.githubusercontent.com/app-icon.ico'
+  const iconUrl = 'https://desktop.githubusercontent.com/app-icon.ico'
 
   const nugetPkgName = getWindowsIdentifierName()
   const options: electronInstaller.Options = {
-    ...(isCustom ? { noMsi: true, noDelta: true } : {}),
     name: nugetPkgName,
     appDirectory: distPath,
     outputDirectory: outputDir,
@@ -274,8 +269,5 @@ async function packageLinux() {
 
 /** URL from which a file attached to this version's GitHub release is downloaded. */
 function getGitHubReleaseAssetURL(fileName: string) {
-  if (getChannel() === 'custom') {
-    return `https://github.com/${custom.repository}/releases/download/custom-v${custom.version}/${fileName}`
-  }
   return `https://github.com/desktop-plus/desktop-plus/releases/download/v${getVersion()}/${fileName}`
 }

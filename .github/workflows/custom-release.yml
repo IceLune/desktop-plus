@@ -30,29 +30,15 @@ jobs:
       - run: npm run build:custom
       - run: npm run package:custom
       - run: ./script/verify-custom.ps1
-      - name: Test installation and removal on the disposable runner
-        run: |
-          $exe = (Get-Item dist/custom/*-windows-x64.exe).FullName
-          $root = "$env:LOCALAPPDATA\DesktopPlusCustom"
-          $desktop = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Desktop Plus Custom.lnk'
-          $menu = [Environment]::GetFolderPath('Programs')
-          function Test-MenuShortcut {
-            return [bool](Get-ChildItem $menu -Recurse -Filter 'Desktop Plus Custom.lnk')
-          }
-          $setup = Start-Process -FilePath $exe -ArgumentList '--silent' -PassThru
-          if (!$setup.WaitForExit(180000) -or $setup.ExitCode) { throw 'Installation failed' }
-          if (!(Test-Path "$root/Update.exe") -or !(Test-Path $desktop) -or !(Test-MenuShortcut)) {
-            throw 'Missing updater or shortcuts'
-          }
-          $remove = Start-Process -FilePath "$root/Update.exe" -ArgumentList '--uninstall','--silent' -PassThru
-          if (!$remove.WaitForExit(120000) -or $remove.ExitCode -or (Test-Path $desktop) -or (Test-MenuShortcut)) {
-            throw 'Uninstall failed'
-          }
+      - name: Test migration guard, custom path, updates and removal
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: ./script/test-custom-install.ps1
       - name: Create a draft only
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $v = (Get-Content app/custom.json -Raw | ConvertFrom-Json).version
-          $files = (Get-Item dist/custom/*-windows-x64.exe, dist/custom/*.nupkg, dist/custom/RELEASES, dist/custom/SHA256SUMS.txt).FullName
-          if ($files.Count -ne 4) { throw 'Unexpected assets' }
+          $files = (Get-Item dist/nsis/*-windows-x64.exe, dist/nsis/latest.yml, dist/nsis/SHA256SUMS.txt).FullName
+          if ($files.Count -ne 3) { throw 'Unexpected assets' }
           gh release create "custom-v$v" --draft --target "$env:GITHUB_SHA" --title "Desktop Plus Custom $v" --notes-file docs/custom-release-notes.md @files

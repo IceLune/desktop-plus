@@ -1,6 +1,5 @@
 import * as Path from 'path'
-import { app } from 'electron'
-import { devAuthProtocol, protocolLauncherArg } from './preview-oauth'
+import * as Os from 'os'
 
 import { mkdir, writeFile } from 'fs/promises'
 import { spawn, getPathSegments, setPathSegments } from '../lib/process/win32'
@@ -39,16 +38,12 @@ export function handleSquirrelEvent(eventName: string): Promise<void> | null {
 
 async function handleInstalled(): Promise<void> {
   await createShortcut(['StartMenu', 'Desktop'])
-  if (__RELEASE_CHANNEL__ !== 'custom') {
-    await installWindowsCLI()
-  }
+  await installWindowsCLI()
 }
 
 async function handleUpdated(): Promise<void> {
   await updateShortcut()
-  if (__RELEASE_CHANNEL__ !== 'custom') {
-    await installWindowsCLI()
-  }
+  await installWindowsCLI()
 }
 
 export async function installWindowsCLI(): Promise<void> {
@@ -151,13 +146,6 @@ function createShortcut(locations: ShortcutLocations): Promise<void> {
 
 async function handleUninstall(): Promise<void> {
   await removeShortcut()
-  if (__RELEASE_CHANNEL__ === 'custom') {
-    const args = [protocolLauncherArg]
-    if (app.isDefaultProtocolClient(devAuthProtocol, process.execPath, args)) {
-      app.removeAsDefaultProtocolClient(devAuthProtocol, process.execPath, args)
-    }
-    return
-  }
   return uninstallWindowsCLI()
 }
 
@@ -166,9 +154,13 @@ function removeShortcut(): Promise<void> {
 }
 
 async function updateShortcut(): Promise<void> {
-  const homeDirectory = app.getPath('desktop')
+  const homeDirectory = Os.homedir()
   if (homeDirectory) {
-    const desktopShortcutPath = Path.join(homeDirectory, `${__APP_NAME__}.lnk`)
+    const desktopShortcutPath = Path.join(
+      homeDirectory,
+      'Desktop',
+      'Desktop Plus.lnk'
+    )
     const exists = await pathExists(desktopShortcutPath)
     const locations: ShortcutLocations = exists
       ? ['StartMenu', 'Desktop']

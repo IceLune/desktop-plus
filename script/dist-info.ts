@@ -14,7 +14,7 @@ const projectRoot = Path.join(__dirname, '..')
 export function getDistRoot() {
   const dist = Path.join(projectRoot, 'dist')
   if (getChannel() === 'custom') {
-    return Path.join(dist, 'custom')
+    return Path.join(dist, 'nsis')
   }
   return getChannel() === 'preview' ? Path.join(dist, 'preview') : dist
 }

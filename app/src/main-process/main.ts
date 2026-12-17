@@ -14,8 +14,8 @@ import {
   systemPreferences,
   nativeTheme,
   WebContents,
-  autoUpdater,
 } from 'electron'
+import { autoUpdater } from './app-updater'
 import * as Fs from 'fs'
 import * as Path from 'path'
 
@@ -166,7 +166,7 @@ if (__DARWIN__) {
 // On Windows, in order to get notifications properly working for dev builds,
 // we'll want to set the right App User Model ID from production builds.
 if (__WIN32__ && __RELEASE_CHANNEL__ === 'custom') {
-  app.setAppUserModelId('com.squirrel.DesktopPlusCustom.DesktopPlusCustom')
+  app.setAppUserModelId('io.github.icelune.DesktopPlusCustom')
 } else if (__WIN32__ && __RELEASE_CHANNEL__ === 'preview') {
   app.setAppUserModelId('org.desktop-plus.DesktopPlusPreview')
 } else if (__WIN32__ && __DEV__) {
@@ -190,7 +190,12 @@ process.on('uncaughtException', (error: Error) => {
 })
 
 let handlingSquirrelEvent = false
-if (__WIN32__ && __RELEASE_CHANNEL__ !== 'preview' && process.argv.length > 1) {
+if (
+  __WIN32__ &&
+  __RELEASE_CHANNEL__ !== 'preview' &&
+  __RELEASE_CHANNEL__ !== 'custom' &&
+  process.argv.length > 1
+) {
   const arg = process.argv[1]
   const promise = handleSquirrelEvent(arg)
 
