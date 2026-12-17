@@ -1,5 +1,5 @@
 import * as path from 'path'
-import * as os from 'os'
+import { app } from 'electron'
 import { shell } from 'electron'
 
 /**
@@ -9,17 +9,15 @@ import { shell } from 'electron'
 export function findToastActivatorClsid() {
   const shortcutPaths = [
     path.join(
-      os.homedir(),
-      'AppData',
-      'Roaming',
+      app.getPath('appData'),
       'Microsoft',
       'Windows',
       'Start Menu',
       'Programs',
-      'Desktop Plus',
-      'Desktop Plus.lnk'
+      __RELEASE_CHANNEL__ === 'custom' ? 'IceLune' : 'Desktop Plus',
+      `${__APP_NAME__}.lnk`
     ),
-    path.join(os.homedir(), 'Desktop', 'Desktop Plus.lnk'),
+    path.join(app.getPath('desktop'), `${__APP_NAME__}.lnk`),
   ]
 
   for (const shortcutPath of shortcutPaths) {

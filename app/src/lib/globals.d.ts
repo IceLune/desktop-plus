@@ -60,6 +60,7 @@ declare const __APP_NAME__: string
  * (https://www.electronjs.org/docs/latest/api/app#appgetname)
  */
 declare const __APP_VERSION__: string
+declare const __UPSTREAM_VERSION__: string
 
 /**
  * The commit id of the repository HEAD at build time.
@@ -71,6 +72,7 @@ declare const __SHA__: string
 declare const __RELEASE_CHANNEL__:
   | 'production'
   | 'preview'
+  | 'custom'
   | 'beta'
   | 'test'
   | 'development'

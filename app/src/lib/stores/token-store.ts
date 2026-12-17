@@ -1,7 +1,9 @@
 import * as keytar from 'keytar'
 
 function serviceName(key: string) {
-  return __RELEASE_CHANNEL__ === 'preview' ? `${__APP_NAME__}: ${key}` : key
+  return __RELEASE_CHANNEL__ === 'preview' || __RELEASE_CHANNEL__ === 'custom'
+    ? `Desktop Plus Preview: ${key}`
+    : key
 }
 
 function setItem(key: string, login: string, value: string) {

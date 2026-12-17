@@ -58,13 +58,17 @@ export function tr(
   if (__DEV__ && !translated) {
     console.warn('[i18n] Missing translation', message)
   }
-  const template =
+  const localized =
     __DEV__ && process.env.DESKTOP_PSEUDO_LOCALE === '1'
       ? pseudoLocalize(message)
       : language === 'zh-CN' && translated
       ? translated
       : message
 
+  const template =
+    __RELEASE_CHANNEL__ === 'custom'
+      ? localized.replace(/Desktop Plus(?: Preview)?/g, __APP_NAME__)
+      : localized
   return values.length === 0
     ? template
     : template.replace(/\{(\d+)\??\}/g, (_, index) =>

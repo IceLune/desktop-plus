@@ -565,7 +565,12 @@ export class AppWindow {
 
   public async checkForUpdates(url: string) {
     try {
-      autoUpdater.setFeedURL({ url: await trySetUpdaterGuid(url) })
+      autoUpdater.setFeedURL({
+        url:
+          __RELEASE_CHANNEL__ === 'custom'
+            ? __UPDATES_URL__
+            : await trySetUpdaterGuid(url),
+      })
       autoUpdater.checkForUpdates()
     } catch (e) {
       return e

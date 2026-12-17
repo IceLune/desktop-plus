@@ -24,6 +24,10 @@ describe('Standalone preview', () => {
     assert.equal(getProductName(), 'Desktop Plus Preview')
     setAutoInstallUpdates(true)
     assert.equal(getAutoInstallUpdates(), false)
+    process.env.RELEASE_CHANNEL = 'custom'
+    Object.assign(globalThis, { __RELEASE_CHANNEL__: 'custom' })
+    assert.equal(getProductName(), 'Desktop Plus Custom')
+    assert.equal(getAutoInstallUpdates(), true)
     Object.assign(globalThis, { __RELEASE_CHANNEL__: 'production' })
     assert.equal(getAutoInstallUpdates(), true)
   })
@@ -52,9 +56,15 @@ describe('Standalone preview', () => {
     await TokenStore.setItem('test', 'local', 'dummy')
     await TokenStore.getItem('test', 'local')
     await TokenStore.deleteItem('test', 'local')
+    Object.assign(globalThis, {
+      __RELEASE_CHANNEL__: 'custom',
+      __APP_NAME__: 'Desktop Plus Custom',
+    })
+    await TokenStore.getItem('test', 'local')
     Object.assign(globalThis, { __RELEASE_CHANNEL__: 'production' })
     await TokenStore.getItem('test', 'local')
     assert.deepEqual(services, [
+      'Desktop Plus Preview: test',
       'Desktop Plus Preview: test',
       'Desktop Plus Preview: test',
       'Desktop Plus Preview: test',

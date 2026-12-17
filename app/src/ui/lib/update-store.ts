@@ -224,6 +224,9 @@ class UpdateStore {
   }
 
   private async getUpdatesUrl(skipGuidCheck: boolean) {
+    if (__RELEASE_CHANNEL__ === 'custom') {
+      return __UPDATES_URL__
+    }
     let url = null
 
     try {
@@ -271,6 +274,9 @@ class UpdateStore {
   }
 
   private async updatePriorityUpdateStatus() {
+    if (__RELEASE_CHANNEL__ === 'custom') {
+      return
+    }
     try {
       const response = await fetch(await this.getUpdatesUrl(false), {
         method: 'HEAD',

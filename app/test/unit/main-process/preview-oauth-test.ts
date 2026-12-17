@@ -54,6 +54,19 @@ describe('Windows preview browser sign-in', () => {
     assert.equal(client.setAsDefaultProtocolClient.mock.callCount(), 1)
   })
 
+  it('allows Custom to take over a preview callback or update its own path', () => {
+    Object.assign(globalThis, { __RELEASE_CHANNEL__: 'custom' })
+    for (const name of ['Preview', 'Custom']) {
+      const command = `"C:\\Old\\DesktopPlus${name}.exe" --protocol-launcher "%1"`
+      assert.equal(
+        preparePreviewOAuth(fakeClient(), (_, key) =>
+          key.endsWith('\\command') ? [value('', command)] : []
+        ),
+        true
+      )
+    }
+  })
+
   it('rebinds a moved portable preview', () => {
     const client = fakeClient()
     const command =

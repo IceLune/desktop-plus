@@ -1,3 +1,4 @@
+import './custom-profile'
 import '../lib/logging/main/install'
 
 import { applyLanguage, parseLanguage, tr } from '../lib/i18n'
@@ -80,7 +81,7 @@ import {
 
 // Migrate the config directory from a previous app name (if needed) before
 // anything touches the userData directory.
-if (__RELEASE_CHANNEL__ === 'preview') {
+if (__RELEASE_CHANNEL__ === 'preview' || __RELEASE_CHANNEL__ === 'custom') {
   // Keep onboarding and automatic Git LFS setup away from the user's Git config.
   process.env.GIT_CONFIG_GLOBAL = Path.join(
     app.getPath('userData'),
@@ -164,7 +165,9 @@ if (__DARWIN__) {
 
 // On Windows, in order to get notifications properly working for dev builds,
 // we'll want to set the right App User Model ID from production builds.
-if (__WIN32__ && __RELEASE_CHANNEL__ === 'preview') {
+if (__WIN32__ && __RELEASE_CHANNEL__ === 'custom') {
+  app.setAppUserModelId('com.squirrel.DesktopPlusCustom.DesktopPlusCustom')
+} else if (__WIN32__ && __RELEASE_CHANNEL__ === 'preview') {
   app.setAppUserModelId('org.desktop-plus.DesktopPlusPreview')
 } else if (__WIN32__ && __DEV__) {
   app.setAppUserModelId('com.squirrel.DesktopPlus.DesktopPlus')
@@ -535,8 +538,8 @@ app.on('ready', () => {
 
   readyTime = now() - launchTime
 
-  // The preview only registers its development callback on browser sign-in.
-  if (__RELEASE_CHANNEL__ !== 'preview') {
+  // Isolated builds register only the development callback on sign-in.
+  if (__RELEASE_CHANNEL__ !== 'preview' && __RELEASE_CHANNEL__ !== 'custom') {
     possibleProtocols.forEach(protocol => setAsDefaultProtocolClient(protocol))
   }
 
@@ -866,7 +869,11 @@ app.on('ready', () => {
     getAppWindowFromWebContents(event.sender)?.setWindowZoomFactor(zoomFactor)
   )
 
-  if (__WIN32__ && __RELEASE_CHANNEL__ !== 'preview') {
+  if (
+    __WIN32__ &&
+    __RELEASE_CHANNEL__ !== 'preview' &&
+    __RELEASE_CHANNEL__ !== 'custom'
+  ) {
     ipcMain.on('install-windows-cli', installWindowsCLI)
     ipcMain.on('uninstall-windows-cli', uninstallWindowsCLI)
   }

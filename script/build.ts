@@ -40,6 +40,7 @@ import {
   getBundleID,
   getCompanyName,
   getProductName,
+  getVersion,
 } from '../app/package-info'
 
 import { isGitHubActions } from './build-platforms'
@@ -78,6 +79,13 @@ import { getNpmCommand } from './npm'
 const isDesktopPlus = true
 const isPublishableBuild = isPublishable()
 const isDevelopmentBuild = getChannel() === 'development'
+const isCustom = getChannel() === 'custom'
+if (
+  isCustom &&
+  (process.platform !== 'win32' || getDistArchitecture() !== 'x64')
+) {
+  throw new Error('Desktop Plus Custom currently targets Windows x64 only')
+}
 const useAdHocSigning = isDesktopPlus || isDevelopmentBuild
 const shouldSkipPackaging = process.env.DESKTOP_SKIP_PACKAGE === '1'
 const isOfflineBuild = process.env.OFFLINE === '1'
@@ -210,7 +218,7 @@ async function packageApp() {
   const iconPath = getIconDirectory()
   const assetsCarPath = join(iconPath, 'Assets.car')
   assert(
-    existsSync(assetsCarPath),
+    isCustom || existsSync(assetsCarPath),
     `Unable to find Assets.car at ${assetsCarPath}`
   )
 
@@ -221,7 +229,7 @@ async function packageApp() {
     asar: false, // TODO: Probably wanna enable this down the road.
     out: getDistRoot(),
     icon: getIcon(),
-    extraResource: [assetsCarPath],
+    extraResource: isCustom ? [] : [assetsCarPath],
     dir: outRoot,
     overwrite: true,
     tmpdir: false,
@@ -233,7 +241,7 @@ async function packageApp() {
     download: { unsafelyDisableChecksums: isOfflineBuild },
     // Optionally reuse a locally verified Electron archive for standalone previews.
     electronZipDir:
-      getChannel() === 'preview'
+      isCustom || getChannel() === 'preview'
         ? process.env.DESKTOP_ELECTRON_ZIP_DIR
         : undefined,
     ignore: [
@@ -279,9 +287,12 @@ async function packageApp() {
     // Windows
     win32metadata: {
       CompanyName: getCompanyName(),
-      FileDescription: getChannel() === 'preview' ? getProductName() : '',
+      FileDescription:
+        isCustom || getChannel() === 'preview' ? getProductName() : '',
       OriginalFilename:
-        getChannel() === 'preview' ? `${getExecutableName()}.exe` : '',
+        isCustom || getChannel() === 'preview'
+          ? `${getExecutableName()}.exe`
+          : '',
       ProductName: getProductName(),
       InternalName: getProductName(),
     },
@@ -341,6 +352,9 @@ function copyStaticResources() {
     force: false,
     verbatimSymlinks: true,
   })
+  if (isCustom) {
+    cpSync(join(getIconDirectory(), 'logo.png'), join(destination, 'logo.png'))
+  }
 }
 
 function moveAnalysisFiles() {
@@ -377,6 +391,13 @@ function copyDependencies() {
   // The product name changes depending on whether it's a prod build or dev
   // build, so that we can have them running side by side.
   pkg.productName = getProductName()
+  if (isCustom) {
+    Object.assign(pkg, {
+      version: getVersion(),
+      companyName: getCompanyName(),
+      bundleID: getBundleID(),
+    })
+  }
   pkg.dependencies = filterExternals(pkg.dependencies)
   pkg.devDependencies =
     isDevelopmentBuild && pkg.devDependencies

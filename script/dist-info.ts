@@ -2,6 +2,7 @@ import * as Path from 'path'
 import * as Fs from 'fs'
 
 import { getProductName, getVersion } from '../app/package-info'
+import custom from '../app/custom.json'
 import { getSemverCompatibleVersion } from '../app/package-info'
 import { join } from 'path'
 
@@ -12,6 +13,9 @@ const projectRoot = Path.join(__dirname, '..')
 
 export function getDistRoot() {
   const dist = Path.join(projectRoot, 'dist')
+  if (getChannel() === 'custom') {
+    return Path.join(dist, 'custom')
+  }
   return getChannel() === 'preview' ? Path.join(dist, 'preview') : dist
 }
 
@@ -106,6 +110,9 @@ export function getWindowsReleaseNugetPackageName(arch: string, kind: string) {
 }
 
 export function getWindowsIdentifierName() {
+  if (getChannel() === 'custom') {
+    return custom.id
+  }
   return getChannel() === 'preview' ? 'DesktopPlusPreview' : 'DesktopPlus'
 }
 
@@ -157,6 +164,9 @@ export function getUpdatesURL() {
   if (process.platform !== 'win32') {
     return ''
   }
+  if (getChannel() === 'custom') {
+    return `https://github.com/${custom.repository}/releases/latest/download/`
+  }
   return `https://updates.desktop-plus.org/win/${getDistArchitecture()}/`
 }
 
@@ -170,6 +180,9 @@ export function shouldMakeDelta() {
  * Path to the directory containing all icon assets for the current release channel.
  */
 export function getIconDirectory() {
+  if (getChannel() === 'custom') {
+    return join(projectRoot, 'app', 'static', 'logos', 'custom')
+  }
   const devOrProd = getChannel() === 'development' ? 'dev' : 'prod'
   return join(projectRoot, 'app', 'static', 'logos', devOrProd)
 }

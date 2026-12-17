@@ -555,7 +555,10 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
       return
     }
 
-    if (__WIN32__ && __RELEASE_CHANNEL__ === 'preview') {
+    if (
+      __WIN32__ &&
+      (__RELEASE_CHANNEL__ === 'preview' || __RELEASE_CHANNEL__ === 'custom')
+    ) {
       const ready = await preparePreviewOAuth().catch(() => false)
       if (this.state !== loadingState) {
         return

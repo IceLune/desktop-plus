@@ -37,6 +37,8 @@
     "compile:prod": "cross-env NODE_ENV=production TS_NODE_PROJECT=script/tsconfig.json NODE_OPTIONS='--max_old_space_size=8192' webpack --config app/webpack.production.ts",
     "build:dev": "npm run compile:dev && cross-env NODE_ENV=development ts-node -P script/tsconfig.json script/build.ts",
     "build:preview": "cross-env RELEASE_CHANNEL=preview npm run build:prod",
+    "build:custom": "cross-env RELEASE_CHANNEL=custom npm run build:prod",
+    "package:custom": "cross-env RELEASE_CHANNEL=custom NODE_ENV=production npm run package",
     "build:prod": "npm run compile:prod && cross-env NODE_ENV=production ts-node -P script/tsconfig.json script/build.ts",
     "package": "ts-node -P script/tsconfig.json script/package.ts",
     "generate-octicons": "ts-node -P script/tsconfig.json script/generate-octicons.ts",

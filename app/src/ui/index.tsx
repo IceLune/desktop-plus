@@ -108,6 +108,9 @@ process.env['LOCAL_GIT_DIRECTORY'] = Path.resolve(__dirname, 'git')
 delete process.env.GIT_EXEC_PATH
 
 const startTime = performance.now()
+if (__RELEASE_CHANNEL__ === 'custom') {
+  document.title = __APP_NAME__
+}
 
 if (!process.env.TEST_ENV) {
   /* This is the magic trigger for webpack to go compile

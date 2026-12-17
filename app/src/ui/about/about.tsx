@@ -304,7 +304,7 @@ export class About extends React.Component<IAboutProps> {
         {this.renderUpdateErrors()}
         <DialogContent>
           <Row className="logo">
-            <img src={DesktopLogo} alt="Desktop Plus" width="64" height="64" />
+            <img src={DesktopLogo} alt={__APP_NAME__} width="64" height="64" />
           </Row>
           <h1 id={titleId}>
             {tr('About ')}
@@ -313,6 +313,12 @@ export class About extends React.Component<IAboutProps> {
           <p className="no-padding">
             <span className="selectable-text">
               {versionText} ({this.props.applicationArchitecture})
+              {__RELEASE_CHANNEL__ === 'custom' && (
+                <span>
+                  {' '}
+                  · {tr('Upstream version {0}', __UPSTREAM_VERSION__)}
+                </span>
+              )}
             </span>{' '}
             ({releaseNotesLink})
           </p>

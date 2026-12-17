@@ -37,7 +37,9 @@ export class Start extends React.Component<IStartProps, {}> {
         <div className="start-content">
           <h1 className="welcome-title">
             {tr('Welcome to ')}
-            <span>Desktop Plus</span>
+            <span>
+              {__RELEASE_CHANNEL__ === 'custom' ? __APP_NAME__ : 'Desktop Plus'}
+            </span>
           </h1>
           {this.props.loadingBrowserAuth ? (
             <p id="start-description">{tr(BrowserRedirectMessage)}</p>

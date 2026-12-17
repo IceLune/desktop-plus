@@ -13,7 +13,11 @@ export function preparePreviewOAuth(
   app: ProtocolClient,
   readValues = enumerateValues
 ): boolean {
-  if (!__WIN32__ || __RELEASE_CHANNEL__ !== 'preview' || !__DEV_SECRETS__) {
+  if (
+    !__WIN32__ ||
+    (__RELEASE_CHANNEL__ !== 'preview' && __RELEASE_CHANNEL__ !== 'custom') ||
+    !__DEV_SECRETS__
+  ) {
     return false
   }
 
@@ -41,7 +45,7 @@ export function preparePreviewOAuth(
   if (command) {
     if (
       typeof command.data !== 'string' ||
-      !/^"[^"]+\\DesktopPlusPreview\.exe" --protocol-launcher "%1"$/i.test(
+      !/^"[^"]+\\DesktopPlus(?:Preview|Custom)\.exe" --protocol-launcher "%1"$/i.test(
         command.data
       )
     ) {

@@ -6,7 +6,9 @@ export const UpstreamReleaseNotesUri =
     : 'https://desktop.github.com/release-notes/'
 
 export const DesktopPlusReleaseNotesUri =
-  'https://github.com/desktop-plus/desktop-plus/releases/'
+  __RELEASE_CHANNEL__ === 'custom'
+    ? 'https://github.com/IceLune/desktop-plus/releases/'
+    : 'https://github.com/desktop-plus/desktop-plus/releases/'
 
 /**
  * Desktop Plus doesn't parse its release notes, so the update banner links to
