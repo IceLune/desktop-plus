@@ -143,23 +143,26 @@ export class UnreachableCommitsDialog extends React.Component<
 
   private renderUnreachableCommitsMessage = () => {
     const count = this.getShasToDisplay().length
-    const commitsPluralized = count > 1 ? tr('commits') : tr('commit')
-    const pronounPluralized = count > 1 ? `they're` : `it's`
+    const unreachable =
+      this.state.selectedTab === UnreachableCommitsTab.Unreachable
+    const message = unreachable
+      ? count > 1
+        ? tr(
+            "You will not see changes from the following commits because they're not in the ancestry path of the most recent commit in your selection."
+          )
+        : tr(
+            "You will not see changes from the following commit because it's not in the ancestry path of the most recent commit in your selection."
+          )
+      : count > 1
+      ? tr(
+          "You will see changes from the following commits because they're in the ancestry path of the most recent commit in your selection."
+        )
+      : tr(
+          "You will see changes from the following commit because it's in the ancestry path of the most recent commit in your selection."
+        )
     return (
       <div className="message">
-        {tr('You will')}{' '}
-        {this.state.selectedTab === UnreachableCommitsTab.Unreachable
-          ? tr('not')
-          : ''}{' '}
-        {tr('see changes from the following ')}
-        {commitsPluralized}
-        {tr(' because')} {pronounPluralized}{' '}
-        {this.state.selectedTab === UnreachableCommitsTab.Unreachable
-          ? tr('not')
-          : ''}{' '}
-        {tr(
-          'in the ancestry path of the most recent commit in your selection.'
-        )}{' '}
+        {message}{' '}
         <LinkButton uri="https://github.com/desktop/desktop/blob/development/docs/learn-more/unreachable-commits.md">
           {tr('Learn more about unreachable commits.')}
         </LinkButton>

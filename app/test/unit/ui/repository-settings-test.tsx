@@ -12,6 +12,12 @@ import {
 import { createAssistedCommitRunHarness } from '../../helpers/assisted-commit-run'
 import { rawGit, seed } from '../../helpers/assisted-commit'
 import { isolateGitConfig } from '../../helpers/git-config'
+import { applyLanguage } from '../../../src/lib/i18n'
+import {
+  GitConfig,
+  GitConfigLocation,
+} from '../../../src/ui/repository-settings/git-config'
+import { UpdateBranchStrategy } from '../../../src/lib/update-branch-strategy'
 import { fireEvent, render, screen } from '../../helpers/ui/render'
 
 async function setup(t: TestContext) {
@@ -98,6 +104,39 @@ async function setup(t: TestContext) {
   }
   return { ...h, repository, refresh, update, dismissed, save }
 }
+
+it('keeps Git identity cards in English with a Chinese interface', t => {
+  applyLanguage('zh-CN', 'en')
+  t.after(() => applyLanguage('system', 'en'))
+  const origin = { scope: 'global', origin: 'file:/home/user/.gitconfig' }
+  const { container } = render(
+    <GitConfig
+      account={null}
+      gitConfigLocation={GitConfigLocation.Global}
+      updateBranchStrategy={UpdateBranchStrategy.Merge}
+      repositoryPath="/repo"
+      name="Test"
+      email="test@example.invalid"
+      globalName="Test"
+      globalEmail="test@example.invalid"
+      isLoadingGitConfig={false}
+      nameOrigin={{ ...origin, value: 'Test' }}
+      emailOrigin={{ ...origin, value: 'test@example.invalid' }}
+      onNameChanged={() => {}}
+      onEmailChanged={() => {}}
+      onGitConfigLocationChanged={() => {}}
+      onUpdateBranchStrategyChanged={() => {}}
+    />
+  )
+  const cards = container.querySelectorAll('.config-origin-card')
+  assert.equal(cards.length, 2)
+  for (const card of Array.from(cards)) {
+    const details = card.querySelectorAll('.config-origin-detail')
+    assert.equal(details[0].textContent, 'Scope: global')
+    assert.match(details[1].textContent ?? '', /^File: /)
+    assert.ok(details[1].querySelector('a'))
+  }
+})
 
 describe('repository settings Git identity refresh', () => {
   for (const [action, delay] of [

@@ -147,7 +147,7 @@ export class PushToRemoteDialog extends React.Component<
     const { selectedItem, setUpstream } = this.state
     const target =
       selectedItem === null ? (
-        'the pushed branch'
+        tr('the pushed branch')
       ) : (
         <Ref>
           {selectedItem.remote.name}/{branch.name}

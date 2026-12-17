@@ -1,4 +1,5 @@
 import * as common from './webpack.common'
+import { getUILiterals } from '../script/i18n-literals'
 
 import * as webpack from 'webpack'
 import merge from 'webpack-merge'
@@ -65,7 +66,12 @@ const rendererConfig = merge({}, common.renderer, config, {
   infrastructureLogging: {
     level: 'error',
   },
-  plugins: [new webpack.HotModuleReplacementPlugin()],
+  plugins: [
+    new webpack.HotModuleReplacementPlugin(),
+    new webpack.DefinePlugin({
+      __I18N_UI_LITERALS__: JSON.stringify(getUILiterals()),
+    }),
+  ],
 })
 
 const crashConfig = merge({}, common.crash, config, {

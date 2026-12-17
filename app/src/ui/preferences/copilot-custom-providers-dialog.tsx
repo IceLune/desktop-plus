@@ -110,7 +110,7 @@ export class CopilotCustomProvidersDialog extends React.Component<ICopilotCustom
   private formatProviderType(provider: IBYOKProvider): string {
     switch (provider.type) {
       case 'openai':
-        return 'OpenAI-compatible'
+        return tr('OpenAI-compatible')
       case 'azure':
         return 'Azure'
       case 'anthropic':

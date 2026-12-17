@@ -1,4 +1,5 @@
 import { GitHubRepository } from '../../models/github-repository'
+import { tr } from '../i18n'
 import { isElement } from './is-element'
 import { issueUrl } from './issue-link-filter'
 import { IssueReference } from './issue-mention-filter'
@@ -183,9 +184,10 @@ export class CloseKeywordFilter implements INodeFilter {
     const tooltipSpan = document.createElement('span')
     tooltipSpan.textContent = closesText
     tooltipSpan.classList.add('issue-keyword')
-    tooltipSpan.ariaLabel = `This ${
-      this.markdownContext === 'Commit' ? 'commit' : 'pull request'
-    } closes ${issueNumber}.`
+    tooltipSpan.ariaLabel =
+      this.markdownContext === 'Commit'
+        ? tr('This commit closes {0}.', issueNumber)
+        : tr('This pull request closes {0}.', issueNumber)
     return tooltipSpan
   }
 }

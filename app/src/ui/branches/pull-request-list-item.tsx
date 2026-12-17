@@ -85,7 +85,12 @@ export class PullRequestListItem extends React.Component<
     const dateText = getPreferAbsoluteDates()
       ? formatDate(this.props.created)
       : formatRelative(this.props.created.getTime() - Date.now())
-    const subtitle = `#${this.props.number} opened ${dateText} by ${this.props.author}`
+    const subtitle = tr(
+      '#{0} opened {1} by {2}',
+      this.props.number,
+      dateText,
+      this.props.author
+    )
 
     return this.props.draft ? tr('{0} • Draft', subtitle) : subtitle
   }

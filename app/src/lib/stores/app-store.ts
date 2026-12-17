@@ -8647,7 +8647,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
         tr("The branch '{0}' has not been published yet.", branch.name)
       )
     }
-    this.overrideProgressTitle = `Fetching ${branch.name}`
+    this.overrideProgressTitle = tr('Fetching {0}', branch.name)
     await this._fetch(repository, FetchType.UserInitiatedTask)
     const stillDifferingBranches = await getBranchesDifferingFromUpstream(
       repository

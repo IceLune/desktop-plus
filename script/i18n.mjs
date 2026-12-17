@@ -87,8 +87,24 @@ const protocol = new Map([
     'lib/hooks/hooks-proxy.ts',
     ['hook {} aborted', 'Failed to buffer stdin for {} hook: {}'],
   ],
-  ['lib/helpers/repo-rules.ts', ['must']],
+  // The English prompt for Copilot is separate from the translated rule.
+  [
+    'lib/helpers/repo-rules.ts',
+    ['must', 'not', 'start with', 'end with', 'contain'],
+  ],
   ['lib/stores/app-store.ts', ['cherry-picked commit']],
+  [
+    'ui/repository-settings/git-config.tsx',
+    ['Scope:', 'File:', 'global, via [includeIf]'],
+  ],
+  ['ui/branches/push-branch-commits.tsx', ['{} {}s']],
+  ['ui/history/commit-graph-sidebar.tsx', ['origin ({})', 'upstream ({})']],
+  ['ui/lib/copilot-model-picker.tsx', ['({}x)']],
+  [
+    'ui/lib/git-config-user-form.tsx',
+    ['(GitHub.com)', '(Bitbucket)', '(GitLab)', '(Gitea)'],
+  ],
+  ['ui/octicons/icon-preview-dialog.tsx', ['{}x{}']],
   ['ui/lib/timing.ts', ['[Timing] {} took {}s']],
   ['ui/lib/uncaught-exception.ts', ['Error: {}: {}']],
 ])
@@ -207,6 +223,109 @@ function inspect(file) {
     return false
   }
 
+  // Follow local aliases and return expressions only from actual UI sinks.
+  // Do not inspect conditions, function arguments or translated substitutions.
+  const displayed = new Set()
+  const writes = new Map()
+  function trace(expr) {
+    if (!expr || displayed.has(expr)) return
+    displayed.add(expr)
+    if (ts.isConditionalExpression(expr)) {
+      trace(expr.whenTrue)
+      trace(expr.whenFalse)
+    } else if (ts.isBinaryExpression(expr)) {
+      if (expr.operatorToken.kind === ts.SyntaxKind.PlusToken) trace(expr.left)
+      if (
+        [
+          ts.SyntaxKind.PlusToken,
+          ts.SyntaxKind.QuestionQuestionToken,
+          ts.SyntaxKind.BarBarToken,
+          ts.SyntaxKind.AmpersandAmpersandToken,
+        ].includes(expr.operatorToken.kind)
+      )
+        trace(expr.right)
+    } else if (
+      ts.isParenthesizedExpression(expr) ||
+      ts.isAsExpression(expr) ||
+      ts.isNonNullExpression(expr)
+    ) {
+      trace(expr.expression)
+    } else if (ts.isTemplateExpression(expr)) {
+      for (const span of expr.templateSpans) trace(span.expression)
+    } else if (ts.isIdentifier(expr)) {
+      const symbol = checker.getSymbolAtLocation(expr)
+      const decl = symbol?.valueDeclaration
+      if (decl?.getSourceFile() === src && ts.isVariableDeclaration(decl)) {
+        trace(decl.initializer)
+        for (const write of writes.get(symbol) ?? []) trace(write)
+      }
+    } else if (ts.isCallExpression(expr)) {
+      const callee = expr.expression
+      if (ts.isIdentifier(callee) && callee.text === 'tr') return
+      const decl = checker.getSymbolAtLocation(
+        ts.isPropertyAccessExpression(callee) ? callee.name : callee
+      )?.valueDeclaration
+      if (decl?.getSourceFile() !== src) return
+      const fn =
+        ts.isVariableDeclaration(decl) || ts.isPropertyDeclaration(decl)
+          ? decl.initializer
+          : decl
+      if (!fn || !ts.isFunctionLike(fn) || !fn.body) return
+      if (!ts.isBlock(fn.body)) return trace(fn.body)
+      function returns(node) {
+        if (ts.isFunctionLike(node)) return
+        if (ts.isReturnStatement(node)) trace(node.expression)
+        else ts.forEachChild(node, returns)
+      }
+      returns(fn.body)
+    }
+  }
+  const sinks = []
+  function collect(node) {
+    if (
+      file.startsWith(root + '/ui/') &&
+      (ts.isPropertyAssignment(node) || ts.isVariableDeclaration(node)) &&
+      node.initializer &&
+      labelField.test(node.name.getText(src)) &&
+      (ts.isCallExpression(node.initializer) ||
+        ts.isIdentifier(node.initializer))
+    ) {
+      sinks.push(node.initializer)
+    }
+    if (
+      ts.isJsxExpression(node) &&
+      node.expression &&
+      isDisplayed(node.expression)
+    ) {
+      sinks.push(node.expression)
+    }
+    if (
+      ts.isBinaryExpression(node) &&
+      [
+        ts.SyntaxKind.EqualsToken,
+        ts.SyntaxKind.PlusEqualsToken,
+        ts.SyntaxKind.QuestionQuestionEqualsToken,
+        ts.SyntaxKind.BarBarEqualsToken,
+      ].includes(node.operatorToken.kind)
+    ) {
+      const field = ts.isPropertyAccessExpression(node.left)
+        ? node.left.name
+        : node.left
+      if (ts.isIdentifier(field) && labelField.test(field.text))
+        sinks.push(node.right)
+      if (ts.isIdentifier(node.left)) {
+        const symbol = checker.getSymbolAtLocation(node.left)
+        if (symbol) {
+          if (!writes.has(symbol)) writes.set(symbol, [])
+          writes.get(symbol).push(node.right)
+        }
+      }
+    }
+    ts.forEachChild(node, collect)
+  }
+  collect(src)
+  for (const sink of sinks) trace(sink)
+
   function visit(node) {
     if (
       ts.isCallExpression(node) &&
@@ -220,7 +339,7 @@ function inspect(file) {
       (ts.isStringLiteralLike(node) ||
         ts.isJsxText(node) ||
         ts.isTemplateExpression(node)) &&
-      isDisplayed(node)
+      (displayed.has(node) || isDisplayed(node))
     ) {
       const text = (
         ts.isTemplateExpression(node)

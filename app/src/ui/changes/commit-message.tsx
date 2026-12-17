@@ -1635,7 +1635,9 @@ export class CommitMessage extends React.Component<
       isGeneratingCommitMessage === true && canCancelGenerateCommitMessage
 
     if (!isGeneratingCommitMessage && noChangesAvailable) {
-      ariaLabel += '. Files must be selected to generate a commit message.'
+      ariaLabel = tr(
+        'Generate commit message with Copilot. Files must be selected to generate a commit message.'
+      )
     } else if (showCancelGenerateCommitMessage) {
       ariaLabel = tr('Cancel generating commit details')
     } else if (isGeneratingCommitMessage) {

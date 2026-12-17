@@ -579,18 +579,18 @@ export class NoChanges extends React.Component<
     }
 
     const isGitHub = this.props.repository.gitHubRepository !== null
-    const toRemoteName =
-      'to ' + this.getRemoteName(this.props.repository.gitHubRepository)
-
     const description = (
       <>
         {tr('The current branch (')}
         <Ref>{tip.branch.name}</Ref>
-        {tr(") hasn't been published to the remote yet. By publishing it ")}
-        {isGitHub ? toRemoteName : ''}
-        {tr(' you can share it, ')}
-        {isGitHub ? tr('open a pull request, ') : ''}
-        {tr('and collaborate with others.')}
+        {isGitHub
+          ? tr(
+              ") hasn't been published to the remote yet. By publishing it to {0} you can share it, open a pull request, and collaborate with others.",
+              this.getRemoteName(this.props.repository.gitHubRepository)
+            )
+          : tr(
+              ") hasn't been published to the remote yet. By publishing it you can share it, and collaborate with others."
+            )}
       </>
     )
 

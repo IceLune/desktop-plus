@@ -422,7 +422,7 @@ export class CommitMessageAvatar extends React.Component<
     if (warningType === 'misattribution') {
       const accountType = this.getAccountType(this.props.repositoryAccount)
       const userName = this.props.user?.name
-        ? ` for ${this.props.user.name}`
+        ? tr(' for {0}', this.props.user.name)
         : ''
 
       return (

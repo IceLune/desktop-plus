@@ -12,6 +12,7 @@ import { ipcRenderer } from 'electron'
 import { act } from 'react-dom/test-utils'
 
 import { Account } from '../../../src/models/account'
+import { applyLanguage } from '../../../src/lib/i18n'
 import { setupEmptyRepository } from '../../helpers/repositories'
 import { git } from '../../../src/lib/git'
 import { CommitMode } from '../../../src/models/commit-mode'
@@ -1253,6 +1254,27 @@ describe('CommitMessage', () => {
       assert.deepStrictEqual(requests[0].files, [])
       assert.strictEqual(requests[0].allowEmptyCommit, true)
     })
+
+    for (const [language, text] of [
+      ['zh-CN', '使用 Copilot 生成提交说明。请先选择要提交的文件。'],
+      [
+        'en',
+        'Generate commit message with Copilot. Files must be selected to generate a commit message.',
+      ],
+    ] as const) {
+      it(`explains why Copilot is disabled with no files selected in ${language}`, t => {
+        applyLanguage(language, 'en')
+        t.after(() => applyLanguage('system', 'en'))
+        renderWithCommitModes({
+          onCreateCopilotAssistedCommits: undefined,
+          filesSelected: [],
+          anyFilesSelected: false,
+          filesToBeCommittedCount: 0,
+        })
+        const button = screen.getByRole('button', { name: text })
+        assert.strictEqual(button.getAttribute('aria-disabled'), 'true')
+      })
+    }
 
     it('keeps ordinary manual commit-message generation available without assisted execution', () => {
       const generated = new Array<{

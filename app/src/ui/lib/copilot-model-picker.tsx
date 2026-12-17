@@ -214,7 +214,7 @@ const getCopilotModelTitle = (item: ICopilotModelListItem) => {
     ? ''
     : getPremiumRequestsBillingLabel(item.billing)
   return item.isDefault
-    ? `${item.name} (default)`
+    ? tr('{0} (default)', item.name)
     : `${item.name}${billingLabel}`
 }
 

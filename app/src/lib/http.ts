@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import * as appProxy from '../ui/lib/app-proxy'
 import { URL } from 'url'
 
@@ -44,7 +45,12 @@ export class APIError extends Error {
         message = `${message} (${additionalMessages})`
       }
     } else {
-      message = `API error ${response.url}: ${response.statusText} (${response.status})`
+      message = tr(
+        'API error {0}: {1} ({2})',
+        response.url,
+        response.statusText,
+        response.status
+      )
     }
 
     super(message)

@@ -10,7 +10,7 @@ import { assertNever } from '../../lib/fatal-error'
 import {
   IConfigValueOrigin,
   getOriginFilePath,
-  formatConfigScope,
+  isConditionalInclude,
   formatConfigPath,
 } from '../../lib/git/config'
 import { showItemInFolder } from '../main-process-proxy'
@@ -201,17 +201,18 @@ export class GitConfig extends React.Component<IGitConfigProps> {
     onReveal: () => void
   ) {
     const repoPath = this.props.repositoryPath
+    // Keep the Git source details in English alongside the raw config keys.
+    const scope = isConditionalInclude(origin)
+      ? 'global, via [includeIf]'
+      : origin.scope
     return (
       <div className="config-origin-card">
         <div className="config-origin-key">
           {key} = {origin.value}
         </div>
+        <div className="config-origin-detail">Scope: {scope}</div>
         <div className="config-origin-detail">
-          {tr('Scope: ')}
-          {formatConfigScope(origin)}
-        </div>
-        <div className="config-origin-detail">
-          {tr('File:')}{' '}
+          File:{' '}
           <LinkButton onClick={onReveal}>
             {formatConfigPath(origin, repoPath)}
           </LinkButton>
