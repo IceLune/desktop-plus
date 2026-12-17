@@ -20,8 +20,14 @@ function Assert-CustomInstall([bool]$shortcut) {
     Write-Host "App: $(Test-Path $application), uninstaller: $(Test-Path $uninstall), menu: $(Test-Path $menu), desktop: $(Test-Path $desktop)"
     throw "Incorrect app or shortcuts in $root (desktop expected: $shortcut)"
   }
-  $link = (New-Object -ComObject WScript.Shell).CreateShortcut($menu)
-  if ($link.TargetPath -ne $application) { throw "Unexpected target $($link.TargetPath)" }
+  # WScript.Shell converts the target through the local ANSI code page.
+  $shell = New-Object -ComObject Shell.Application
+  foreach ($file in @($menu, $desktop)) {
+    if (!(Test-Path $file)) { continue }
+    $link = $shell.NameSpace((Split-Path $file)).ParseName((Split-Path $file -Leaf))
+    $target = $link.GetLink.Path
+    if ($target -ne $application) { throw "Unexpected target $target" }
+  }
   $pkg = Get-Content "$root/resources/app/package.json" -Raw | ConvertFrom-Json
   if ($pkg.version -ne (Get-Content app/custom.json -Raw | ConvertFrom-Json).version -or $pkg.productName -ne 'Desktop Plus Custom') {
     throw 'Unexpected installed version'
