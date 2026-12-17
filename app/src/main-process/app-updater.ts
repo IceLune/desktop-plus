@@ -1,5 +1,4 @@
 import { autoUpdater as squirrel } from 'electron'
-import { dirname } from 'path'
 
 function createCustomUpdater() {
   const {
@@ -9,7 +8,8 @@ function createCustomUpdater() {
     provider: 'generic',
     url: __UPDATES_URL__,
   })
-  updater.installDirectory = dirname(process.execPath)
+  // NSIS reads InstallLocation. Passing /D via spawn leaves a trailing
+  // quote on paths containing spaces in the assisted installer.
   updater.disableWebInstaller = true
   updater.disableDifferentialDownload = true
   updater.allowDowngrade = false

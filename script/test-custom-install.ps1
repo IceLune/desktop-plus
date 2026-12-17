@@ -43,6 +43,7 @@ try {
 } finally {
   Remove-Item -LiteralPath $legacy
 }
+Invoke-SetupTest $setup '/S --updated' 3
 Invoke-SetupTest $setup "/S --no-desktop-shortcut /D=$root"
 Assert-CustomInstall $false
 # Exercise the update path and registry fallback with the same payload.

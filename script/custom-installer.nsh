@@ -20,6 +20,15 @@
     SetErrorLevel 2
     Quit
   ${EndIf}
+  ${If} ${isUpdated}
+    ReadRegStr $0 HKCU "${INSTALL_REGISTRY_KEY}" "InstallLocation"
+    ${If} $0 == ""
+    ${OrIfNot} ${FileExists} "$0\${APP_EXECUTABLE_FILENAME}"
+      SetErrorLevel 3
+      Quit
+    ${EndIf}
+    StrCpy $INSTDIR $0
+  ${EndIf}
   StrCpy $desktopChoice ${BST_CHECKED}
 !macroend
 
