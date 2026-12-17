@@ -9,6 +9,7 @@ $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Desktop Plus Custo
 $application = Join-Path $root 'DesktopPlusCustom.exe'
 $uninstall = Join-Path $root 'Uninstall DesktopPlusCustom.exe'
 function Invoke-SetupTest([string]$file, [string]$arguments, [int]$expected = 0) {
+  Write-Host "Testing $file $arguments (expected exit $expected)"
   $process = Start-Process -FilePath $file -ArgumentList $arguments -WindowStyle Hidden -PassThru
   if (!$process.WaitForExit(180000) -or $process.ExitCode -ne $expected) {
     throw "Unexpected installer exit code $($process.ExitCode) for $arguments"
@@ -16,6 +17,7 @@ function Invoke-SetupTest([string]$file, [string]$arguments, [int]$expected = 0)
 }
 function Assert-CustomInstall([bool]$shortcut) {
   if (!(Test-Path $application) -or !(Test-Path $uninstall) -or !(Test-Path $menu) -or (Test-Path $desktop) -ne $shortcut) {
+    Write-Host "App: $(Test-Path $application), uninstaller: $(Test-Path $uninstall), menu: $(Test-Path $menu), desktop: $(Test-Path $desktop)"
     throw "Incorrect app or shortcuts in $root (desktop expected: $shortcut)"
   }
   $link = (New-Object -ComObject WScript.Shell).CreateShortcut($menu)
@@ -35,7 +37,7 @@ function Remove-TestInstall {
 # A legacy Squirrel registration must stop installation before any files change.
 $legacy = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DesktopPlusCustom'
 if (Test-Path $legacy) { throw 'Unexpected pre-existing installation' }
-New-Item $legacy | Out-Null
+New-Item -Path $legacy -Force | Out-Null
 try {
   Set-ItemProperty $legacy -Name InstallLocation -Value "$env:LOCALAPPDATA\DesktopPlusCustom"
   Invoke-SetupTest $setup "/S /D=$root" 2
