@@ -1,8 +1,8 @@
 {
   "name": "Desktop Plus Custom",
   "id": "DesktopPlusCustom",
-  "version": "1.0.5",
-  "releaseNotes": "- 新增 Copilot 本地智能筛选模式，减少大批量文件提交时的 AI 上下文占用。 - 支持切换原有的完整差异模式。 - 新增 Copilot 指令文件路径显示。",
-  "releaseNotesZh": "- 新增 Copilot 本地智能筛选模式，减少大批量文件提交时的 AI 上下文占用。 - 支持切换原有的完整差异模式。 - 新增 Copilot 指令文件路径显示。",
+  "version": "1.0.6",
+  "releaseNotes": "优化用户体验",
+  "releaseNotesZh": "优化用户体验",
   "repository": "IceLune/desktop-plus"
 }
