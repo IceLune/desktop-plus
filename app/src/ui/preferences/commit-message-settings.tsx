@@ -3,6 +3,7 @@ import { join } from 'path'
 import { tr } from '../../lib/i18n'
 import { pathExists } from '../../lib/path-exists'
 import { showItemInFolder } from '../main-process-proxy'
+import { CopyButton } from '../copy-button'
 import { LinkButton } from '../lib/link-button'
 import { Select } from '../lib/select'
 
@@ -46,7 +47,10 @@ function InstructionPath({
         )}
         {exists === false && <span>{tr('File not found')}</span>}
       </div>
-      <code className="selectable-text">{path}</code>
+      <div className="copilot-instruction-path">
+        <code className="selectable-text">{path}</code>
+        <CopyButton ariaLabel={tr('Copy File Path')} copyContent={path} />
+      </div>
     </div>
   )
 }

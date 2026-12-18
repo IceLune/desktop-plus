@@ -43,4 +43,8 @@ it('defaults to filtering, switches both ways and shows the instruction paths', 
   assert.ok(screen.getByText(join(repo, '.github', 'copilot-instructions.md')))
   assert.ok(await screen.findByText('File not found'))
   assert.ok(await screen.findByText('Show in folder'))
+  assert.strictEqual(
+    screen.getAllByRole('button', { name: 'Copy File Path' }).length,
+    2
+  )
 })

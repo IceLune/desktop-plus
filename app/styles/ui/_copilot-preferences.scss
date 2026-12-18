@@ -157,17 +157,41 @@
   }
 
   .copilot-commit-settings {
-    padding-bottom: var(--spacing-double);
-    border-bottom: 1px solid var(--box-border-color);
+    padding-top: var(--spacing-double);
+    border-top: 1px solid var(--box-border-color);
 
     .copilot-instruction-file {
       margin-top: var(--spacing);
       font-size: var(--font-size-sm);
+    }
+
+    .copilot-instruction-path {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      margin-top: var(--spacing-half);
+      background: var(--box-alt-background-color);
+      border-radius: var(--border-radius);
 
       code {
-        display: block;
-        overflow-wrap: anywhere;
+        padding: var(--spacing);
+        white-space: pre;
+        overflow-x: auto;
+        user-select: text;
+      }
+
+      .copy-button {
+        background: transparent;
+        border: none;
+        min-width: 30px;
+        height: 30px;
+        padding: 0;
         color: var(--text-secondary-color);
+
+        &:hover {
+          color: var(--text-color);
+          background: var(--box-selected-background-color);
+        }
       }
     }
   }

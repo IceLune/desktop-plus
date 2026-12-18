@@ -88,9 +88,9 @@ export class CopilotUserSettings extends React.Component<ICopilotUserSettingsPro
     return (
       <div className="copilot-tab-content">
         <div className="copilot-settings-scroll">
-          {this.props.commitMessageSettings}
           {this.renderUsage()}
           <div className="copilot-section">{content}</div>
+          {this.props.commitMessageSettings}
         </div>
       </div>
     )

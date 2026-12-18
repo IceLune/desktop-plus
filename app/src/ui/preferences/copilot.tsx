@@ -79,10 +79,10 @@ export class CopilotPreferences extends React.Component<ICopilotPreferencesProps
       <DialogContent className="copilot-tab">
         <div className="copilot-tab-content">
           <div className="copilot-settings-scroll">
-            {this.props.commitMessageSettings}
             <div className="copilot-access-state">
               {this.renderAccessState(accessState)}
             </div>
+            {this.props.commitMessageSettings}
           </div>
         </div>
       </DialogContent>
@@ -120,7 +120,6 @@ export class CopilotPreferences extends React.Component<ICopilotPreferencesProps
     return (
       <div className="copilot-tab-content">
         <div className="copilot-settings-scroll">
-          {this.props.commitMessageSettings}
           <div className="copilot-section copilot-account-snapshot-groups">
             {this.renderAccountSnapshotCardGroup('GitHub.com', dotComAccounts)}
             {this.renderAccountSnapshotCardGroup(
@@ -128,6 +127,7 @@ export class CopilotPreferences extends React.Component<ICopilotPreferencesProps
               enterpriseAccounts
             )}
           </div>
+          {this.props.commitMessageSettings}
         </div>
       </div>
     )

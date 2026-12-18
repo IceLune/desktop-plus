@@ -356,6 +356,26 @@ function getCostDetailsValue(container: HTMLElement, label: string): string {
 }
 
 describe('CopilotPreferences', () => {
+  const account = makeAccount()
+  const second = makeAccount({ id: 2, login: 'octo' })
+  for (const accounts of [[], [account], [account, second]]) {
+    it(`places commit settings below the original content with ${accounts.length} accounts`, () => {
+      const { container } = render(
+        <CopilotPreferences
+          {...defaults()}
+          accounts={accounts}
+          commitMessageSettings={<div>Commit settings</div>}
+        />
+      )
+      const panel = container.querySelector('.copilot-settings-scroll')
+      assert.ok(panel && panel.children.length > 1)
+      assert.strictEqual(
+        panel.lastElementChild,
+        screen.getByText('Commit settings')
+      )
+    })
+  }
+
   it('shows sign-in call to action when no account is available', () => {
     let called = 0
 
