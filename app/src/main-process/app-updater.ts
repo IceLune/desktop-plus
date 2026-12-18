@@ -31,7 +31,7 @@ export async function checkForUpdate(getSquirrelUrl: () => Promise<string>) {
       const result = await custom.checkForUpdates()
       await result?.downloadPromise
     } catch (error) {
-      log.warn('Custom update failed', customUpdateFailure(error))
+      log.warn(`Custom update failed: ${customUpdateFailure(error)}`)
     }
   } else {
     squirrel.setFeedURL({ url: await getSquirrelUrl() })

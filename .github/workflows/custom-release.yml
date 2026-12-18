@@ -40,6 +40,7 @@ jobs:
         with:
           node-version: ${{ steps.node.outputs.version }}
           arch: x64
+      - run: node --max-old-space-size=8192 node_modules/typescript/bin/tsc --noEmit
       - run: npm run i18n:check
       - run: npm run i18n:test
       - run: npm run test:signin
