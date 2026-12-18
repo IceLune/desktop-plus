@@ -31,6 +31,7 @@ jobs:
           if ($LASTEXITCODE -or $latest -notmatch '^custom-v(\d+\.\d+\.\d+)$' -or [version]$v -le [version]$Matches[1]) {
             throw 'The new version must be higher than Latest'
           }
+          "previous=$($Matches[1])" >> $env:GITHUB_ENV
           $tags = gh api "repos/$env:GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name'
           if ($LASTEXITCODE -or $tags -contains "custom-v$v") { throw 'Check existing releases and drafts' }
       - id: node
@@ -47,6 +48,8 @@ jobs:
       - run: npm run build:custom
       - run: npm run package:custom
       - run: ./script/verify-custom.ps1
+      - name: Check update discovery, download and checksum rejection
+        run: node script/test-custom-feed.cjs dist/nsis $env:previous
       - name: Test migration guard, custom path, updates and removal
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
