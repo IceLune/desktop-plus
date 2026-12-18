@@ -9,6 +9,7 @@
   "scripts": {
     "cli": "ts-node app/src/cli/main.ts",
     "i18n:upstream": "node script/check-upstream.mjs",
+    "upstream:sync": "node script/check-upstream.mjs --sync",
     "test:signin": "cross-env NODE_OPTIONS=--no-experimental-webstorage node script/test.mjs --test-concurrency=2 app/test/unit/oauth-authentication-test.ts app/test/unit/parse-app-url-test.ts app/test/unit/sign-in-store-test.ts app/test/unit/oauth-token-test.ts app/test/unit/ui/welcome-and-sign-in-wrappers-test.tsx",
     "i18n:scan": "node script/i18n.mjs",
     "i18n:check": "node script/i18n.mjs --check",
