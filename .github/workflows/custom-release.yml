@@ -27,7 +27,8 @@ jobs:
         run: |
           $v = (Get-Content app/custom.json -Raw | ConvertFrom-Json).version
           if ($v -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected a stable version' }
-          $latest = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq .tag_name
+          gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" > "$env:RUNNER_TEMP/latest-release.json"
+          $latest = (Get-Content "$env:RUNNER_TEMP/latest-release.json" -Raw | ConvertFrom-Json).tag_name
           if ($LASTEXITCODE -or $latest -notmatch '^custom-v(\d+\.\d+\.\d+)$' -or [version]$v -le [version]$Matches[1]) {
             throw 'The new version must be higher than Latest'
           }

@@ -54,7 +54,7 @@ try {
 Invoke-SetupTest $setup '/S --updated' 3
 # Test the public installer against the candidate without publishing the candidate.
 $target = (Get-Content app/custom.json -Raw | ConvertFrom-Json).version
-$latest = Invoke-RestMethod 'https://api.github.com/repos/IceLune/desktop-plus/releases/latest'
+$latest = Get-Content "$env:RUNNER_TEMP/latest-release.json" -Raw | ConvertFrom-Json
 if ($latest.tag_name -notmatch '^custom-v(\d+\.\d+\.\d+)$') { throw 'Unexpected Latest release' }
 $previous = $Matches[1]
 if ([version]$previous -lt [version]$target) {

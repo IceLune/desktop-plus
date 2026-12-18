@@ -29,6 +29,7 @@ jobs:
         run: |
           $v = (Get-Content app/custom.json -Raw | ConvertFrom-Json).version
           $repo = $env:GITHUB_REPOSITORY
+          gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" > "$env:RUNNER_TEMP/latest-release.json"
           $list = gh api "repos/$repo/releases" | ConvertFrom-Json
           $draft = @($list | Where-Object { $_.draft -and $_.tag_name -eq "custom-v$v" })
           if ($draft.Count -ne 1) { throw 'Expected a single draft' }
