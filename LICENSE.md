@@ -1,4 +1,4 @@
-**English** · [简体中文](docs/zh-CN/LICENSE.md)
+MIT License · **English** · [简体中文](docs/zh-CN/LICENSE.md)
 
 Copyright (c) GitHub, Inc.
 

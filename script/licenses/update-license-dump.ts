@@ -72,7 +72,7 @@ export async function updateLicenseDump(
   const licenseDocument = await readFile(licenseSource, { encoding: 'utf-8' })
   // Keep the language selector out of the bundled copyright notice.
   const licenseText = licenseDocument.replace(
-    /^\*\*English\*\*[^\n]*\n\r?\n/,
+    /^MIT License · \*\*English\*\*[^\n]*\n\r?\n/,
     ''
   )
   const appVersion = getVersion()
