@@ -129,32 +129,8 @@ jobs:
           "previous=$($Matches[1])" >> $env:GITHUB_ENV
           $tags = gh api "repos/$env:GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name'
           if ($LASTEXITCODE -or $tags -contains "custom-v$v") { throw 'Check existing releases and drafts' }
-      - name: 准备环境并检查汉化和登录
-        uses: ./.github/actions/check-custom
-      - name: 检查 TypeScript 类型
-        run: node --max-old-space-size=8192 node_modules/typescript/bin/tsc --noEmit
-      - name: 编译 Custom 客户端
-        run: npm run build:custom
-      - name: 生成安装包和增量索引
-        run: npm run package:custom
-      - name: 校验安装包和更新清单
-        run: ./script/verify-custom.ps1
-      - name: 验证更新检查、取消下载与校验失败处理
-        run: node script/test-custom-feed.cjs dist/nsis $env:previous
-      - name: 验证迁移保护、安装路径、升级和卸载
-        env:
-          TEST_CUSTOM_PROFILE: 'true'
-          RUNNER_ENVIRONMENT: ${{ runner.environment }}
-        run: ./script/test-custom-install.ps1
-      - name: 测量与上一正式版之间的增量下载
-        run: |
-          $latest = Get-Content "$env:RUNNER_TEMP/latest-release.json" -Raw | ConvertFrom-Json
-          $name = "DesktopPlusCustom-v$env:previous-windows-x64.exe.blockmap"
-          $asset = $latest.assets | Where-Object name -ceq $name
-          $map = Join-Path $env:RUNNER_TEMP $name
-          Invoke-WebRequest "https://github.com/IceLune/desktop-plus/releases/download/custom-v$env:previous/$name" -OutFile $map
-          if ("sha256:$((Get-FileHash $map).Hash)" -ne $asset.digest) { throw 'Invalid previous blockmap' }
-          node script/test-custom-feed.cjs dist/nsis $env:previous $env:RUNNER_TEMP
+      - name: 验证并构建安装包
+        uses: ./.github/actions/build-custom
       - name: 上传草稿，不公开发布
         env:
           GH_TOKEN: ${{ github.token }}

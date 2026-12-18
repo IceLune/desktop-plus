@@ -1,0 +1,38 @@
+name: 验证并构建 Custom 安装包
+description: 在 Windows 上检查汉化、登录、安装、升级与增量下载。
+runs:
+  using: composite
+  steps:
+    - name: 准备环境并检查汉化和登录
+      uses: ./.github/actions/check-custom
+    - name: 检查 TypeScript 类型
+      shell: pwsh
+      run: node --max-old-space-size=8192 node_modules/typescript/bin/tsc --noEmit
+    - name: 编译 Custom 客户端
+      shell: pwsh
+      run: npm run build:custom
+    - name: 生成安装包和增量索引
+      shell: pwsh
+      run: npm run package:custom
+    - name: 校验安装包和更新清单
+      shell: pwsh
+      run: ./script/verify-custom.ps1
+    - name: 验证更新检查、取消下载与校验失败处理
+      shell: pwsh
+      run: node script/test-custom-feed.cjs dist/nsis $env:previous
+    - name: 验证迁移保护、安装路径、升级和卸载
+      env:
+        TEST_CUSTOM_PROFILE: 'true'
+        RUNNER_ENVIRONMENT: ${{ runner.environment }}
+      shell: pwsh
+      run: ./script/test-custom-install.ps1
+    - name: 测量与上一正式版之间的增量下载
+      shell: pwsh
+      run: |
+        $latest = Get-Content "$env:RUNNER_TEMP/latest-release.json" -Raw | ConvertFrom-Json
+        $name = "DesktopPlusCustom-v$env:previous-windows-x64.exe.blockmap"
+        $asset = $latest.assets | Where-Object name -ceq $name
+        $map = Join-Path $env:RUNNER_TEMP $name
+        Invoke-WebRequest "https://github.com/IceLune/desktop-plus/releases/download/custom-v$env:previous/$name" -OutFile $map
+        if ("sha256:$((Get-FileHash $map).Hash)" -ne $asset.digest) { throw 'Invalid previous blockmap' }
+        node script/test-custom-feed.cjs dist/nsis $env:previous $env:RUNNER_TEMP
