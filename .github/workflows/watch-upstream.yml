@@ -1,4 +1,4 @@
-name: Check Desktop Plus upstream
+name: 上游更新与增量汉化检查
 
 on:
   workflow_dispatch:
@@ -10,22 +10,29 @@ permissions:
 
 jobs:
   check:
+    name: 检查上游提交、冲突和英文文案
     if: github.repository == 'IceLune/desktop-plus' && github.ref == 'refs/heads/custom'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - name: 获取完整提交历史
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - name: 配置 Node.js
+        uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node --test script/upstream-diff.test.mjs
-      - run: npm run i18n:upstream
-      - uses: actions/upload-artifact@v7
+      - name: 安装扫描依赖
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: 测试增量文案识别
+        run: node --test script/upstream-diff.test.mjs
+      - name: 预检冲突和新增文案
+        run: npm run i18n:upstream
+      - name: 上传上游差异报告
+        uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && hashFiles('coverage/upstream-report.json') != '' }}
         with:
           name: upstream-report

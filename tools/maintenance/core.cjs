@@ -11,14 +11,17 @@ const links = {
   draft: github + '/actions/workflows/custom-release.yml',
   releases: github + '/releases',
 }
-const jobs = {
-  check: ['node', 'script/check-upstream.mjs'],
-  sync: ['node', 'script/check-upstream.mjs', '--sync'],
-  scan: ['node', 'script/i18n.mjs', '--check', '--report'],
-  test: ['npm', 'run', 'i18n:test'],
-  preview: ['npm', 'run', 'build:preview'],
-  draft: [
-    'gh',
+const installedCli =
+  process.platform === 'win32' && process.env.ProgramFiles
+    ? path.join(process.env.ProgramFiles, 'GitHub CLI', 'gh.exe')
+    : null
+const gh =
+  installedCli && require('node:fs').existsSync(installedCli)
+    ? installedCli
+    : 'gh'
+function workflow(task) {
+  return [
+    gh,
     'workflow',
     'run',
     'custom-release.yml',
@@ -26,7 +29,18 @@ const jobs = {
     repo,
     '--ref',
     'custom',
-  ],
+    '-f',
+    'task=' + task,
+  ]
+}
+const jobs = {
+  check: ['node', 'script/check-upstream.mjs'],
+  sync: ['node', 'script/check-upstream.mjs', '--sync'],
+  scan: ['node', 'script/i18n.mjs', '--check', '--report'],
+  test: ['npm', 'run', 'i18n:test'],
+  preview: ['npm', 'run', 'build:preview'],
+  draft: workflow('创建发布草稿'),
+  verify: workflow('复验已有草稿'),
 }
 
 async function report(file) {
@@ -68,7 +82,7 @@ async function snapshot(cwd) {
       report(path.join(cwd, 'coverage/upstream-report.json')),
       report(path.join(cwd, 'coverage/i18n-report.json')),
       fs.readFile(path.join(cwd, 'app/custom.json'), 'utf8'),
-      exec('gh', ['--version'], { cwd, windowsHide: true }).then(
+      exec(gh, ['--version'], { cwd, windowsHide: true }).then(
         () => true,
         () => false
       ),

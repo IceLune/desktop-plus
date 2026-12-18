@@ -4,7 +4,26 @@ const { execFileSync } = require('node:child_process')
 const fs = require('node:fs')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
-const { snapshot, run, syncBlock } = require('./core.cjs')
+const { jobs, snapshot, run, syncBlock } = require('./core.cjs')
+
+test('草稿操作明确选择远端 custom 的对应工作流任务', () => {
+  for (const [key, task] of [
+    ['draft', '创建发布草稿'],
+    ['verify', '复验已有草稿'],
+  ]) {
+    assert.deepEqual(jobs[key].slice(1), [
+      'workflow',
+      'run',
+      'custom-release.yml',
+      '--repo',
+      'IceLune/desktop-plus',
+      '--ref',
+      'custom',
+      '-f',
+      'task=' + task,
+    ])
+  }
+})
 
 test('拒绝任意命令、非 custom、旧报告和非干净工作区', () => {
   assert.throws(() => run('.', 'status', () => {}))

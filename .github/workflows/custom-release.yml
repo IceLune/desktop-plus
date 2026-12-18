@@ -1,27 +1,121 @@
-name: Draft Desktop Plus Custom
+name: Windows 构建与发布草稿
+run-name: ${{ inputs.task || '检查推送并构建 Windows 版本' }} · ${{ github.ref_name }}
 
 on:
   workflow_dispatch:
+    inputs:
+      task:
+        description: 选择操作（使用远端 custom 分支）
+        type: choice
+        required: true
+        default: 构建预览版
+        options:
+          - 构建预览版
+          - 创建发布草稿
+          - 复验已有草稿
   push:
     branches: [custom]
-    paths: [app/custom.json]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'tools/maintenance/**'
+      - 'Start-Maintenance.cmd'
+      - '.github/workflows/**'
 
 permissions:
-  contents: write
-
-concurrency: custom-release
+  contents: read
 
 jobs:
-  windows:
+  select:
+    name: 选择构建任务
     if: github.repository == 'IceLune/desktop-plus' && github.ref == 'refs/heads/custom'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      task: ${{ steps.select.outputs.task }}
+    steps:
+      - name: 获取推送前后的版本文件
+        if: github.event_name == 'push'
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout: app/custom.json
+          sparse-checkout-cone-mode: false
+      - name: 版本文件变化时只构建草稿
+        id: select
+        shell: bash
+        env:
+          TASK: ${{ inputs.task }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            TASK=构建预览版
+            if [[ "$BEFORE" != 0000000000000000000000000000000000000000 ]]; then
+              git diff --quiet "$BEFORE" "$GITHUB_SHA" -- app/custom.json || {
+                status=$?
+                if [[ $status != 1 ]]; then exit "$status"; fi
+                TASK=创建发布草稿
+              }
+            fi
+          fi
+          case "$TASK" in
+            构建预览版|创建发布草稿|复验已有草稿) echo "task=$TASK" >> "$GITHUB_OUTPUT" ;;
+            *) echo '未知操作' >&2; exit 1 ;;
+          esac
+
+  preview:
+    name: 构建中英文便携预览版
+    needs: select
+    if: needs.select.outputs.task == '构建预览版'
+    concurrency:
+      group: preview-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: windows-2022
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
+      - name: 获取源码和子模块
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           persist-credentials: false
-      - name: Check version before building a new draft
+      - name: 准备环境并检查汉化和登录
+        uses: ./.github/actions/check-custom
+      - name: 构建 Windows 预览版
+        run: npm run build:preview
+      - name: 验证便携版文件
+        run: |
+          $root = 'dist/preview/DesktopPlusPreview-win32-x64'
+          foreach ($file in 'DesktopPlusPreview.exe', 'resources/app/main.js', 'resources/app/renderer.js') {
+            if (!(Test-Path -LiteralPath "$root/$file" -PathType Leaf)) {
+              throw "Missing preview file: $file"
+            }
+          }
+      - name: 上传便携预览版
+        uses: actions/upload-artifact@v7
+        with:
+          name: DesktopPlusPreview-windows-x64-${{ github.run_number }}
+          path: dist/preview/DesktopPlusPreview-win32-x64/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  draft:
+    name: 构建安装包并创建发布草稿
+    needs: select
+    if: needs.select.outputs.task == '创建发布草稿'
+    concurrency: custom-release
+    permissions:
+      contents: write
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - name: 获取仓库文件
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: 检查版本号和已有发布
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -35,28 +129,24 @@ jobs:
           "previous=$($Matches[1])" >> $env:GITHUB_ENV
           $tags = gh api "repos/$env:GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name'
           if ($LASTEXITCODE -or $tags -contains "custom-v$v") { throw 'Check existing releases and drafts' }
-      - id: node
-        run: |
-          "version=$((Get-Content .nvmrc -Raw).Trim())" >> $env:GITHUB_OUTPUT
-      - uses: ./.github/actions/setup-ci-environment
-        with:
-          node-version: ${{ steps.node.outputs.version }}
-          arch: x64
-      - run: node --max-old-space-size=8192 node_modules/typescript/bin/tsc --noEmit
-      - run: npm run i18n:check
-      - run: npm run i18n:test
-      - run: npm run test:signin
-      - run: npm run build:custom
-      - run: npm run package:custom
-      - run: ./script/verify-custom.ps1
-      - name: Check update discovery, download and checksum rejection
+      - name: 准备环境并检查汉化和登录
+        uses: ./.github/actions/check-custom
+      - name: 检查 TypeScript 类型
+        run: node --max-old-space-size=8192 node_modules/typescript/bin/tsc --noEmit
+      - name: 编译 Custom 客户端
+        run: npm run build:custom
+      - name: 生成安装包和增量索引
+        run: npm run package:custom
+      - name: 校验安装包和更新清单
+        run: ./script/verify-custom.ps1
+      - name: 验证更新检查、取消下载与校验失败处理
         run: node script/test-custom-feed.cjs dist/nsis $env:previous
-      - name: Test migration guard, custom path, updates and removal
+      - name: 验证迁移保护、安装路径、升级和卸载
         env:
           TEST_CUSTOM_PROFILE: 'true'
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: ./script/test-custom-install.ps1
-      - name: Measure differential download against the verified previous installer
+      - name: 测量与上一正式版之间的增量下载
         run: |
           $latest = Get-Content "$env:RUNNER_TEMP/latest-release.json" -Raw | ConvertFrom-Json
           $name = "DesktopPlusCustom-v$env:previous-windows-x64.exe.blockmap"
@@ -65,7 +155,7 @@ jobs:
           Invoke-WebRequest "https://github.com/IceLune/desktop-plus/releases/download/custom-v$env:previous/$name" -OutFile $map
           if ("sha256:$((Get-FileHash $map).Hash)" -ne $asset.digest) { throw 'Invalid previous blockmap' }
           node script/test-custom-feed.cjs dist/nsis $env:previous $env:RUNNER_TEMP
-      - name: Create a draft only
+      - name: 上传草稿，不公开发布
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -73,3 +163,49 @@ jobs:
           $files = (Get-Item dist/nsis/*-windows-x64.exe, dist/nsis/*.exe.blockmap, dist/nsis/latest.yml, dist/nsis/SHA256SUMS.txt).FullName
           if ($files.Count -ne 4) { throw 'Unexpected assets' }
           gh release create "custom-v$v" --draft --target "$env:GITHUB_SHA" --title "Desktop Plus Custom $v" --notes-file docs/custom-release-notes.md @files
+
+  verify:
+    name: 复验草稿附件和安装流程
+    needs: select
+    if: needs.select.outputs.task == '复验已有草稿'
+    concurrency: custom-release
+    # GitHub requires push access to list unpublished drafts.
+    permissions:
+      contents: write
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - name: 获取仓库文件
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            app/custom.json
+            script/test-custom-install.ps1
+            script/verify-custom.ps1
+          sparse-checkout-cone-mode: false
+      - name: 下载当前草稿并核对附件哈希
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = (Get-Content app/custom.json -Raw | ConvertFrom-Json).version
+          $repo = $env:GITHUB_REPOSITORY
+          gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" > "$env:RUNNER_TEMP/latest-release.json"
+          $list = gh api "repos/$repo/releases" | ConvertFrom-Json
+          $draft = @($list | Where-Object { $_.draft -and $_.tag_name -eq "custom-v$v" })
+          if ($draft.Count -ne 1) { throw 'Expected a single draft' }
+          New-Item -ItemType Directory -Path dist/nsis | Out-Null
+          foreach ($name in "DesktopPlusCustom-v$v-windows-x64.exe", "DesktopPlusCustom-v$v-windows-x64.exe.blockmap", 'latest.yml', 'SHA256SUMS.txt') {
+            $asset = $draft[0].assets | Where-Object name -ceq $name
+            if ($asset.state -ne 'uploaded') { throw "Missing $name" }
+            gh api "repos/$repo/releases/assets/$($asset.id)" -H 'Accept: application/octet-stream' > "dist/nsis/$name"
+            if ($LASTEXITCODE -or "sha256:$((Get-FileHash "dist/nsis/$name").Hash)" -ne $asset.digest) {
+              throw "Invalid download: $name"
+            }
+          }
+      - name: 校验安装包和更新清单
+        run: ./script/verify-custom.ps1
+      - name: 验证安装、升级和卸载
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: ./script/test-custom-install.ps1

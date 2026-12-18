@@ -43,6 +43,7 @@ const labels = {
   test: '运行汉化测试',
   preview: '构建测试版本',
   draft: '创建发布草稿',
+  verify: '复验已有草稿',
 }
 let page = 'overview',
   tab = 'files',
@@ -305,9 +306,9 @@ function release() {
       '远端 custom 工作流会检查版本号、构建安装包并测试升级。不会修改本地版本号或自动公开。' +
         (state.cli
           ? '需要 GitHub CLI 已登录并拥有工作流权限。'
-          : '未检测到 GitHub CLI。在 GitHub 页面点击 Run workflow，选择 custom 分支。'),
-      (state.cli ? btn('draft', true) : '') +
-        open('draft', '打开草稿工作流') +
+          : '未检测到 GitHub CLI。请在 GitHub 点击 Run workflow，选择 custom 分支和对应任务。'),
+      (state.cli ? btn('draft', true) + btn('verify') : '') +
+        open('draft', '打开 Windows 工作流') +
         open('releases', '发行版本')
     ) +
     group(
@@ -379,8 +380,8 @@ async function run(action) {
         ? labels[action] + '未通过，请查看报告和运行记录。'
         : action === 'sync'
         ? '同步结束，请检查工作区。尚未提交或推送。'
-        : action === 'draft'
-        ? '已请求创建草稿，请在 GitHub 查看构建进度。'
+        : action === 'draft' || action === 'verify'
+        ? '已请求' + labels[action] + '，请在 GitHub 查看运行进度。'
         : labels[action] + '完成'
     log(result + '\n')
     notice(result, code ? 'error' : '')

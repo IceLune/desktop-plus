@@ -67,7 +67,7 @@ describe(
             }
             return $null
           }
-          ${await getWorkflowScript('Wait for Windows unit tests')}
+          ${await getWorkflowScript('等待 Windows 单元测试完成')}
         `
         const collection = runPowerShell(script, {
           RUNNER_TEMP: root,
@@ -107,7 +107,7 @@ describe(
         "require('node:test').test('background summary regression', () => {})\n"
       )
       const launchScript = await getWorkflowScript(
-        'Start Windows unit tests alongside the build'
+        '构建时并行运行 Windows 单元测试'
       )
       const childScript = launchScript.match(
         /\$command = @'\n([\s\S]*?)\n'@/
@@ -140,7 +140,7 @@ describe(
         `
           $ErrorActionPreference = 'Stop'
           function Get-Process { return $null }
-          ${await getWorkflowScript('Wait for Windows unit tests')}
+          ${await getWorkflowScript('等待 Windows 单元测试完成')}
         `,
         { RUNNER_TEMP: root, GITHUB_STEP_SUMMARY: summaryPath }
       )

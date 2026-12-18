@@ -26,9 +26,11 @@
 
 - 「构建测试版本」调用 `npm run build:preview`，会重新生成预览构建。
   先退出正在使用该输出目录的预览程序。输出在 `dist/preview`。
-- 「创建发布草稿」通过已登录的 GitHub CLI 触发远端 `custom-release.yml`。
-  没有安装 CLI 时，使用「打开草稿工作流」进入 GitHub，点击 Run workflow 并选择
-  `custom`。需要有对应仓库的工作流执行权限。
+- 「创建发布草稿」和「复验已有草稿」通过 GitHub CLI 指定对应的任务。
+  首次使用请运行 `gh auth login`。也可点击「打开 Windows 工作流」进入
+  [Windows 构建与发布草稿](https://github.com/IceLune/desktop-plus/actions/workflows/custom-release.yml)，
+  点击 Run workflow，选择 `custom` 和对应操作。默认操作是「构建预览版」。
+  需要有对应仓库的工作流执行权限。
 - 草稿使用 **远端 custom** 的源码和版本号。本地未推送的改动不会进入草稿。
   原有工作流也会在 `app/custom.json` 的修改推送到 `custom` 时自动触发。
   请先查看已有任务，避免重复运行。版本号需高于最新正式版，且不能已有同名发布或草稿。

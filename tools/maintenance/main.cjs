@@ -44,6 +44,11 @@ const prompts = {
     '会重新生成 out 和 dist/preview，覆盖旧的预览构建。不会安装或发布。',
     '开始构建',
   ],
+  verify: [
+    '复验已有草稿？',
+    '在 GitHub 的临时 Windows 环境中下载并验证远端 custom 当前版本的草稿，不创建或发布版本。',
+    '复验草稿',
+  ],
   draft: [
     '触发 GitHub 草稿工作流？',
     '使用 IceLune/desktop-plus 远端 custom 当前版本，运行 Windows 构建与升级验证。不会上传本地改动或公开发布。',
@@ -60,10 +65,25 @@ async function execute(action) {
       const reason = syncBlock(state)
       if (reason) throw new Error(reason)
     }
-    if (action === 'draft' && !state.cli)
+    if ((action === 'draft' || action === 'verify') && !state.cli)
       throw new Error('请通过 GitHub Actions 手动运行草稿工作流。')
     if (Object.hasOwn(prompts, action) && !(await confirm(...prompts[action])))
       return null
+    if (action === 'draft' || action === 'verify') {
+      const { promisify } = require('node:util')
+      const { execFile } = require('node:child_process')
+      try {
+        await promisify(execFile)(
+          jobs[action][0],
+          ['auth', 'status', '--active', '--hostname', 'github.com'],
+          { windowsHide: true, timeout: 20000 }
+        )
+      } catch {
+        throw new Error(
+          '无法确认 GitHub CLI 登录状态。请检查网络或运行 gh auth login，也可以打开 GitHub 工作流页面。'
+        )
+      }
+    }
     const code = await run(root, action, text =>
       win.webContents.send('output', text)
     )
