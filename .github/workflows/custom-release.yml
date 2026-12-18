@@ -35,7 +35,7 @@ jobs:
       notes: ${{ inputs.notes }}
 
   preview:
-    name: 构建中英文便携预览版
+    name: 构建 Custom 中英文便携预览版
     if: github.repository == 'IceLune/desktop-plus' && github.ref == 'refs/heads/custom' && inputs.task == '构建预览版'
     concurrency:
       group: preview-${{ github.ref }}
@@ -59,6 +59,14 @@ jobs:
             if (!(Test-Path -LiteralPath "$root/$file" -PathType Leaf)) {
               throw "Missing preview file: $file"
             }
+          }
+          $custom = Get-Content app/custom.json -Raw | ConvertFrom-Json
+          $pkg = Get-Content "$root/resources/app/package.json" -Raw | ConvertFrom-Json
+          if ($pkg.productName -cne $custom.name -or $pkg.version -cne $custom.version) {
+            throw '预览版名称或版本与 Custom 不一致'
+          }
+          if ((Get-FileHash "$root/resources/app/static/logo.png").Hash -ne (Get-FileHash app/static/logos/custom/logo.png).Hash) {
+            throw '预览版未使用 Custom 图标'
           }
       - name: 上传便携预览版
         uses: actions/upload-artifact@v7

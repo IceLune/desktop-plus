@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict'
 import { describe, it, mock } from 'node:test'
-import { getProductName } from '../../package-info'
+import { getProductName, getVersion } from '../../package-info'
+import custom from '../../custom.json'
+import { productName } from '../../package.json'
 import {
   getAutoInstallUpdates,
   setAutoInstallUpdates,
 } from '../../src/lib/auto-install-updates'
 
 describe('Standalone preview', () => {
-  it('has a distinct Electron profile and ignores a stored update opt-in', t => {
+  it('uses the Custom brand and ignores a stored update opt-in', t => {
     const channel = process.env.RELEASE_CHANNEL
     const previous = { __RELEASE_CHANNEL__ }
     t.after(() => {
@@ -21,13 +23,17 @@ describe('Standalone preview', () => {
     })
     process.env.RELEASE_CHANNEL = 'preview'
     Object.assign(globalThis, { __RELEASE_CHANNEL__: 'preview' })
-    assert.equal(getProductName(), 'Desktop Plus Preview')
+    assert.equal(getProductName(), custom.name)
+    assert.equal(getVersion(), custom.version)
     setAutoInstallUpdates(true)
     assert.equal(getAutoInstallUpdates(), false)
     process.env.RELEASE_CHANNEL = 'custom'
     Object.assign(globalThis, { __RELEASE_CHANNEL__: 'custom' })
-    assert.equal(getProductName(), 'Desktop Plus Custom')
+    assert.equal(getProductName(), custom.name)
+    assert.equal(getVersion(), custom.version)
     assert.equal(getAutoInstallUpdates(), true)
+    process.env.RELEASE_CHANNEL = 'production'
+    assert.equal(getProductName(), productName)
     Object.assign(globalThis, { __RELEASE_CHANNEL__: 'production' })
     assert.equal(getAutoInstallUpdates(), true)
   })
@@ -51,7 +57,7 @@ describe('Standalone preview', () => {
     const { TokenStore } = await import('../../src/lib/stores/token-store')
     Object.assign(globalThis, {
       __RELEASE_CHANNEL__: 'preview',
-      __APP_NAME__: 'Desktop Plus Preview',
+      __APP_NAME__: custom.name,
     })
     await TokenStore.setItem('test', 'local', 'dummy')
     await TokenStore.getItem('test', 'local')

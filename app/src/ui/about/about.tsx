@@ -1,3 +1,4 @@
+import { hasCustomBrand } from '../../lib/custom-brand'
 import { customUpdateAction } from '../main-process-proxy'
 import { getLanguage, tr } from '../../lib/i18n'
 import { customUpdateMessage } from '../../lib/custom-update-error'
@@ -411,7 +412,7 @@ export class About extends React.Component<IAboutProps> {
           <p className="no-padding">
             <span className="selectable-text">
               {versionText} ({this.props.applicationArchitecture})
-              {__RELEASE_CHANNEL__ === 'custom' && (
+              {hasCustomBrand(__RELEASE_CHANNEL__) && (
                 <span>
                   {' '}
                   · {tr('Upstream version {0}', __UPSTREAM_VERSION__)}

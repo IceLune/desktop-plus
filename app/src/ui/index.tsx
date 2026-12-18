@@ -1,3 +1,4 @@
+import { hasCustomBrand } from '../lib/custom-brand'
 import '../lib/logging/renderer/install'
 
 import * as React from 'react'
@@ -108,7 +109,7 @@ process.env['LOCAL_GIT_DIRECTORY'] = Path.resolve(__dirname, 'git')
 delete process.env.GIT_EXEC_PATH
 
 const startTime = performance.now()
-if (__RELEASE_CHANNEL__ === 'custom') {
+if (hasCustomBrand(__RELEASE_CHANNEL__)) {
   document.title = __APP_NAME__
 }
 

@@ -1,3 +1,4 @@
+import { hasCustomBrand } from '../custom-brand'
 import chinese from './zh-CN.json'
 
 export type DisplayLanguage = 'en' | 'zh-CN'
@@ -65,10 +66,9 @@ export function tr(
       ? translated
       : message
 
-  const template =
-    __RELEASE_CHANNEL__ === 'custom'
-      ? localized.replace(/Desktop Plus(?: Preview)?/g, __APP_NAME__)
-      : localized
+  const template = hasCustomBrand(__RELEASE_CHANNEL__)
+    ? localized.replace(/Desktop Plus(?: Preview)?/g, __APP_NAME__)
+    : localized
   return values.length === 0
     ? template
     : template.replace(/\{(\d+)\??\}/g, (_, index) =>

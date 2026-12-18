@@ -1,3 +1,4 @@
+import { hasCustomBrand } from '../../lib/custom-brand'
 import { ReleaseSummary } from '../../models/release-notes'
 
 export const UpstreamReleaseNotesUri =
@@ -5,10 +6,9 @@ export const UpstreamReleaseNotesUri =
     ? 'https://desktop.github.com/release-notes/?env=beta'
     : 'https://desktop.github.com/release-notes/'
 
-export const DesktopPlusReleaseNotesUri =
-  __RELEASE_CHANNEL__ === 'custom'
-    ? 'https://github.com/IceLune/desktop-plus/releases/'
-    : 'https://github.com/desktop-plus/desktop-plus/releases/'
+export const DesktopPlusReleaseNotesUri = hasCustomBrand(__RELEASE_CHANNEL__)
+  ? 'https://github.com/IceLune/desktop-plus/releases/'
+  : 'https://github.com/desktop-plus/desktop-plus/releases/'
 
 /**
  * Desktop Plus doesn't parse its release notes, so the update banner links to

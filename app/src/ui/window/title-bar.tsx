@@ -1,8 +1,9 @@
+import { hasCustomBrand } from '../../lib/custom-brand'
 import * as React from 'react'
 import memoizeOne from 'memoize-one'
-import { encodePathAsUrl } from '../../lib/path'
 import { WindowState } from '../../lib/window-state'
 import { WindowControls } from './window-controls'
+import { customLogo } from '../octicons/custom-logo'
 import { desktopPlusLogo } from '../octicons/desktop-plus-logo'
 import { Octicon } from '../octicons/octicon'
 import { isMacOSBigSurOrLater, isMacOSTahoeOrLater } from '../../lib/get-os'
@@ -133,18 +134,12 @@ export class TitleBar extends React.Component<ITitleBarProps> {
       this.props.titleBarStyle === 'light' ? 'light-title-bar' : ''
 
     const appIcon = this.props.showAppIcon ? (
-      __RELEASE_CHANNEL__ === 'custom' ? (
-        <img
-          className="app-icon"
-          src={encodePathAsUrl(__dirname, 'static/logo.png')}
-          width={16}
-          height={16}
-          draggable={false}
-          alt=""
-        />
-      ) : (
-        <Octicon className="app-icon" symbol={desktopPlusLogo} />
-      )
+      <Octicon
+        className="app-icon"
+        symbol={
+          hasCustomBrand(__RELEASE_CHANNEL__) ? customLogo : desktopPlusLogo
+        }
+      />
     ) : null
 
     const onTitlebarDoubleClick = __DARWIN__

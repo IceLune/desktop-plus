@@ -1,17 +1,15 @@
 import { bundleID, companyName, productName, version } from './package.json'
 import custom from './custom.json'
+import { hasCustomBrand } from './src/lib/custom-brand'
 
-function isCustom() {
-  return process.env.RELEASE_CHANNEL === 'custom'
+export function isCustom() {
+  return hasCustomBrand(process.env.RELEASE_CHANNEL)
 }
 
 export function getProductName() {
   // Electron uses the product name for its per-user profile and instance lock.
   if (isCustom()) {
     return custom.name
-  }
-  if (process.env.RELEASE_CHANNEL === 'preview') {
-    return `${productName} Preview`
   }
   return process.env.NODE_ENV === 'development'
     ? `${productName}-dev`
@@ -33,7 +31,7 @@ export function getSemverCompatibleVersion() {
 }
 
 export function getBundleID() {
-  if (isCustom()) {
+  if (process.env.RELEASE_CHANNEL === 'custom') {
     return 'io.github.icelune.DesktopPlusCustom'
   }
   return process.env.NODE_ENV === 'development' ? `${bundleID}Dev` : bundleID

@@ -1,7 +1,7 @@
 import * as Path from 'path'
 import * as Fs from 'fs'
 
-import { getProductName, getVersion } from '../app/package-info'
+import { getProductName, getVersion, isCustom } from '../app/package-info'
 import custom from '../app/custom.json'
 import { getSemverCompatibleVersion } from '../app/package-info'
 import { join } from 'path'
@@ -161,7 +161,7 @@ export function getArchitectureForFileName(): 'arm64' | 'x86_64' {
 export function getUpdatesURL() {
   // Only Windows auto-updates, from the Desktop Plus feed (never upstream's).
   // macOS builds are ad-hoc signed, so Squirrel.Mac can't apply updates.
-  if (process.platform !== 'win32') {
+  if (process.platform !== 'win32' || getChannel() === 'preview') {
     return ''
   }
   if (getChannel() === 'custom') {
@@ -180,7 +180,7 @@ export function shouldMakeDelta() {
  * Path to the directory containing all icon assets for the current release channel.
  */
 export function getIconDirectory() {
-  if (getChannel() === 'custom') {
+  if (isCustom()) {
     return join(projectRoot, 'app', 'static', 'logos', 'custom')
   }
   const devOrProd = getChannel() === 'development' ? 'dev' : 'prod'

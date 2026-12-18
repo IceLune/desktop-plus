@@ -1,3 +1,4 @@
+import { hasCustomBrand } from '../../lib/custom-brand'
 import { tr } from '../../lib/i18n'
 import * as React from 'react'
 import { WelcomeStep } from './welcome'
@@ -38,7 +39,9 @@ export class Start extends React.Component<IStartProps, {}> {
           <h1 className="welcome-title">
             {tr('Welcome to ')}
             <span>
-              {__RELEASE_CHANNEL__ === 'custom' ? __APP_NAME__ : 'Desktop Plus'}
+              {hasCustomBrand(__RELEASE_CHANNEL__)
+                ? __APP_NAME__
+                : 'Desktop Plus'}
             </span>
           </h1>
           {this.props.loadingBrowserAuth ? (

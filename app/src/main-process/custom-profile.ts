@@ -1,3 +1,4 @@
+import { hasCustomBrand } from '../lib/custom-brand'
 import { app } from 'electron'
 import { join } from 'path'
 import { mkdirSync } from 'fs'
@@ -7,7 +8,7 @@ import { mkdirSync } from 'fs'
  * An explicit profile (e.g. an isolated test) must never use the real data.
  */
 if (
-  __RELEASE_CHANNEL__ === 'custom' &&
+  hasCustomBrand(__RELEASE_CHANNEL__) &&
   !app.commandLine.hasSwitch('user-data-dir')
 ) {
   const profile = join(app.getPath('appData'), 'Desktop Plus Preview')

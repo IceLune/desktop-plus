@@ -41,6 +41,7 @@ import {
   getCompanyName,
   getProductName,
   getVersion,
+  isCustom as isCustomChannel,
 } from '../app/package-info'
 
 import { isGitHubActions } from './build-platforms'
@@ -72,6 +73,7 @@ import { removeCurlVersionRequirements } from './remove-curl-version-requirement
 import { pruneCopilotDependency } from './copilot-prune'
 import { assertRelocatableSymlinks } from './verify-symlinks'
 import { getNpmCommand } from './npm'
+import { windowsElectronOptions } from './electron-archive'
 
 // Always use ad-hoc code signing ('-'), even for published builds, to avoid "app is damaged" error.
 // This is the friendliest non-paid option.
@@ -79,7 +81,7 @@ import { getNpmCommand } from './npm'
 const isDesktopPlus = true
 const isPublishableBuild = isPublishable()
 const isDevelopmentBuild = getChannel() === 'development'
-const isCustom = getChannel() === 'custom'
+const isCustom = isCustomChannel()
 if (
   isCustom &&
   (process.platform !== 'win32' || getDistArchitecture() !== 'x64')
@@ -222,6 +224,15 @@ async function packageApp() {
     `Unable to find Assets.car at ${assetsCarPath}`
   )
 
+  const zipDir = isCustom ? process.env.DESKTOP_ELECTRON_ZIP_DIR : undefined
+  const electronOptions =
+    isCustom && process.platform === 'win32' && !zipDir
+      ? await windowsElectronOptions(getDistArchitecture())
+      : {
+          electronZipDir: zipDir,
+          download: { unsafelyDisableChecksums: isOfflineBuild },
+        }
+
   return packager({
     name: getExecutableName(),
     platform: toPackagePlatform(process.platform),
@@ -235,15 +246,7 @@ async function packageApp() {
     tmpdir: false,
     derefSymlinks: false,
     prune: false, // We'll prune them ourselves below.
-    // @electron/get re-downloads SHASUMS256.txt on every run, even when the
-    // Electron zip is already in its cache, so validating it would defeat the
-    // prepopulated cache that offline builds (Flatpak) rely on.
-    download: { unsafelyDisableChecksums: isOfflineBuild },
-    // Optionally reuse a locally verified Electron archive for standalone previews.
-    electronZipDir:
-      isCustom || getChannel() === 'preview'
-        ? process.env.DESKTOP_ELECTRON_ZIP_DIR
-        : undefined,
+    ...electronOptions,
     ignore: [
       new RegExp('/node_modules/electron($|/)'),
       new RegExp('/node_modules/@electron/packager($|/)'),
@@ -287,12 +290,8 @@ async function packageApp() {
     // Windows
     win32metadata: {
       CompanyName: getCompanyName(),
-      FileDescription:
-        isCustom || getChannel() === 'preview' ? getProductName() : '',
-      OriginalFilename:
-        isCustom || getChannel() === 'preview'
-          ? `${getExecutableName()}.exe`
-          : '',
+      FileDescription: isCustom ? getProductName() : '',
+      OriginalFilename: isCustom ? `${getExecutableName()}.exe` : '',
       ProductName: getProductName(),
       InternalName: getProductName(),
     },
