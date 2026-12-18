@@ -34,7 +34,7 @@ jobs:
           $draft = @($list | Where-Object { $_.draft -and $_.tag_name -eq "custom-v$v" })
           if ($draft.Count -ne 1) { throw 'Expected a single draft' }
           New-Item -ItemType Directory -Path dist/nsis | Out-Null
-          foreach ($name in "DesktopPlusCustom-v$v-windows-x64.exe", 'latest.yml', 'SHA256SUMS.txt') {
+          foreach ($name in "DesktopPlusCustom-v$v-windows-x64.exe", "DesktopPlusCustom-v$v-windows-x64.exe.blockmap", 'latest.yml', 'SHA256SUMS.txt') {
             $asset = $draft[0].assets | Where-Object name -ceq $name
             if ($asset.state -ne 'uploaded') { throw "Missing $name" }
             gh api "repos/$repo/releases/assets/$($asset.id)" -H 'Accept: application/octet-stream' > "dist/nsis/$name"

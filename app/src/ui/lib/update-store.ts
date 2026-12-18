@@ -4,6 +4,8 @@ import { Emitter, Disposable } from 'event-kit'
 
 import {
   checkForUpdates,
+  customUpdateAction,
+  onCustomUpdate,
   isRunningUnderARM64Translation,
   onAutoUpdaterCheckingForUpdate,
   onAutoUpdaterError,
@@ -23,6 +25,8 @@ import { enableUpdateFromEmulatedX64ToARM64 } from '../../lib/feature-flag'
 import { offsetFromNow } from '../../lib/offset-from'
 import { gte, SemVer } from 'semver'
 import { getVersion } from './app-proxy'
+import { getAutoInstallUpdates } from '../../lib/auto-install-updates'
+import { ICustomUpdate } from '../../models/custom-update'
 import { getUserAgent } from '../../lib/http'
 
 /** The last version a showcase was seen. */
@@ -47,7 +51,7 @@ export enum UpdateStatus {
 }
 
 export interface IUpdateState {
-  readonly customUpdateError?: string
+  readonly custom?: ICustomUpdate
   status: UpdateStatus
   lastSuccessfulCheck: Date | null
   isX64ToARM64ImmediateAutoUpdate: boolean
@@ -59,7 +63,7 @@ export interface IUpdateState {
 /** A store which contains the current state of the auto updater. */
 class UpdateStore {
   private emitter = new Emitter()
-  private customUpdateError?: string
+  private custom?: ICustomUpdate
   private status = UpdateStatus.UpdateNotChecked
   private lastSuccessfulCheck: Date | null = null
   private newReleases: ReadonlyArray<ReleaseSummary> | null = null
@@ -85,6 +89,37 @@ class UpdateStore {
       this.lastSuccessfulCheck = new Date(lastSuccessfulCheckTime)
     }
 
+    if (__RELEASE_CHANNEL__ === 'custom') {
+      onCustomUpdate((_, state) => {
+        if (
+          this.custom?.phase === 'checking' &&
+          (state.phase === 'current' || state.phase === 'available')
+        ) {
+          this.touchLastChecked()
+        }
+        this.custom = state
+        switch (state.phase) {
+          case 'ready':
+            this.status = UpdateStatus.UpdateReady
+            break
+          case 'current':
+            this.status = UpdateStatus.UpdateNotAvailable
+            break
+          case 'checking':
+            this.status = UpdateStatus.CheckingForUpdates
+            break
+          case 'downloading':
+          case 'cancelling':
+            this.status = UpdateStatus.UpdateAvailable
+            break
+          default:
+            this.status = UpdateStatus.UpdateNotChecked
+        }
+        this.emitDidChange()
+      })
+      customUpdateAction('sync')
+      return
+    }
     onAutoUpdaterError(this.onAutoUpdaterError)
     onAutoUpdaterCheckingForUpdate(this.onCheckingForUpdate)
     onAutoUpdaterUpdateAvailable(this.onUpdateAvailable)
@@ -99,12 +134,6 @@ class UpdateStore {
   }
 
   private onAutoUpdaterError = (e: Electron.IpcRendererEvent, error: Error) => {
-    if (__RELEASE_CHANNEL__ === 'custom') {
-      this.status = UpdateStatus.UpdateNotChecked
-      this.customUpdateError = error.message
-      this.emitDidChange()
-      return
-    }
     this.status = UpdateStatus.UpdateNotAvailable
 
     if (__WIN32__) {
@@ -116,7 +145,6 @@ class UpdateStore {
   }
 
   private onCheckingForUpdate = () => {
-    this.customUpdateError = undefined
     this.status = UpdateStatus.CheckingForUpdates
     this.emitDidChange()
   }
@@ -188,7 +216,7 @@ class UpdateStore {
   /** The current auto updater state. */
   public get state(): IUpdateState {
     return {
-      customUpdateError: this.customUpdateError,
+      custom: this.custom,
       status: this.status,
       lastSuccessfulCheck: this.lastSuccessfulCheck,
       newReleases: this.newReleases,
@@ -218,6 +246,13 @@ class UpdateStore {
       return
     }
 
+    if (__RELEASE_CHANNEL__ === 'custom') {
+      const auto = getAutoInstallUpdates()
+      if (!inBackground || auto) {
+        customUpdateAction(auto ? 'automatic' : 'manual')
+      }
+      return
+    }
     const updatesUrl = await this.getUpdatesUrl(skipGuidCheck)
 
     if (updatesUrl === null) {
@@ -234,9 +269,6 @@ class UpdateStore {
   }
 
   private async getUpdatesUrl(skipGuidCheck: boolean) {
-    if (__RELEASE_CHANNEL__ === 'custom') {
-      return __UPDATES_URL__
-    }
     let url = null
 
     try {
@@ -274,8 +306,20 @@ class UpdateStore {
     return url.toString()
   }
 
+  public setAutomatic(enabled: boolean) {
+    if (__RELEASE_CHANNEL__ === 'custom') {
+      customUpdateAction(enabled ? 'enable' : 'disable')
+    }
+  }
+
   /** Quit and install the update. */
   public quitAndInstallUpdate() {
+    if (
+      __RELEASE_CHANNEL__ === 'custom' &&
+      this.status !== UpdateStatus.UpdateReady
+    ) {
+      return
+    }
     // This is synchronous so that we can ensure the app will let itself be quit
     // before we call the function to quit.
     // eslint-disable-next-line no-sync

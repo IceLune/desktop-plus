@@ -16,7 +16,21 @@ if ($exe.Length -lt 10MB -or $feed.version -cne $version -or $feed.files.Count -
     $feed.files[0].sha512 -cne $sha -or $feed.sha512 -cne $sha) {
   throw 'Invalid NSIS installer or update manifest'
 }
-$installer, 'latest.yml' | ForEach-Object {
+if (!$feed.releaseNotes -or !$feed.releaseNotesZh) { throw 'Missing release notes' }
+$stream = [IO.File]::OpenRead($exe.FullName + '.blockmap')
+try {
+  $gzip = [IO.Compression.GZipStream]::new($stream, [IO.Compression.CompressionMode]::Decompress)
+  $reader = [IO.StreamReader]::new($gzip)
+  $map = $reader.ReadToEnd() | ConvertFrom-Json
+  if ($map.files.Count -ne 1 -or $map.files[0].checksums.Count -ne $map.files[0].sizes.Count -or
+      ($map.files[0].sizes | Measure-Object -Sum).Sum -ne $exe.Length) {
+    throw 'Invalid installer blockmap'
+  }
+} finally {
+  if ($reader) { $reader.Dispose() }
+  $stream.Dispose()
+}
+$installer, "$installer.blockmap", 'latest.yml' | ForEach-Object {
   "$((Get-FileHash "$root/$_" -Algorithm SHA256).Hash.ToLowerInvariant())  $_"
 } | Set-Content "$root/SHA256SUMS.txt" -Encoding ascii
 Get-Content "$root/SHA256SUMS.txt"

@@ -15,7 +15,7 @@ import {
   nativeTheme,
   WebContents,
 } from 'electron'
-import { autoUpdater } from './app-updater'
+import { autoUpdater, setupCustomUpdater } from './app-updater'
 import * as Fs from 'fs'
 import * as Path from 'path'
 
@@ -776,8 +776,19 @@ app.on('ready', () => {
     isUpdateDownloaded = true
   })
 
+  const customUpdater = setupCustomUpdater(state => {
+    for (const window of getAppWindows()) {
+      ipcWebContents.send(window.webContents, 'custom-update-state', state)
+    }
+  })
+  ipcMain.on('custom-update-action', (event, action) => {
+    if (getAppWindowFromWebContents(event.sender)) {
+      void customUpdater?.run(action)
+    }
+  })
+
   ipcMain.handle('check-for-updates', async (event, url) => {
-    if (__RELEASE_CHANNEL__ === 'preview') {
+    if (__RELEASE_CHANNEL__ === 'preview' || __RELEASE_CHANNEL__ === 'custom') {
       return undefined
     }
     // Checking again once an update is staged would make Squirrel report that

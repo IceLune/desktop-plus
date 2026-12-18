@@ -52,6 +52,8 @@ describe('IPC channel contract', () => {
     'update-accounts',
     'resolve-image-token',
     'resolved-image-token',
+    'custom-update-action',
+    'custom-update-state',
     'quit-and-install-updates',
     'quit-app',
     'minimize-window',

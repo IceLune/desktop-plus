@@ -65,6 +65,27 @@ dialog#about {
     }
   }
 
+  .custom-update {
+    display: grid;
+    gap: var(--spacing-half);
+    margin: var(--spacing) 0;
+    text-align: center;
+    progress {
+      width: 100%;
+      accent-color: var(--button-primary-background);
+    }
+    .custom-notes {
+      max-height: 7em;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      text-align: left;
+      padding: var(--spacing);
+      background: var(--box-background-color);
+      border-radius: var(--border-radius);
+    }
+  }
+
   .update-status {
     display: flex;
     flex-direction: row;

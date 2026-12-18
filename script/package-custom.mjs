@@ -60,7 +60,7 @@ await build({
       createDesktopShortcut: true,
       createStartMenuShortcut: true,
       deleteAppDataOnUninstall: false,
-      differentialPackage: false,
+      differentialPackage: true,
       installerIcon: icon,
       uninstallerIcon: icon,
       include: resolve('script/custom-installer.nsh'),
@@ -82,6 +82,8 @@ await writeFile(
   JSON.stringify(
     {
       version,
+      releaseNotes: config.releaseNotes,
+      releaseNotesZh: config.releaseNotesZh,
       files: [{ url, sha512, size }],
       path: url,
       sha512,

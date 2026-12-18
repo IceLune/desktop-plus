@@ -1,4 +1,5 @@
-import { tr } from '../../lib/i18n'
+import { customUpdateAction } from '../main-process-proxy'
+import { getLanguage, tr } from '../../lib/i18n'
 import { customUpdateMessage } from '../../lib/custom-update-error'
 import * as React from 'react'
 
@@ -103,19 +104,56 @@ export class About extends React.Component<IAboutProps> {
     )
   }
 
+  private onDownload = () => customUpdateAction('download')
+  private onCancelDownload = () => customUpdateAction('cancel')
+
   private renderUpdateButton() {
     if (!this.canCheckForUpdates) {
       return null
     }
 
-    const updateStatus = this.props.updateState.status
+    const { custom, status: updateStatus } = this.props.updateState
+    if (custom?.phase === 'available') {
+      return (
+        <Row>
+          {!getAutoInstallUpdates() && (
+            <Button
+              type="button"
+              onClick={this.props.onCheckForNonStaggeredUpdates}
+            >
+              {tr('Check for Updates')}
+            </Button>
+          )}
+          <Button type="button" onClick={this.onDownload}>
+            {custom.error ? tr('Retry download') : tr('Download now')}
+          </Button>
+        </Row>
+      )
+    }
+    if (custom?.phase === 'downloading' || custom?.phase === 'cancelling') {
+      return (
+        <Row>
+          <Button
+            type="button"
+            disabled={custom.phase === 'cancelling'}
+            onClick={this.onCancelDownload}
+          >
+            {custom.phase === 'cancelling'
+              ? tr('Cancelling…')
+              : tr('Cancel download')}
+          </Button>
+        </Row>
+      )
+    }
 
     switch (updateStatus) {
       case UpdateStatus.UpdateReady:
         return (
           <Row>
             <Button onClick={this.props.onQuitAndInstall}>
-              {tr('Quit and Install Update')}
+              {custom
+                ? tr('Restart and install')
+                : tr('Quit and Install Update')}
             </Button>
           </Row>
         )
@@ -178,7 +216,59 @@ export class About extends React.Component<IAboutProps> {
       )
     }
 
-    const { status, lastSuccessfulCheck } = this.props.updateState
+    const { status, lastSuccessfulCheck, custom } = this.props.updateState
+    if (custom?.version) {
+      const notes =
+        getLanguage() === 'zh-CN'
+          ? custom.notesZh ?? custom.notes
+          : custom.notes ?? custom.notesZh
+      const percent = custom.percent
+      return (
+        <div className="custom-update">
+          <strong>{tr('Version {0}', custom.version)}</strong>
+          {custom.size !== undefined && (
+            <span>
+              {tr('Installer size: {0} MB', (custom.size / 1000000).toFixed(1))}
+            </span>
+          )}
+          {notes && (
+            <div
+              role="region"
+              className="custom-notes selectable-text"
+              aria-label={tr('Release notes')}
+            >
+              {notes}
+            </div>
+          )}
+          {(custom.phase === 'downloading' ||
+            custom.phase === 'cancelling') && (
+            <>
+              <progress
+                max={100}
+                value={percent}
+                aria-label={tr('Downloading update…')}
+              />
+              <span>
+                {percent === undefined
+                  ? tr('Downloading update…')
+                  : tr(
+                      '{0}% · {1} MB/s',
+                      Math.floor(percent),
+                      ((custom.speed ?? 0) / 1000000).toFixed(2)
+                    )}
+              </span>
+            </>
+          )}
+          {custom.phase === 'ready' && (
+            <UpdateInfo
+              message={tr(
+                'An update has been downloaded and is ready to be installed.'
+              )}
+            />
+          )}
+        </div>
+      )
+    }
 
     switch (status) {
       case UpdateStatus.CheckingForUpdates:
@@ -248,7 +338,7 @@ export class About extends React.Component<IAboutProps> {
     }
 
     if (__RELEASE_CHANNEL__ === 'custom') {
-      const reason = this.props.updateState.customUpdateError
+      const reason = this.props.updateState.custom?.error
       return reason ? (
         <DialogError>{customUpdateMessage(reason)}</DialogError>
       ) : null

@@ -67,6 +67,9 @@ async function verify(app) {
   )
   const payload = path.join(root, file)
   assert.equal(fs.statSync(payload).size, manifest.files[0].size)
+  let transfers = 0
+  let ranges = 0
+  let differential = false
   let corrupt = true
   let channel
   const server = createServer((req, res) => {
@@ -80,9 +83,26 @@ async function verify(app) {
           files: [{ ...manifest.files[0], url: local }],
         })
       )
+    } else if (url.pathname === '/' + file + '.blockmap') {
+      fs.createReadStream(payload + '.blockmap').pipe(res)
     } else if (url.pathname === '/' + file) {
+      transfers++
       if (corrupt) res.end('invalid installer')
-      else fs.createReadStream(payload).pipe(res)
+      else if (differential && req.headers.range) {
+        const [, a, b] = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range)
+        ranges++
+        res.writeHead(206, {
+          'Content-Range':
+            'bytes ' + a + '-' + b + '/' + manifest.files[0].size,
+          'Content-Length': Number(b) - Number(a) + 1,
+        })
+        fs.createReadStream(payload, { start: Number(a), end: Number(b) }).pipe(
+          res
+        )
+      } else {
+        res.setHeader('Content-Length', manifest.files[0].size)
+        fs.createReadStream(payload).pipe(res)
+      }
     } else {
       res.writeHead(404).end()
     }
@@ -91,20 +111,56 @@ async function verify(app) {
   await once(server, 'listening')
   channel = 'http://127.0.0.1:' + server.address().port + '/'
   try {
-    for (const invalid of [true, false]) {
-      corrupt = invalid
-      const updater = new NsisUpdater({ provider: 'generic', url: channel })
+    for (const mode of ['corrupt', 'cancel', 'full', 'delta']) {
+      corrupt = mode === 'corrupt'
+      differential = mode === 'delta'
+      const cache = path.join(dir, 'test-cache')
+      if (differential) {
+        // Simulate a prior installer with one changed block and no pending download.
+        const zlib = require('node:zlib')
+        const map = JSON.parse(
+          zlib.gunzipSync(fs.readFileSync(payload + '.blockmap'))
+        )
+        map.files[0].checksums[0] = 'changed'
+        fs.renameSync(path.join(cache, 'pending'), path.join(cache, 'previous'))
+        fs.copyFileSync(payload, path.join(cache, 'installer.exe'))
+        fs.writeFileSync(
+          path.join(cache, 'current.blockmap'),
+          zlib.gzipSync(JSON.stringify(map))
+        )
+      }
+      const before = transfers
+      const updater = new NsisUpdater({
+        provider: 'generic',
+        url: channel,
+        useMultipleRangeRequest: false,
+      })
       updater.forceDevUpdateConfig = true
       updater.autoInstallOnAppQuit = false
       updater.disableWebInstaller = true
-      updater.disableDifferentialDownload = true
+      updater.disableDifferentialDownload = false
+      updater.autoDownload = false
+      let progress = false
+      updater.on('download-progress', () => {
+        progress = true
+      })
       updater.logger = null
       const result = await updater.checkForUpdates()
       assert.equal(result.isUpdateAvailable, true)
-      if (invalid) {
-        await assert.rejects(result.downloadPromise, /checksum|sha512/i)
+      assert.equal(transfers, before)
+      assert.equal(result.downloadPromise, null)
+      const task = updater.downloadUpdate(result.cancellationToken)
+      if (mode === 'cancel') {
+        result.cancellationToken.cancel()
+        await assert.rejects(task, /cancel/i)
+      } else if (corrupt) {
+        await assert.rejects(task, /checksum|sha512/i)
       } else {
-        const [download] = await result.downloadPromise
+        const [download] = await task
+        if (differential) {
+          assert.ok(ranges > 0)
+          assert.equal(transfers - before, ranges)
+        } else assert.ok(progress)
         assert.equal(
           path.dirname(download),
           path.join(dir, 'test-cache', 'pending')

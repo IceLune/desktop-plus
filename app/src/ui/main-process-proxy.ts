@@ -232,7 +232,17 @@ export const sendDialogDidOpen = sendProxy('dialog-did-open', 0)
 /** Tell the main process to set the current window's zoom factor */
 export const setWindowZoomFactor = sendProxy('set-window-zoom-factor', 1)
 
-/** Tell the main process to check for app updates */
+/** Control the shared Custom updater without exposing its feed to IPC. */
+export const customUpdateAction = sendProxy('custom-update-action', 1)
+export function onCustomUpdate(
+  handler: (
+    event: Electron.IpcRendererEvent,
+    state: import('../models/custom-update').ICustomUpdate
+  ) => void
+) {
+  ipcRenderer.on('custom-update-state', handler)
+}
+
 export const checkForUpdates = invokeProxy('check-for-updates', 1)
 
 /** Tell the main process to quit the app and install updates */

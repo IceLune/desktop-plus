@@ -79,6 +79,12 @@ export type RequestChannels = {
     token: string
   ) => void
   'resolved-image-token': (requestId: number, token: string | null) => void
+  'custom-update-action': (
+    action: import('../models/custom-update').CustomUpdateAction
+  ) => void
+  'custom-update-state': (
+    state: import('../models/custom-update').ICustomUpdate
+  ) => void
   'quit-and-install-updates': () => void
   'restart-app': () => void
   'quit-app': () => void

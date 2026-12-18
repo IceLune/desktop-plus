@@ -3084,5 +3084,13 @@
   "You will not see changes from the following commits because they're not in the ancestry path of the most recent commit in your selection.": "以下提交不是所选最新提交的祖先，因此不会显示它们的更改。",
   "You will see changes from the following commit because it's in the ancestry path of the most recent commit in your selection.": "以下提交是所选最新提交的祖先，因此会显示它的更改。",
   "You will see changes from the following commits because they're in the ancestry path of the most recent commit in your selection.": "以下提交是所选最新提交的祖先，因此会显示它们的更改。",
-  "…and {0} more": "另有 {0} 个文件…"
+  "…and {0} more": "另有 {0} 个文件…",
+  "Cancel download": "取消下载",
+  "Cancelling…": "正在取消…",
+  "Download now": "立即下载",
+  "Installer size: {0} MB": "安装包大小：{0} MB",
+  "Restart and install": "重启并安装",
+  "Retry download": "重新下载",
+  "When enabled, updates download automatically and install when you quit. When disabled, use About to check, download and install separately.": "开启后会自动下载更新，并在退出应用时安装。关闭后，可在“关于”中分别检查、下载和安装更新。",
+  "{0}% · {1} MB/s": "已下载 {0}% · {1} MB/s"
 }

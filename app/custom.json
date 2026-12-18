@@ -1,6 +1,8 @@
 {
   "name": "Desktop Plus Custom",
   "id": "DesktopPlusCustom",
-  "version": "1.0.2",
+  "version": "1.0.3",
+  "releaseNotes": "With automatic updates off, review release notes and installer size in About before choosing when to download and install. Track download progress and speed or cancel a download.",
+  "releaseNotesZh": "关闭自动更新后，可在“关于”中先查看新版说明和安装包大小，再决定何时下载和安装。下载时可查看进度和速度，也可以取消。",
   "repository": "IceLune/desktop-plus"
 }

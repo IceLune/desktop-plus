@@ -247,9 +247,13 @@ export class Advanced extends React.Component<
           className="settings-description"
         >
           <p>
-            {tr(
-              'Updates are downloaded in the background and installed the next time the app restarts. You can check for updates manually from the About dialog.'
-            )}
+            {__RELEASE_CHANNEL__ === 'custom'
+              ? tr(
+                  'When enabled, updates download automatically and install when you quit. When disabled, use About to check, download and install separately.'
+                )
+              : tr(
+                  'Updates are downloaded in the background and installed the next time the app restarts. You can check for updates manually from the About dialog.'
+                )}
           </p>
         </div>
       </>

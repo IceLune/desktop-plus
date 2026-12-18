@@ -12975,6 +12975,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
 
   public _setAutoInstallUpdates(autoInstallUpdates: boolean) {
     setAutoInstallUpdates(autoInstallUpdates)
+    updateStore.setAutomatic(autoInstallUpdates)
   }
 
   public async _resolveCurrentEditor() {

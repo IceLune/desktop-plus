@@ -71,6 +71,16 @@ export class UpdateAvailable extends React.Component<IUpdateAvailableProps> {
   }
 
   private renderMessage = () => {
+    if (__RELEASE_CHANNEL__ === 'custom') {
+      return (
+        <span>
+          {tr('An update has been downloaded and is ready to be installed.')}{' '}
+          <LinkButton onClick={this.updateNow}>
+            {tr('Restart and install')}
+          </LinkButton>
+        </span>
+      )
+    }
     if (this.props.isX64ToARM64ImmediateAutoUpdate) {
       return (
         <span onSubmit={this.updateNow}>

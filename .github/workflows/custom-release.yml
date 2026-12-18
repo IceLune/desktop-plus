@@ -60,6 +60,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $v = (Get-Content app/custom.json -Raw | ConvertFrom-Json).version
-          $files = (Get-Item dist/nsis/*-windows-x64.exe, dist/nsis/latest.yml, dist/nsis/SHA256SUMS.txt).FullName
-          if ($files.Count -ne 3) { throw 'Unexpected assets' }
+          $files = (Get-Item dist/nsis/*-windows-x64.exe, dist/nsis/*.exe.blockmap, dist/nsis/latest.yml, dist/nsis/SHA256SUMS.txt).FullName
+          if ($files.Count -ne 4) { throw 'Unexpected assets' }
           gh release create "custom-v$v" --draft --target "$env:GITHUB_SHA" --title "Desktop Plus Custom $v" --notes-file docs/custom-release-notes.md @files
