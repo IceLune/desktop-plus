@@ -3,12 +3,20 @@ set -euo pipefail
 
 # This job runs only trusted scripts from the original custom commit.
 [[ "$GITHUB_REPOSITORY" == IceLune/desktop-plus && "$GITHUB_REF" == refs/heads/custom ]]
-[[ "$GITHUB_EVENT_NAME" == schedule && "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+[[ ( "$GITHUB_EVENT_NAME" == schedule || "$GITHUB_EVENT_NAME" == workflow_dispatch ) && "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 git fetch "$RUNNER_TEMP/candidate.bundle" refs/heads/auto-candidate
 test "$(git rev-parse FETCH_HEAD)" = "$CANDIDATE"
 test "$(git rev-parse "$CANDIDATE^1")" = "$GITHUB_SHA"
 test "$(git show "$CANDIDATE:app/custom.json" | jq -r .version)" = "$VERSION"
-upstream=$(git rev-parse "$CANDIDATE^2")
+notes="$RUNNER_TEMP/release-notes.md"
+if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+  upstream=$(git rev-parse "$CANDIDATE^2")
+  base=$(git merge-base "$GITHUB_SHA" "$upstream")
+  printf '同步 [Desktop Plus](https://github.com/desktop-plus/desktop-plus) 上游 `main` 分支。\n\n[查看本次上游变更 →](https://github.com/desktop-plus/desktop-plus/compare/%s...%s)\n' "$base" "$upstream" > "$notes"
+else
+  test "$(git diff --name-only "$GITHUB_SHA" "$CANDIDATE")" = app/custom.json
+  git show "$CANDIDATE:app/custom.json" | jq -er '.releaseNotesZh | select(length > 0)' > "$notes"
+fi
 tag="custom-v$VERSION"
 repo="repos/$GITHUB_REPOSITORY"
 installer="DesktopPlusCustom-v$VERSION-windows-x64.exe"
@@ -32,22 +40,17 @@ check_base() {
 check_base
 tags=$(gh api "$repo/releases" --paginate --jq '.[].tag_name')
 if grep -Fxq "$tag" <<< "$tags" || git show-ref --verify --quiet "refs/tags/$tag"; then
-  echo '版本或草稿已存在，保留现状。' >> "$GITHUB_STEP_SUMMARY"
-  exit 0
+  echo '版本已存在，停止发布。' >> "$GITHUB_STEP_SUMMARY"
+  exit 1
 fi
 
-# Stage all four attachments before updating the branch. Never overwrite a release.
-notes="同步 [Desktop Plus 上游提交](https://github.com/desktop-plus/desktop-plus/commit/$upstream)。Windows x64 安装包未签名，请核对 SHA256SUMS.txt。"
-gh release create "$tag" --draft --target custom --title "Desktop Plus Custom $VERSION" \
-  --notes "$notes" "${assets[@]/#/$dir/}"
-draft=$(gh api "$repo/releases" --jq ".[] | select(.draft and .tag_name == \"$tag\")")
-id=$(jq -er '.id' <<< "$draft")
+git push --atomic origin "$CANDIDATE:refs/heads/custom" "$CANDIDATE:refs/tags/$tag"
+gh release create "$tag" --verify-tag --latest --title "Desktop Plus Custom $VERSION" \
+  --notes-file "$notes" "${assets[@]/#/$dir/}" >> "$GITHUB_STEP_SUMMARY"
+release=$(gh api "$repo/releases/tags/$tag")
 for name in "${assets[@]}"; do
   digest=$(sha256sum "$dir/$name" | cut -d' ' -f1)
   jq -e --arg n "$name" --arg d "sha256:$digest" \
-    'any(.assets[]; .name == $n and .state == "uploaded" and .digest == $d)' <<< "$draft"
+    'any(.assets[]; .name == $n and .state == "uploaded" and .digest == $d)' <<< "$release"
 done
-check_base
-git push --atomic origin "$CANDIDATE:refs/heads/custom" "$CANDIDATE:refs/tags/$tag"
-gh api --method PATCH "$repo/releases/$id" -F draft=false -f make_latest=true \
-  -f target_commitish="$CANDIDATE" --jq .html_url >> "$GITHUB_STEP_SUMMARY"
+test "$(gh api "$repo/releases/latest" --jq .tag_name)" = "$tag"

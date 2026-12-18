@@ -26,36 +26,67 @@ export function nextConfig(config, latest, upstream) {
   return {
     ...config,
     version: match[1] + '.' + (Number(match[2]) + 1),
-    releaseNotes: 'Updated Desktop Plus to upstream commit ' + revision + '.',
-    releaseNotesZh: '同步 Desktop Plus 上游提交 ' + revision + '。',
+    releaseNotes: 'Synced Desktop Plus main at ' + revision + '.',
+    releaseNotesZh: '同步 Desktop Plus 上游 main 分支，提交 ' + revision + '。',
   }
+}
+
+export function manualConfig(config, latest, version, notes) {
+  const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
+  if (
+    !stable.test(version) ||
+    !stable.test(config.version) ||
+    latest !== 'custom-v' + config.version
+  )
+    throw new Error('请填写三段式版本号，并确认当前版本与 Latest 一致')
+  const parts = version.split('.').map(Number)
+  const previous = config.version.split('.').map(Number)
+  const first = parts.findIndex((n, i) => n !== previous[i])
+  if (parts.some(n => n > 65535) || first < 0 || parts[first] < previous[first])
+    throw new Error('版本号必须高于 Latest，每段不超过 65535')
+  const text = notes.replaceAll('\\n', '\n').trim()
+  if (!text) throw new Error('发布正式版必须填写更新说明')
+  return { ...config, version, releaseNotes: text, releaseNotesZh: text }
 }
 
 function prepare() {
   const git = (...args) =>
     execFileSync('git', args, { encoding: 'utf8' }).trim()
-  const report = JSON.parse(
-    readFileSync('coverage/upstream-report.json', 'utf8')
-  )
-  const reason = blocker(report)
-  if (reason) {
-    appendFileSync(
-      process.env.GITHUB_STEP_SUMMARY,
-      '\n暂停自动发布：' + reason + '\n'
-    )
-    return
-  }
-  const { head, upstream } = report
-  if (
-    head !== git('rev-parse', 'HEAD') ||
-    upstream !== git('rev-parse', 'refs/remotes/upstream/main')
-  )
-    throw new Error('预检提交已变化')
+  const head = git('rev-parse', 'HEAD')
   const config = JSON.parse(git('show', 'HEAD:app/custom.json'))
-  const next = nextConfig(config, process.env.LATEST_TAG, upstream)
-  // Build a merge commit without checking out or executing upstream files.
-  const tree = git('merge-tree', '--write-tree', head, upstream)
-  git('read-tree', tree)
+  const parents = ['-p', head]
+  let next
+  if (process.argv.includes('--manual')) {
+    next = manualConfig(
+      config,
+      process.env.LATEST_TAG,
+      process.env.RELEASE_VERSION.trim(),
+      process.env.RELEASE_NOTES
+    )
+    git('read-tree', head)
+  } else {
+    const report = JSON.parse(
+      readFileSync('coverage/upstream-report.json', 'utf8')
+    )
+    const reason = blocker(report)
+    if (reason) {
+      appendFileSync(
+        process.env.GITHUB_STEP_SUMMARY,
+        '\n暂停自动发布：' + reason + '\n'
+      )
+      return
+    }
+    const { upstream } = report
+    if (
+      report.head !== head ||
+      upstream !== git('rev-parse', 'refs/remotes/upstream/main')
+    )
+      throw new Error('预检提交已变化')
+    next = nextConfig(config, process.env.LATEST_TAG, upstream)
+    parents.push('-p', upstream)
+    // Keep upstream files out of the trusted working tree.
+    git('read-tree', git('merge-tree', '--write-tree', head, upstream))
+  }
   const blob = execFileSync('git', ['hash-object', '-w', '--stdin'], {
     input: JSON.stringify(next, null, 2) + '\n',
     encoding: 'utf8',
@@ -69,12 +100,9 @@ function prepare() {
   const commit = git(
     'commit-tree',
     git('write-tree'),
-    '-p',
-    head,
-    '-p',
-    upstream,
+    ...parents,
     '-m',
-    'Sync Desktop Plus ' + upstream.slice(0, 12) + ' for Custom ' + next.version
+    'Release Desktop Plus Custom ' + next.version
   )
   git('update-ref', 'refs/heads/auto-candidate', commit)
   git(

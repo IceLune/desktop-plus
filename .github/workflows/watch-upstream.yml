@@ -1,6 +1,17 @@
 name: 上游检查与自动发布
 
 on:
+  workflow_call:
+    inputs:
+      manual:
+        type: boolean
+        required: true
+      version:
+        type: string
+        required: true
+      notes:
+        type: string
+        required: true
   workflow_dispatch:
   schedule:
     - cron: '23 1 * * *'
@@ -13,7 +24,7 @@ permissions:
 jobs:
   check:
     continue-on-error: ${{ github.event_name == 'schedule' }}
-    name: 检查上游提交、冲突和英文文案
+    name: 准备版本并检查变更
     if: github.repository == 'IceLune/desktop-plus' && github.ref == 'refs/heads/custom'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -37,25 +48,32 @@ jobs:
       - name: 测试增量文案识别
         run: node --test script/upstream-diff.test.mjs script/prepare-upstream.test.mjs
       - name: 预检冲突和新增文案
+        if: ${{ !inputs.manual }}
         run: npm run i18n:upstream
       - name: 上传上游差异报告
         uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && hashFiles('coverage/upstream-report.json') != '' }}
+        if: ${{ !inputs.manual && !cancelled() && hashFiles('coverage/upstream-report.json') != '' }}
         with:
           name: upstream-report
           path: coverage/upstream-report.json
           retention-days: 30
       - name: 准备通过预检的合并提交
         id: prepare
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.manual == true)
         env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_NOTES: ${{ inputs.notes }}
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           LATEST_TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
           export LATEST_TAG
-          node script/prepare-upstream.mjs
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            node script/prepare-upstream.mjs --manual
+          else
+            node script/prepare-upstream.mjs
+          fi
       - name: 保存候选提交
         id: bundle
         if: steps.prepare.outputs.candidate != ''
@@ -66,10 +84,10 @@ jobs:
           retention-days: 2
           if-no-files-found: error
       - if: failure()
-        run: echo '预检未通过，停止自动发布。请查看检查日志和上游报告。' >> "$GITHUB_STEP_SUMMARY"
+        run: echo '预检未通过，停止发布。请查看检查日志。' >> "$GITHUB_STEP_SUMMARY"
 
   build:
-    continue-on-error: true
+    continue-on-error: ${{ github.event_name == 'schedule' }}
     name: 验证候选版本
     needs: check
     if: needs.check.outputs.candidate != ''
@@ -119,10 +137,10 @@ jobs:
         run: echo '候选版本验证未通过，未更新分支和正式版。' >> "$GITHUB_STEP_SUMMARY"
 
   publish:
-    continue-on-error: true
-    name: 合并并公开发布
+    continue-on-error: ${{ github.event_name == 'schedule' }}
+    name: 公开发布正式版
     needs: [check, build]
-    if: github.event_name == 'schedule' && needs.build.outputs.verified != ''
+    if: needs.build.outputs.verified != '' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.manual == true))
     concurrency: custom-release
     permissions:
       contents: write
@@ -149,4 +167,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash script/publish-upstream.sh
       - if: failure()
-        run: echo '发布中断，请核对分支、标签、草稿和 Latest。不会覆盖已有发布。' >> "$GITHUB_STEP_SUMMARY"
+        run: echo '发布中断，请核对分支、标签和 Latest。不会覆盖已有发布。' >> "$GITHUB_STEP_SUMMARY"

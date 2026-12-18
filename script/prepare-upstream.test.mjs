@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { blocker, nextConfig } from './prepare-upstream.mjs'
+import { blocker, nextConfig, manualConfig } from './prepare-upstream.mjs'
 
 const clean = {
   incoming: 1,
@@ -34,6 +34,25 @@ test('never replace a pending manual version', () => {
   assert.throws(() =>
     nextConfig({ version: '1.2.4' }, 'custom-v1.2.3', 'abcdef')
   )
+})
+
+test('manual releases require a newer Windows version and nonblank notes', () => {
+  const config = { version: '1.2.9' }
+  const create = (v, notes) => manualConfig(config, 'custom-v1.2.9', v, notes)
+  for (const v of [
+    '1.2.9',
+    '1.2.8',
+    '1.2',
+    '1.02.10',
+    'v1.2.10',
+    '2.0.65536',
+    '1.2.10-beta',
+  ]) {
+    assert.throws(() => create(v, 'Update'))
+  }
+  assert.throws(() => create('1.3.0', '   '))
+  assert.throws(() => manualConfig(config, 'custom-v1.2.8', '1.3.0', 'update'))
+  assert.equal(create('2.0.0', '更新').version, '2.0.0')
 })
 
 test('verified bundle contains a two-parent merge without changing custom', t => {
@@ -88,4 +107,35 @@ test('verified bundle contains a two-parent merge without changing custom', t =>
   assert.equal(git('show', commit + ':upstream.txt'), 'new')
   assert.ok(readFileSync(output, 'utf8').includes('candidate=' + commit))
   git('bundle', 'verify', 'candidate.bundle')
+  const manual = join(cwd, 'manual')
+  mkdirSync(manual)
+  const notes = '## 变更\\n- 修复 "登录" $(echo test)\\n- 更新图标'
+  execFileSync(
+    process.execPath,
+    [join(import.meta.dirname, 'prepare-upstream.mjs'), '--manual'],
+    {
+      cwd,
+      env: {
+        ...process.env,
+        LATEST_TAG: 'custom-v1.2.9',
+        RUNNER_TEMP: manual,
+        GITHUB_OUTPUT: join(manual, 'output'),
+        RELEASE_VERSION: '1.3.0',
+        RELEASE_NOTES: notes,
+      },
+    }
+  )
+  assert.equal(git('rev-parse', 'auto-candidate^'), head)
+  assert.equal(
+    git('diff', '--name-only', head, 'auto-candidate'),
+    'app/custom.json'
+  )
+  const pkg = JSON.parse(git('show', 'auto-candidate:app/custom.json'))
+  assert.equal(pkg.version, '1.3.0')
+  assert.equal(
+    pkg.releaseNotes,
+    '## 变更\n- 修复 "登录" $(echo test)\n- 更新图标'
+  )
+  assert.equal(pkg.releaseNotesZh, pkg.releaseNotes)
+  git('bundle', 'verify', 'manual/candidate.bundle')
 })
