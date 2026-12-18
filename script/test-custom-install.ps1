@@ -15,7 +15,7 @@ function Invoke-SetupTest([string]$file, [string]$arguments, [int]$expected = 0)
     throw "Unexpected installer exit code $($process.ExitCode) for $arguments"
   }
 }
-function Assert-CustomInstall([bool]$shortcut) {
+function Assert-CustomInstall([bool]$shortcut, [string]$version) {
   if (!(Test-Path $application) -or !(Test-Path $uninstall) -or !(Test-Path $menu) -or (Test-Path $desktop) -ne $shortcut) {
     Write-Host "App: $(Test-Path $application), uninstaller: $(Test-Path $uninstall), menu: $(Test-Path $menu), desktop: $(Test-Path $desktop)"
     throw "Incorrect app or shortcuts in $root (desktop expected: $shortcut)"
@@ -29,7 +29,7 @@ function Assert-CustomInstall([bool]$shortcut) {
     if ($target -ne $application) { throw "Unexpected target $target" }
   }
   $pkg = Get-Content "$root/resources/app/package.json" -Raw | ConvertFrom-Json
-  if ($pkg.version -ne (Get-Content app/custom.json -Raw | ConvertFrom-Json).version -or $pkg.productName -ne 'Desktop Plus Custom') {
+  if ($pkg.version -ne $version -or $pkg.productName -ne 'Desktop Plus Custom') {
     throw 'Unexpected installed version'
   }
 }
@@ -52,12 +52,27 @@ try {
   Remove-Item -LiteralPath $legacy
 }
 Invoke-SetupTest $setup '/S --updated' 3
-Invoke-SetupTest $setup "/S --no-desktop-shortcut /D=$root"
-Assert-CustomInstall $false
-# Exercise the update path and registry fallback with the same payload.
+# Test the public installer against the candidate without publishing the candidate.
+$target = (Get-Content app/custom.json -Raw | ConvertFrom-Json).version
+$latest = Invoke-RestMethod 'https://api.github.com/repos/IceLune/desktop-plus/releases/latest'
+if ($latest.tag_name -notmatch '^custom-v(\d+\.\d+\.\d+)$') { throw 'Unexpected Latest release' }
+$previous = $Matches[1]
+if ([version]$previous -lt [version]$target) {
+  $name = "DesktopPlusCustom-v$previous-windows-x64.exe"
+  $asset = $latest.assets | Where-Object name -ceq $name
+  $prior = Join-Path $env:RUNNER_TEMP $name
+  Invoke-WebRequest "https://github.com/IceLune/desktop-plus/releases/download/custom-v$previous/$name" -OutFile $prior
+  if ("sha256:$((Get-FileHash $prior).Hash)" -ne $asset.digest) { throw 'Invalid previous installer' }
+  Invoke-SetupTest $prior "/S --no-desktop-shortcut /D=$root"
+  Assert-CustomInstall $false $previous
+  Write-Host "Testing NSIS update $previous -> $target"
+} else {
+  Invoke-SetupTest $setup "/S --no-desktop-shortcut /D=$root"
+  Assert-CustomInstall $false $target
+}
 Invoke-SetupTest $setup '/S --updated'
-Assert-CustomInstall $false
+Assert-CustomInstall $false $target
 Remove-TestInstall
 Invoke-SetupTest $setup "/S /D=$root"
-Assert-CustomInstall $true
+Assert-CustomInstall $true $target
 Remove-TestInstall

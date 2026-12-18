@@ -1,5 +1,7 @@
 import { autoUpdater as squirrel } from 'electron'
 
+import { customUpdateFailure } from '../lib/custom-update-error'
+
 function createCustomUpdater() {
   const {
     NsisUpdater,
@@ -10,6 +12,7 @@ function createCustomUpdater() {
   })
   // NSIS reads InstallLocation. Passing /D via spawn leaves a trailing
   // quote on paths containing spaces in the assisted installer.
+  updater.logger = null
   updater.disableWebInstaller = true
   updater.disableDifferentialDownload = true
   updater.allowDowngrade = false
@@ -28,7 +31,7 @@ export async function checkForUpdate(getSquirrelUrl: () => Promise<string>) {
       const result = await custom.checkForUpdates()
       await result?.downloadPromise
     } catch (error) {
-      log.warn('Failed checking for or downloading Custom updates', error)
+      log.warn('Custom update failed', customUpdateFailure(error))
     }
   } else {
     squirrel.setFeedURL({ url: await getSquirrelUrl() })

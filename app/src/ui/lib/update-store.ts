@@ -47,6 +47,7 @@ export enum UpdateStatus {
 }
 
 export interface IUpdateState {
+  readonly customUpdateError?: string
   status: UpdateStatus
   lastSuccessfulCheck: Date | null
   isX64ToARM64ImmediateAutoUpdate: boolean
@@ -58,6 +59,7 @@ export interface IUpdateState {
 /** A store which contains the current state of the auto updater. */
 class UpdateStore {
   private emitter = new Emitter()
+  private customUpdateError?: string
   private status = UpdateStatus.UpdateNotChecked
   private lastSuccessfulCheck: Date | null = null
   private newReleases: ReadonlyArray<ReleaseSummary> | null = null
@@ -97,6 +99,12 @@ class UpdateStore {
   }
 
   private onAutoUpdaterError = (e: Electron.IpcRendererEvent, error: Error) => {
+    if (__RELEASE_CHANNEL__ === 'custom') {
+      this.status = UpdateStatus.UpdateNotChecked
+      this.customUpdateError = error.message
+      this.emitDidChange()
+      return
+    }
     this.status = UpdateStatus.UpdateNotAvailable
 
     if (__WIN32__) {
@@ -108,6 +116,7 @@ class UpdateStore {
   }
 
   private onCheckingForUpdate = () => {
+    this.customUpdateError = undefined
     this.status = UpdateStatus.CheckingForUpdates
     this.emitDidChange()
   }
@@ -179,6 +188,7 @@ class UpdateStore {
   /** The current auto updater state. */
   public get state(): IUpdateState {
     return {
+      customUpdateError: this.customUpdateError,
       status: this.status,
       lastSuccessfulCheck: this.lastSuccessfulCheck,
       newReleases: this.newReleases,

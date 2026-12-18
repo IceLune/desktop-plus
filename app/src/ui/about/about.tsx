@@ -1,4 +1,5 @@
 import { tr } from '../../lib/i18n'
+import { customUpdateMessage } from '../../lib/custom-update-error'
 import * as React from 'react'
 
 import { Row } from '../lib/row'
@@ -244,6 +245,13 @@ export class About extends React.Component<IAboutProps> {
           </LinkButton>
         </DialogError>
       )
+    }
+
+    if (__RELEASE_CHANNEL__ === 'custom') {
+      const reason = this.props.updateState.customUpdateError
+      return reason ? (
+        <DialogError>{customUpdateMessage(reason)}</DialogError>
+      ) : null
     }
 
     // Without background checks, there may not have been any check at all

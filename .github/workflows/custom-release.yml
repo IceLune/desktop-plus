@@ -1,6 +1,10 @@
 name: Draft Desktop Plus Custom
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [custom]
+    paths: [app/custom.json]
 
 permissions:
   contents: write
@@ -17,6 +21,18 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
+      - name: Check version before building a new draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = (Get-Content app/custom.json -Raw | ConvertFrom-Json).version
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected a stable version' }
+          $latest = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq .tag_name
+          if ($LASTEXITCODE -or $latest -notmatch '^custom-v(\d+\.\d+\.\d+)$' -or [version]$v -le [version]$Matches[1]) {
+            throw 'The new version must be higher than Latest'
+          }
+          $tags = gh api "repos/$env:GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name'
+          if ($LASTEXITCODE -or $tags -contains "custom-v$v") { throw 'Check existing releases and drafts' }
       - id: node
         run: |
           "version=$((Get-Content .nvmrc -Raw).Trim())" >> $env:GITHUB_OUTPUT

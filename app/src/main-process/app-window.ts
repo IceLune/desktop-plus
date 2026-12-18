@@ -1,5 +1,6 @@
 import { Menu, app, dialog, BrowserWindow, nativeTheme } from 'electron'
 import { autoUpdater, checkForUpdate, installUpdate } from './app-updater'
+import { customUpdateFailure } from '../lib/custom-update-error'
 import { shell } from '../lib/app-shell'
 import { Emitter, Disposable } from 'event-kit'
 import { encodePathAsUrl } from '../lib/path'
@@ -501,7 +502,13 @@ export class AppWindow {
   public setupAutoUpdater() {
     const onAutoUpdaterError = (error: Error) => {
       this.isDownloadingUpdate = false
-      ipcWebContents.send(this.window.webContents, 'auto-updater-error', error)
+      ipcWebContents.send(
+        this.window.webContents,
+        'auto-updater-error',
+        __RELEASE_CHANNEL__ === 'custom'
+          ? new Error(customUpdateFailure(error))
+          : error
+      )
     }
     autoUpdater.on('error', onAutoUpdaterError)
     this.addCleanupTask(() =>
