@@ -24,6 +24,7 @@ import { CopilotUserSettings } from './copilot-user-settings'
 import { SnapshotCard } from './snapshot-card'
 
 interface ICopilotPreferencesProps {
+  readonly commitMessageSettings?: React.ReactNode
   readonly selectedCopilotModelsByAccount: CopilotModelSelectionsByAccount
   readonly copilotModelsByAccount: CopilotModelsByAccount
   readonly copilotQuotaSnapshotsByAccount: CopilotQuotaSnapshotsByAccount
@@ -77,8 +78,11 @@ export class CopilotPreferences extends React.Component<ICopilotPreferencesProps
     return (
       <DialogContent className="copilot-tab">
         <div className="copilot-tab-content">
-          <div className="copilot-access-state">
-            {this.renderAccessState(accessState)}
+          <div className="copilot-settings-scroll">
+            {this.props.commitMessageSettings}
+            <div className="copilot-access-state">
+              {this.renderAccessState(accessState)}
+            </div>
           </div>
         </div>
       </DialogContent>
@@ -88,6 +92,7 @@ export class CopilotPreferences extends React.Component<ICopilotPreferencesProps
   private renderUserSettings(account: Account): JSX.Element {
     return (
       <CopilotUserSettings
+        commitMessageSettings={this.props.commitMessageSettings}
         account={account}
         selectedCopilotModels={this.getSelectedCopilotModels(account)}
         copilotModels={this.getCopilotModels(account)}
@@ -115,6 +120,7 @@ export class CopilotPreferences extends React.Component<ICopilotPreferencesProps
     return (
       <div className="copilot-tab-content">
         <div className="copilot-settings-scroll">
+          {this.props.commitMessageSettings}
           <div className="copilot-section copilot-account-snapshot-groups">
             {this.renderAccountSnapshotCardGroup('GitHub.com', dotComAccounts)}
             {this.renderAccountSnapshotCardGroup(

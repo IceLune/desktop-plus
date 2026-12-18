@@ -156,6 +156,22 @@
     overflow-y: auto;
   }
 
+  .copilot-commit-settings {
+    padding-bottom: var(--spacing-double);
+    border-bottom: 1px solid var(--box-border-color);
+
+    .copilot-instruction-file {
+      margin-top: var(--spacing);
+      font-size: var(--font-size-sm);
+
+      code {
+        display: block;
+        overflow-wrap: anywhere;
+        color: var(--text-secondary-color);
+      }
+    }
+  }
+
   .copilot-usage-empty {
     margin: 0;
     color: var(--text-secondary-color);

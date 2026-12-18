@@ -36,7 +36,9 @@ import { getMergeBase } from './merge'
 import { IStatusEntry } from '../status-parser'
 import { createLogParser } from './git-delimiter-parser'
 import { enableImagePreviewsForDDSFiles } from '../feature-flag'
-import { unstageAll } from './reset'
+import { getFilteredCommitDiff } from './commit-message-context'
+import { mkdtemp, rm } from 'fs/promises'
+import { tmpdir } from 'os'
 import { stageFiles } from './update-index'
 import { isAbsolute } from 'path'
 
@@ -349,7 +351,10 @@ export async function getWorkingDirectoryDiff(
   repository: Repository,
   file: WorkingDirectoryFileChange,
   hideWhitespaceInDiff: boolean = false,
-  options: { readonly noTextconv?: boolean } = {}
+  options: {
+    readonly noTextconv?: boolean
+    readonly env?: { GIT_INDEX_FILE: string }
+  } = {}
 ): Promise<IDiff> {
   // `--no-ext-diff` should be provided wherever we invoke `git diff` so that any
   // diff.external program configured by the user is ignored
@@ -401,7 +406,7 @@ export async function getWorkingDirectoryDiff(
     args,
     repository.path,
     'getWorkingDirectoryDiff',
-    { successExitCodes, encoding: 'buffer' }
+    { successExitCodes, encoding: 'buffer', env: options.env }
   )
   const lineEndingsChange = parseLineEndingsWarning(stderr)
 
@@ -577,42 +582,56 @@ export async function getResolutionDiff(
 export async function getFilesDiffText(
   repository: Repository,
   files: ReadonlyArray<WorkingDirectoryFileChange>,
-  commitish?: string
+  commitish?: string,
+  filtered = false,
+  signal?: AbortSignal
 ): Promise<string> {
-  // Clear the staging area, our diffs reflect the difference between the
-  // working directory and the last commit (if any) so our commits should
-  // do the same thing.
-  await unstageAll(repository)
-
-  await stageFiles(repository, files)
-
-  // `--no-ext-diff` should be provided wherever we invoke `git diff` so that any
-  // diff.external program configured by the user is ignored
-  const args = [
-    'diff',
-    '--no-ext-diff',
-    '--patch-with-raw',
-    '--no-color',
-    '--staged',
-    ...(commitish ? [commitish] : []),
-  ]
-  const successExitCodes = new Set([0])
-
-  const { stdout } = await git(args, repository.path, 'getFilesDiffText', {
-    successExitCodes,
-    encoding: 'buffer',
-  })
-
-  await unstageAll(repository)
-
-  // No more than 10MB
-  if (stdout.length > 10 * 1024 * 1024) {
-    throw new Error(tr('Diff is too large to render'))
+  // Never reset the user's real index when preparing a commit message.
+  const directory = await mkdtemp(
+    Path.join(tmpdir(), 'desktop-commit-message-')
+  )
+  const env = { GIT_INDEX_FILE: Path.join(directory, 'index') }
+  try {
+    const { stdout } = await git(
+      ['rev-parse', '--verify', '--quiet', 'HEAD'],
+      repository.path,
+      'commitMessageHead',
+      { env, signal, successExitCodes: new Set([0, 1]) }
+    )
+    const head = stdout.trim()
+    await git(
+      ['read-tree', head || '--empty'],
+      repository.path,
+      'commitMessageIndex',
+      { env, signal }
+    )
+    await stageFiles(repository, files, undefined, env)
+    signal?.throwIfAborted()
+    const base = commitish ? [commitish] : head ? [head] : []
+    if (filtered) {
+      return await getFilteredCommitDiff(repository.path, env, base, signal)
+    }
+    const result = await git(
+      [
+        'diff',
+        '--no-ext-diff',
+        '--patch-with-raw',
+        '--no-color',
+        '--staged',
+        ...base,
+        '--',
+      ],
+      repository.path,
+      'getFilesDiffText',
+      { env, signal, encoding: 'buffer' }
+    )
+    if (result.stdout.length > 10 * 1024 * 1024) {
+      throw new Error(tr('Diff is too large to render'))
+    }
+    return result.stdout.toString('utf8')
+  } finally {
+    await rm(directory, { recursive: true, force: true })
   }
-
-  // `.toString()` in a promise in case its a large buffer
-  const outputString = await (async () => stdout.toString('utf8'))()
-  return outputString
 }
 
 async function getImageDiff(

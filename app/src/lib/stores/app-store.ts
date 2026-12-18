@@ -1,4 +1,5 @@
 import { applyLanguage, LanguagePreference, tr } from '../i18n'
+import { getFilterCommitDiff } from '../copilot/commit-message-mode'
 import { storePushAfterCommit } from './helpers/commit-push-storage'
 import { verifyRepositoryGitSpawnFence } from '../git/repository-operation'
 import { AssistedCommitCoordinator } from '../assisted-commit/coordinator'
@@ -9348,10 +9349,13 @@ export class AppStore extends TypedBaseStore<IAppState> {
         const commitToAmend =
           this.repositoryStateCache.get(repository)?.commitToAmend?.sha ??
           undefined
+        const filtered = getFilterCommitDiff()
         const diff = await getFilesDiffText(
           repository,
           filesSelected,
-          commitToAmend ? `${commitToAmend}^` : undefined
+          commitToAmend ? `${commitToAmend}^` : undefined,
+          filtered,
+          signal
         )
         if (!diff) {
           return false
@@ -9370,7 +9374,8 @@ export class AppStore extends TypedBaseStore<IAppState> {
             .get(repository)
             ?.changesState.currentRepoRulesInfo?.commitMessagePatterns.getRules() ??
             [],
-          signal
+          signal,
+          filtered
         )
 
         this._setCommitMessage(repository, {
@@ -9382,7 +9387,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
 
         this.statsStore.increment('generateCommitMessageCount')
       } catch (e) {
-        if (e instanceof CommitMessageGenerationCancelledError) {
+        if (
+          signal.aborted ||
+          e instanceof CommitMessageGenerationCancelledError
+        ) {
           return false
         }
 

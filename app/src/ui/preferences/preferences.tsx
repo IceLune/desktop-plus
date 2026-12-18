@@ -53,6 +53,12 @@ import {
   defaultCopyPathNormalization,
 } from '../../models/copy-path-normalization'
 import { CopilotPreferences } from './copilot'
+import { getCopilotBaseDirectory } from '../../lib/stores/copilot-store'
+import { CommitMessageSettings } from './commit-message-settings'
+import {
+  getFilterCommitDiff,
+  setFilterCommitDiff,
+} from '../../lib/copilot/commit-message-mode'
 import type {
   CopilotFeature,
   CopilotModelsByAccount,
@@ -242,6 +248,7 @@ interface IPreferencesState {
   readonly selectedGitHookEnvShell: string | undefined
   // Whether the preferences related to Git hooks environment have been changed
   readonly hooksPreferencesDirty: boolean
+  readonly filterCommitDiff: boolean
   readonly copyPathNormalization: CopyPathNormalization
 
   readonly selectedCopilotModelsByAccount: CopilotModelSelectionsByAccount
@@ -340,6 +347,7 @@ export class Preferences extends React.Component<
       hooksPreferencesDirty: false,
       copyPathNormalization:
         this.props.copyPathNormalization ?? defaultCopyPathNormalization,
+      filterCommitDiff: getFilterCommitDiff(),
       selectedCopilotModelsByAccount: this.props.selectedCopilotModelsByAccount,
       alwaysUseCopilotForConflictResolution:
         this.props.alwaysUseCopilotForConflictResolution,
@@ -716,6 +724,14 @@ export class Preferences extends React.Component<
       case PreferencesTab.Copilot:
         View = (
           <CopilotPreferences
+            commitMessageSettings={
+              <CommitMessageSettings
+                getCopilotBaseDirectory={getCopilotBaseDirectory}
+                repositoryPath={this.props.repository?.path}
+                filtered={this.state.filterCommitDiff}
+                onChange={this.onFilterCommitDiffChanged}
+              />
+            }
             selectedCopilotModelsByAccount={
               this.state.selectedCopilotModelsByAccount
             }
@@ -1198,6 +1214,10 @@ export class Preferences extends React.Component<
     })
   }
 
+  private onFilterCommitDiffChanged = (filterCommitDiff: boolean) => {
+    this.setState({ filterCommitDiff })
+  }
+
   private onAlwaysUseCopilotForConflictResolutionChanged = (
     checked: boolean
   ) => {
@@ -1586,6 +1606,7 @@ export class Preferences extends React.Component<
 
     dispatcher.setCopyPathNormalization(this.state.copyPathNormalization)
 
+    setFilterCommitDiff(this.state.filterCommitDiff)
     dispatcher.setSelectedCopilotModelsByAccount(
       this.state.selectedCopilotModelsByAccount
     )

@@ -27,6 +27,7 @@ import { SnapshotCard } from './snapshot-card'
 import type { Model } from '../../lib/copilot/types'
 
 interface ICopilotUserSettingsProps {
+  readonly commitMessageSettings?: React.ReactNode
   readonly account: Account
   readonly selectedCopilotModels: CopilotModelSelections
   readonly copilotModels: ReadonlyArray<Model> | null
@@ -87,6 +88,7 @@ export class CopilotUserSettings extends React.Component<ICopilotUserSettingsPro
     return (
       <div className="copilot-tab-content">
         <div className="copilot-settings-scroll">
+          {this.props.commitMessageSettings}
           {this.renderUsage()}
           <div className="copilot-section">{content}</div>
         </div>

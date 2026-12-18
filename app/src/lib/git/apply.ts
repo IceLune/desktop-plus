@@ -19,7 +19,8 @@ import { assertNever } from '../fatal-error'
 export async function applyPatchToIndex(
   repository: Repository,
   file: WorkingDirectoryFileChange,
-  certifiedDiff?: ITextDiff | ILargeTextDiff
+  certifiedDiff?: ITextDiff | ILargeTextDiff,
+  env?: { GIT_INDEX_FILE: string }
 ): Promise<void> {
   // If the file was a rename we have to recreate that rename since we've
   // just blown away the index. Think of this block of weird looking commands
@@ -35,7 +36,8 @@ export async function applyPatchToIndex(
     await git(
       ['--literal-pathspecs', 'add', '--update', '--', file.status.oldPath],
       repository.path,
-      'applyPatchToIndex'
+      'applyPatchToIndex',
+      { env }
     )
 
     // Figure out the blob oid of the removed file
@@ -43,7 +45,8 @@ export async function applyPatchToIndex(
     const oldFile = await git(
       ['--literal-pathspecs', 'ls-tree', 'HEAD', '--', file.status.oldPath],
       repository.path,
-      'applyPatchToIndex'
+      'applyPatchToIndex',
+      { env }
     )
 
     const [info] = oldFile.stdout.split('\t', 1)
@@ -53,7 +56,8 @@ export async function applyPatchToIndex(
     await git(
       ['update-index', '--add', '--cacheinfo', mode, oid, file.path],
       repository.path,
-      'applyPatchToIndex'
+      'applyPatchToIndex',
+      { env }
     )
   }
 
@@ -66,7 +70,8 @@ export async function applyPatchToIndex(
   ]
 
   const diff =
-    certifiedDiff ?? (await getWorkingDirectoryDiff(repository, file))
+    certifiedDiff ??
+    (await getWorkingDirectoryDiff(repository, file, false, { env }))
 
   if (diff.kind !== DiffType.Text && diff.kind !== DiffType.LargeText) {
     const { kind } = diff
@@ -90,7 +95,10 @@ export async function applyPatchToIndex(
   }
 
   const patch = await formatPatch(file, diff)
-  await git(applyArgs, repository.path, 'applyPatchToIndex', { stdin: patch })
+  await git(applyArgs, repository.path, 'applyPatchToIndex', {
+    stdin: patch,
+    env,
+  })
 
   return Promise.resolve()
 }
