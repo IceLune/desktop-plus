@@ -50,7 +50,20 @@ jobs:
           persist-credentials: false
       - name: 准备环境并检查汉化和登录
         uses: ./.github/actions/check-custom
+      - name: 计算预览编译缓存标识
+        id: webpack
+        shell: pwsh
+        run: |
+          "prefix=preview-webpack-v1-${{ hashFiles('.nvmrc', 'package-lock.json', 'app/package-lock.json', 'vendor/**', 'app/webpack*.ts', 'app/app-info.ts', 'app/package-info.ts', 'script/webpack-koffi.ts', 'tsconfig.json', 'app/src/**/tsconfig.json') }}-" >> $env:GITHUB_OUTPUT
+      - name: 恢复预览编译缓存
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/preview-webpack
+          key: ${{ steps.webpack.outputs.prefix }}${{ github.sha }}
+          restore-keys: ${{ steps.webpack.outputs.prefix }}
       - name: 构建 Windows 预览版
+        env:
+          DESKTOP_PREVIEW_CACHE: ${{ runner.temp }}/preview-webpack
         run: npm run build:preview
       - name: 验证便携版文件
         run: |
