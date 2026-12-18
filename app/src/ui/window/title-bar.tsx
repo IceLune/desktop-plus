@@ -1,5 +1,6 @@
 import * as React from 'react'
 import memoizeOne from 'memoize-one'
+import { encodePathAsUrl } from '../../lib/path'
 import { WindowState } from '../../lib/window-state'
 import { WindowControls } from './window-controls'
 import { desktopPlusLogo } from '../octicons/desktop-plus-logo'
@@ -132,7 +133,18 @@ export class TitleBar extends React.Component<ITitleBarProps> {
       this.props.titleBarStyle === 'light' ? 'light-title-bar' : ''
 
     const appIcon = this.props.showAppIcon ? (
-      <Octicon className="app-icon" symbol={desktopPlusLogo} />
+      __RELEASE_CHANNEL__ === 'custom' ? (
+        <img
+          className="app-icon"
+          src={encodePathAsUrl(__dirname, 'static/logo.png')}
+          width={16}
+          height={16}
+          draggable={false}
+          alt=""
+        />
+      ) : (
+        <Octicon className="app-icon" symbol={desktopPlusLogo} />
+      )
     ) : null
 
     const onTitlebarDoubleClick = __DARWIN__

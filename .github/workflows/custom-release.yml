@@ -53,8 +53,18 @@ jobs:
         run: node script/test-custom-feed.cjs dist/nsis $env:previous
       - name: Test migration guard, custom path, updates and removal
         env:
+          TEST_CUSTOM_PROFILE: 'true'
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: ./script/test-custom-install.ps1
+      - name: Measure differential download against the verified previous installer
+        run: |
+          $latest = Get-Content "$env:RUNNER_TEMP/latest-release.json" -Raw | ConvertFrom-Json
+          $name = "DesktopPlusCustom-v$env:previous-windows-x64.exe.blockmap"
+          $asset = $latest.assets | Where-Object name -ceq $name
+          $map = Join-Path $env:RUNNER_TEMP $name
+          Invoke-WebRequest "https://github.com/IceLune/desktop-plus/releases/download/custom-v$env:previous/$name" -OutFile $map
+          if ("sha256:$((Get-FileHash $map).Hash)" -ne $asset.digest) { throw 'Invalid previous blockmap' }
+          node script/test-custom-feed.cjs dist/nsis $env:previous $env:RUNNER_TEMP
       - name: Create a draft only
         env:
           GH_TOKEN: ${{ github.token }}

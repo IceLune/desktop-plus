@@ -70,8 +70,16 @@ if ([version]$previous -lt [version]$target) {
   Invoke-SetupTest $setup "/S --no-desktop-shortcut /D=$root"
   Assert-CustomInstall $false $target
 }
+function Test-UpgradeProfile([string]$mode) {
+  $profilePath = Join-Path $env:APPDATA 'Desktop Plus Preview'
+  if ($mode -eq '--seed' -and (Test-Path $profilePath)) { throw 'Unexpected existing profile' }
+  & node_modules/electron/dist/electron.exe script/test-custom-profile.cjs "--user-data-dir=$profilePath" $mode | Out-Host
+  if ($LASTEXITCODE -ne 0) { throw "Profile test failed: $mode" }
+}
+if ($env:TEST_CUSTOM_PROFILE -eq 'true') { Test-UpgradeProfile '--seed' }
 Invoke-SetupTest $setup '/S --updated'
 Assert-CustomInstall $false $target
+if ($env:TEST_CUSTOM_PROFILE -eq 'true') { Test-UpgradeProfile '--verify' }
 Remove-TestInstall
 Invoke-SetupTest $setup "/S /D=$root"
 Assert-CustomInstall $true $target

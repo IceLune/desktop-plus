@@ -38,6 +38,7 @@ function launch() {
           APPDATA: dir,
           XDG_CACHE_HOME: dir,
           TEST_FEED: folder,
+          TEST_PRIOR: process.argv[4] ? path.resolve(process.argv[4]) : '',
         },
       }
     )
@@ -69,8 +70,17 @@ async function verify(app) {
   assert.equal(fs.statSync(payload).size, manifest.files[0].size)
   let transfers = 0
   let ranges = 0
+  let rangeBytes = 0
+  const prior = process.env.TEST_PRIOR
+  const oldFile = 'DesktopPlusCustom-v' + app.getVersion() + '-windows-x64.exe'
+  const oldMap = path.join(prior, oldFile + '.blockmap')
+  if (prior) {
+    assert.ok(fs.existsSync(oldMap))
+    assert.ok(fs.existsSync(path.join(prior, oldFile)))
+  }
   let differential = false
   let corrupt = true
+  let cancelTransfer
   let channel
   const server = createServer((req, res) => {
     const url = new URL(req.url, channel)
@@ -85,12 +95,19 @@ async function verify(app) {
       )
     } else if (url.pathname === '/' + file + '.blockmap') {
       fs.createReadStream(payload + '.blockmap').pipe(res)
+    } else if (
+      differential &&
+      prior &&
+      url.pathname === '/' + oldFile + '.blockmap'
+    ) {
+      fs.createReadStream(oldMap).pipe(res)
     } else if (url.pathname === '/' + file) {
       transfers++
       if (corrupt) res.end('invalid installer')
       else if (differential && req.headers.range) {
         const [, a, b] = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range)
         ranges++
+        rangeBytes += Number(b) - Number(a) + 1
         res.writeHead(206, {
           'Content-Range':
             'bytes ' + a + '-' + b + '/' + manifest.files[0].size,
@@ -101,7 +118,11 @@ async function verify(app) {
         )
       } else {
         res.setHeader('Content-Length', manifest.files[0].size)
-        fs.createReadStream(payload).pipe(res)
+        const stream = fs.createReadStream(payload)
+        res.on('close', () => stream.destroy())
+        if (cancelTransfer)
+          stream.once('data', () => setImmediate(cancelTransfer))
+        stream.pipe(res)
       }
     } else {
       res.writeHead(404).end()
@@ -116,18 +137,27 @@ async function verify(app) {
       differential = mode === 'delta'
       const cache = path.join(dir, 'test-cache')
       if (differential) {
-        // Simulate a prior installer with one changed block and no pending download.
-        const zlib = require('node:zlib')
-        const map = JSON.parse(
-          zlib.gunzipSync(fs.readFileSync(payload + '.blockmap'))
-        )
-        map.files[0].checksums[0] = 'changed'
-        fs.renameSync(path.join(cache, 'pending'), path.join(cache, 'previous'))
-        fs.copyFileSync(payload, path.join(cache, 'installer.exe'))
-        fs.writeFileSync(
-          path.join(cache, 'current.blockmap'),
-          zlib.gzipSync(JSON.stringify(map))
-        )
+        // Start with a clean prior installation, without the preceding full download's blockmap.
+        fs.renameSync(cache, path.join(dir, 'full-download-cache'))
+        fs.mkdirSync(cache)
+        if (prior) {
+          fs.copyFileSync(
+            path.join(prior, oldFile),
+            path.join(cache, 'installer.exe')
+          )
+        } else {
+          // Keep a synthetic one-block fixture for builds without a prior release.
+          const zlib = require('node:zlib')
+          const map = JSON.parse(
+            zlib.gunzipSync(fs.readFileSync(payload + '.blockmap'))
+          )
+          map.files[0].checksums[0] = 'changed'
+          fs.copyFileSync(payload, path.join(cache, 'installer.exe'))
+          fs.writeFileSync(
+            path.join(cache, 'current.blockmap'),
+            zlib.gzipSync(JSON.stringify(map))
+          )
+        }
       }
       const before = transfers
       const updater = new NsisUpdater({
@@ -141,18 +171,24 @@ async function verify(app) {
       updater.disableDifferentialDownload = false
       updater.autoDownload = false
       let progress = false
-      updater.on('download-progress', () => {
-        progress = true
+      updater.on('download-progress', info => {
+        if (info.bytesPerSecond > 0 && info.percent > 0) progress = true
       })
       updater.logger = null
       const result = await updater.checkForUpdates()
       assert.equal(result.isUpdateAvailable, true)
+      assert.equal(result.updateInfo.version, manifest.version)
+      assert.equal(result.updateInfo.files[0].size, manifest.files[0].size)
+      assert.equal(result.updateInfo.releaseNotes, manifest.releaseNotes)
+      assert.equal(result.updateInfo.releaseNotesZh, manifest.releaseNotesZh)
       assert.equal(transfers, before)
       assert.equal(result.downloadPromise, null)
+      cancelTransfer =
+        mode === 'cancel' ? () => result.cancellationToken.cancel() : undefined
       const task = updater.downloadUpdate(result.cancellationToken)
       if (mode === 'cancel') {
-        result.cancellationToken.cancel()
         await assert.rejects(task, /cancel/i)
+        assert.equal(transfers, before + 1)
       } else if (corrupt) {
         await assert.rejects(task, /checksum|sha512/i)
       } else {
@@ -160,7 +196,29 @@ async function verify(app) {
         if (differential) {
           assert.ok(ranges > 0)
           assert.equal(transfers - before, ranges)
-        } else assert.ok(progress)
+          if (prior) {
+            const maps =
+              fs.statSync(oldMap).size + fs.statSync(payload + '.blockmap').size
+            const full = manifest.files[0].size
+            const saved = full - rangeBytes - maps
+            console.log(
+              JSON.stringify({
+                full,
+                rangeBytes,
+                ranges,
+                maps,
+                saved,
+                savedPercent: ((100 * saved) / full).toFixed(2),
+              })
+            )
+            assert.ok(saved > 0)
+          }
+        }
+        assert.ok(progress)
+        const hash = require('node:crypto').createHash('sha512')
+        for await (const chunk of fs.createReadStream(download))
+          hash.update(chunk)
+        assert.equal(hash.digest('base64'), manifest.files[0].sha512)
         assert.equal(
           path.dirname(download),
           path.join(dir, 'test-cache', 'pending')
