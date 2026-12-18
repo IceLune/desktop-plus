@@ -1,3 +1,5 @@
+**English** · [简体中文](docs/zh-CN/LICENSE.md)
+
 Copyright (c) GitHub, Inc.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

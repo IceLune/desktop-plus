@@ -1,3 +1,5 @@
+**English** · [简体中文](docs/zh-CN/SECURITY.md)
+
 GitHub takes the security of our software products and services seriously, including the open source code repositories managed through our GitHub organizations, such as [GitHub](https://github.com/GitHub).
 
 If you believe you have found a security vulnerability in this GitHub-owned open source repository, please report it first through [GitHub's bug bounty program on HackerOne](https://hackerone.com/github).

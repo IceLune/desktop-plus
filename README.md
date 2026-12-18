@@ -1,4 +1,10 @@
+**English** · [简体中文](docs/zh-CN/README.md)
+
 # GH Desktop Plus
+
+**[Download Desktop Plus Custom (Windows x64)](https://github.com/IceLune/desktop-plus/releases/latest)** · [Code of Conduct](CODE_OF_CONDUCT.md) · [Contributing](.github/CONTRIBUTING.md) · [MIT License](LICENSE.md) · [Security](SECURITY.md)
+
+This repository maintains Desktop Plus Custom. Download the installer ending in `-windows-x64.exe`. Switch between English and Simplified Chinese under **File → Options → Appearance → Display language**. The cross-platform installation commands and signing information below apply to upstream Desktop Plus.
 
 This is an **up-to-date** fork of [GitHub Desktop](https://desktop.github.com) with additional features and improvements.
 

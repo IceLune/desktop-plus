@@ -1,3 +1,5 @@
+**English** · [简体中文](../docs/zh-CN/CONTRIBUTING.md)
+
 # Contributing to GitHub Desktop
 
 :+1: :tada: :sparkling_heart: Thanks for your interest! :sparkling_heart: :tada: :+1:
@@ -55,7 +57,7 @@ reports :mag_right:.
 
 Before creating bug reports, please check [this list](#before-submitting-a-bug-report)
 as you might find out that you don't need to create one. When you are creating
-a bug report, please [include as many details as possible](#how-do-i-submit-a-good-bug-report).
+a bug report, please [include as many details as possible](#how-do-i-submit-a-bug-report).
 Fill out the required template, the information it asks for helps us resolve issues faster.
 
 #### Before Submitting A Bug Report
@@ -89,7 +91,7 @@ community understand your suggestion :pencil: and find related suggestions
 
 Before creating enhancement suggestions, please check [this list](#before-submitting-an-enhancement-suggestion)
 as you might find out that you don't need to create one. When you are creating
-an enhancement suggestion, please [include as many details as possible](#how-do-i-submit-a-good-enhancement-suggestion).
+an enhancement suggestion, please [include as many details as possible](#how-do-i-submit-an-enhancement-suggestion).
 Fill in [the template](ISSUE_TEMPLATE/feature_request.yaml), including the steps
 that you imagine you would take if the feature you're requesting existed.
 

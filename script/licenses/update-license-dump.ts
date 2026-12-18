@@ -68,8 +68,13 @@ export async function updateLicenseDump(
   // legal-eagle still chooses to ignore the LICENSE at the root
   // this injects the current license and pins the source URL before we
   // dump the JSON file to disk
-  const licenseSource = path.join(projectRoot, 'LICENSE')
-  const licenseText = await readFile(licenseSource, { encoding: 'utf-8' })
+  const licenseSource = path.join(projectRoot, 'LICENSE.md')
+  const licenseDocument = await readFile(licenseSource, { encoding: 'utf-8' })
+  // Keep the language selector out of the bundled copyright notice.
+  const licenseText = licenseDocument.replace(
+    /^\*\*English\*\*[^\n]*\n\r?\n/,
+    ''
+  )
   const appVersion = getVersion()
 
   summary[`desktop@${appVersion}`] = {
