@@ -1,7 +1,7 @@
 # E2E Smoke Tests
 
 This document explains the end-to-end smoke test harness added for GitHub
-Desktop, what it covers, how it runs locally and in CI, and which repository
+Desktop, what it covers, how it runs locally, and which repository
 files make up the implementation.
 
 ## Overview
@@ -59,7 +59,7 @@ The fixture supports three effective launch modes.
 ### Installed app
 
 If `DESKTOP_E2E_APP_PATH` is set, the fixture launches the executable at that
-path. This is the mode used by CI after the app has been packaged and installed.
+path.
 
 This matters most on Windows, where Squirrel update behavior depends on running
 from a real installed application layout.
@@ -70,7 +70,7 @@ If `DESKTOP_E2E_APP_PATH` is not set and `DESKTOP_E2E_APP_MODE` is not set to
 `unpackaged`, the fixture resolves the packaged app path from `dist` and launches
 that executable directly.
 
-This is the default E2E mode because CI uses production-like packaged artifacts.
+This is the default E2E mode.
 
 ### Unpackaged app
 
@@ -173,36 +173,12 @@ The tests use it to:
 - reset the captured request log
 - inspect which requests the app made
 
-## CI Design
-
-The `e2e-smoke` job in `.github/workflows/ci.yml` runs separately from the main
-`build` job.
-
-It currently:
-
-- checks out the repository
-- uses the shared CI environment setup action
-- builds the production app with `DESKTOP_E2E_UPDATES_URL` pointed at the mock
-  server
-- uses the shared Windows signing action when needed
-- packages the app
-- installs the app on macOS and Windows
-- exports `DESKTOP_E2E_APP_PATH`
-- runs `npm run test:e2e:run:packaged`
-- uploads `playwright-videos` as artifacts so traces and videos are retained
-
-The CI job intentionally tests production-like packaged or installed artifacts.
-This catches failures that do not show up when running only webpack output.
-
 ## Windows-Specific Notes
 
 Windows needed a few extra pieces to keep the suite stable.
 
 - the smoke suite only runs updater coverage against an installed app path on
   Windows
-- the workflow installs the generated Squirrel setup executable silently and
-  discovers the installed `GitHubDesktop.exe` path
-- installer failures dump Squirrel log files for diagnosis
 - the E2E fixtures kill lingering `Update.exe` and `GitHubDesktop.exe` process
   trees during teardown to avoid hangs and races with the mock server
 
@@ -215,9 +191,6 @@ Artifacts include:
 - Playwright videos recorded through the Electron fixture
 - trace zip files saved from the Playwright context
 
-The workflow uploads that directory as an artifact so CI failures can be
-inspected after the run completes.
-
 The fixture also forwards renderer console errors and page errors to the job log
 to make failures easier to diagnose when the app dies before Playwright can make
 useful assertions.
@@ -228,8 +201,7 @@ useful assertions.
   the entire UI surface.
 - Updater tests simulate update availability rather than downloading valid
   signed release artifacts.
-- Windows updater behavior is realistic only when running from an installed app,
-  which is why CI uses installer-based setup there.
+- Windows updater behavior is realistic only when running from an installed app.
 - Local unpackaged mode is meant for fast iteration, not as a perfect substitute
   for packaged/install-time validation.
 
@@ -238,5 +210,4 @@ useful assertions.
 - Use `npm run test:e2e:unpackaged` when iterating locally on the smoke suite or
   nearby app behavior.
 - Use `npm run test:e2e:packaged` when you need parity with the packaged runtime.
-- Rely on the CI `e2e-smoke` job for the final check against production-like
-  packaged and installed artifacts.
+- Set `DESKTOP_E2E_APP_PATH` to test an installed executable.
