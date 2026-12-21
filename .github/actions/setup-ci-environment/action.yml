@@ -31,7 +31,7 @@ runs:
           node_modules
           app/node_modules
           ~/AppData/Local/electron/Cache
-        key: win2022-x64-modules-v1-${{ inputs.node-version }}-${{ hashFiles('package*.json', 'app/package*.json', '.npmrc', 'app/.npmrc', 'vendor/**', 'script/post-install.ts', 'script/npm.ts', '.github/actions/setup-ci-environment/action.yml') }}
+        key: win2022-x64-modules-v1-${{ inputs.node-version }}-${{ hashFiles('package*.json', 'app/package*.json', '.npmrc', 'app/.npmrc', 'app/.prebuild-installrc', 'vendor/**', 'script/post-install.ts', 'script/npm.ts', '.github/actions/setup-ci-environment/action.yml') }}
 
     - name: Use Node.js ${{ inputs.node-version }}
       uses: actions/setup-node@v6
@@ -61,6 +61,7 @@ runs:
       env:
         npm_config_arch: ${{ inputs.arch }}
         TARGET_ARCH: ${{ inputs.arch }}
+        DESKTOP_SKIP_PLAYWRIGHT_INSTALL: '1'
 
     - name: Install arm64 cross-compilation tools
       if: ${{ runner.os == 'Linux' && inputs.arch == 'arm64' }}

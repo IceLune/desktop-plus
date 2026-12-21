@@ -226,14 +226,10 @@ interface IRepositoryGroupHeaderProps {
   /** Whether only this header is rendered, hiding the group's repositories */
   readonly collapsed: boolean
 
-  /** The user-given name of the group, or null if it's not a custom group */
-  readonly groupName: string | null
-
   /** Whether the repositories in this group are currently being pulled */
   readonly isPulling: boolean
   readonly onToggleCollapsed: (group: RepositoryListGroup) => void
   readonly onPullAll: (group: RepositoryListGroup) => void
-  readonly onDelete: (groupName: string) => void
   readonly onContextMenu: (
     group: RepositoryListGroup,
     event: React.MouseEvent<HTMLDivElement>
@@ -253,9 +249,7 @@ interface IRepositoryGroupHeaderProps {
 }
 
 /**
- * Wraps a repository group header adding a button to pull all repositories in
- * the group and, for custom groups, a button to delete the group, with the same
- * actions available on right-click.
+ * A collapsible repository group header with a shortcut to pull the group.
  */
 class RepositoryGroupHeader extends React.Component<IRepositoryGroupHeaderProps> {
   private onContextMenu = (event: React.MouseEvent<HTMLDivElement>) => {
@@ -303,13 +297,6 @@ class RepositoryGroupHeader extends React.Component<IRepositoryGroupHeaderProps>
     this.props.onPullAll(this.props.group)
   }
 
-  private onDeleteClick = (event: React.MouseEvent) => {
-    event.stopPropagation()
-    if (!this.props.isClickSuppressed() && this.props.groupName !== null) {
-      this.props.onDelete(this.props.groupName)
-    }
-  }
-
   private renderPullAllButton() {
     const { isPulling, label } = this.props
     const pullLabel = tr('Pull all repositories in "{0}"', label)
@@ -323,32 +310,20 @@ class RepositoryGroupHeader extends React.Component<IRepositoryGroupHeaderProps>
         ariaLabel={pullLabel}
         disabled={isPulling}
       >
-        <Octicon
-          symbol={isPulling ? syncClockwise : octicons.arrowDown}
-          className={isPulling ? 'spin' : undefined}
-        />
-      </Button>
-    )
-  }
-
-  private renderDeleteGroupButton(groupName: string) {
-    const deleteLabel = tr('Delete group "{0}"', groupName)
-
-    return (
-      <Button
-        className="delete-group-button"
-        onClick={this.onDeleteClick}
-        onKeyDown={this.onButtonKeyDown}
-        tooltip={deleteLabel}
-        ariaLabel={deleteLabel}
-      >
-        <Octicon symbol={octicons.trash} />
+        {isPulling ? (
+          <Octicon symbol={syncClockwise} className="spin" />
+        ) : (
+          <>
+            <Octicon symbol={octicons.arrowDown} />
+            {__DARWIN__ ? tr('Pull All') : tr('Pull all')}
+          </>
+        )}
       </Button>
     )
   }
 
   public render() {
-    const { label, collapsed, groupName } = this.props
+    const { label, collapsed } = this.props
 
     return (
       <Draggable
@@ -370,11 +345,6 @@ class RepositoryGroupHeader extends React.Component<IRepositoryGroupHeaderProps>
             onClick={this.onToggleCollapsed}
             onKeyDown={this.onButtonKeyDown}
           >
-            <Octicon
-              symbol={
-                collapsed ? octicons.triangleRight : octicons.triangleDown
-              }
-            />
             <TooltippedContent
               className="filter-list-group-header"
               tooltip={label}
@@ -383,9 +353,11 @@ class RepositoryGroupHeader extends React.Component<IRepositoryGroupHeaderProps>
             >
               {label}
             </TooltippedContent>
+            <Octicon
+              symbol={collapsed ? octicons.chevronDown : octicons.chevronUp}
+            />
           </button>
           {this.renderPullAllButton()}
-          {groupName !== null && this.renderDeleteGroupButton(groupName)}
         </div>
       </Draggable>
     )
@@ -785,11 +757,9 @@ export class RepositoriesList extends React.Component<
         group={group}
         label={this.getGroupLabel(group)}
         collapsed={this.isGroupCollapsed(group)}
-        groupName={getCustomGroupName(group)}
         isPulling={this.state.pullingGroupKeys.has(groupKey)}
         onToggleCollapsed={this.onToggleGroupCollapsed}
         onPullAll={this.onPullAllInGroup}
-        onDelete={this.onDeleteGroup}
         onContextMenu={this.onGroupHeaderContextMenu}
         canDrag={
           isReorderableRepositoryGroup(group) &&

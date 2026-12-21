@@ -626,7 +626,7 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
         currentState.expectedLogin,
         shortLived
       )
-      shell.openExternal(url).then(opened => {
+      shell.openInBrowser(url).then(opened => {
         if (opened === false) {
           reject(
             new Error(

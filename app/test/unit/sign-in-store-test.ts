@@ -129,7 +129,7 @@ describe('SignInStore', () => {
         __WIN32__: true,
         __RELEASE_CHANNEL__: 'preview',
       })
-      const open = t.mock.method(shell, 'openExternal', async () => true)
+      const open = t.mock.method(shell, 'openInBrowser', async () => true)
       signInStore.beginDotComSignIn()
       await signInStore.authenticateWithBrowser()
       const state = signInStore.getState()
@@ -140,7 +140,7 @@ describe('SignInStore', () => {
     })
 
     it('stops waiting when Windows cannot open the browser', async t => {
-      t.mock.method(shell, 'openExternal', async () => false)
+      t.mock.method(shell, 'openInBrowser', async () => false)
       signInStore.beginDotComSignIn()
       await signInStore.authenticateWithBrowser()
       await new Promise<void>(resolve => setImmediate(resolve))
@@ -769,7 +769,7 @@ describe('SignInStore', () => {
 
     it('opens OAuth with the required login and signup disabled', async t => {
       const openedURLs: string[] = []
-      t.mock.method(shell, 'openExternal', async (url: string) => {
+      t.mock.method(shell, 'openInBrowser', async (url: string) => {
         openedURLs.push(url)
       })
       signInStore.beginSignInForAccount(getDotComAPIEndpoint(), 'mona+work')

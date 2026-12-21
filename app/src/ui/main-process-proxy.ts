@@ -202,7 +202,8 @@ export async function showFolderContents(
 }
 
 export const preparePreviewOAuth = invokeProxy('prepare-preview-oauth', 0)
-export const openExternal = invokeProxy('open-external', 1)
+/** Opens an HTTP(S) URL, validated by the main process, in the default browser. */
+export const openInBrowser = invokeProxy('open-in-browser', 1)
 export const moveItemToTrash = invokeProxy('move-to-trash', 1)
 
 const writeClipboardTextProxy = invokeProxy('write-clipboard-text', 1)
@@ -517,6 +518,12 @@ export const getNotificationsPermission = invokeProxy(
 /** Tell the main process to request the app's permission to display notifications */
 export const requestNotificationsPermission = invokeProxy(
   'request-notifications-permission',
+  0
+)
+
+/** Opens the operating system's notification settings using a fixed destination. */
+export const openNotificationSettings = invokeProxy(
+  'open-notification-settings',
   0
 )
 

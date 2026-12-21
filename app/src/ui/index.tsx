@@ -114,8 +114,7 @@ if (hasCustomBrand(__RELEASE_CHANNEL__)) {
 }
 
 if (!process.env.TEST_ENV) {
-  /* This is the magic trigger for webpack to go compile
-   * our sass into css and inject it into the DOM. */
+  // The bundler extracts this stylesheet; index.html loads the resulting CSS.
   require('../../styles/desktop.scss')
 }
 

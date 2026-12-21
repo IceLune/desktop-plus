@@ -80,6 +80,7 @@ import {
   parseModelKey,
 } from '../copilot/byok'
 import { getConflictResolutionModelDisplay } from '../copilot/conflict-resolution-model'
+import { selectFilesForCommitMessageDiff } from '../copilot-commit-message'
 import type {
   CopilotModelRequest,
   CopilotProviderConfig,
@@ -9352,7 +9353,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
         const filtered = getFilterCommitDiff()
         const diff = await getFilesDiffText(
           repository,
-          filesSelected,
+          !filtered || commitToAmend
+            ? filesSelected
+            : selectFilesForCommitMessageDiff(filesSelected),
           commitToAmend ? `${commitToAmend}^` : undefined,
           filtered,
           signal
@@ -10721,9 +10724,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
     }
   }
 
-  /** Takes a URL and opens it using the system default application */
+  /** Opens an HTTP(S) URL in the system default browser. */
   public _openInBrowser(url: string): Promise<boolean> {
-    return shell.openExternal(url)
+    return shell.openInBrowser(url)
   }
 
   public async _getBranchNamePresets(

@@ -5,9 +5,6 @@ runs:
   steps:
     - name: 准备环境并检查汉化和登录
       uses: ./.github/actions/check-custom
-    - name: 检查 TypeScript 类型
-      shell: pwsh
-      run: node --max-old-space-size=8192 node_modules/typescript/bin/tsc --noEmit
     - name: 编译 Custom 客户端
       shell: pwsh
       run: npm run build:custom

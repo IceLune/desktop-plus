@@ -19,6 +19,7 @@ import {
 } from '../../models/account'
 import { DialogContent, DialogPreferredFocusClassName } from '../dialog'
 import { CallToAction } from '../lib/call-to-action'
+import { LinkButton } from '../lib/link-button'
 import type { Model } from '../../lib/copilot/types'
 import { CopilotUserSettings } from './copilot-user-settings'
 import { SnapshotCard } from './snapshot-card'
@@ -107,6 +108,7 @@ export class CopilotPreferences extends React.Component<ICopilotPreferencesProps
           this.props.onAlwaysUseCopilotForConflictResolutionChanged
         }
         onConfigureCustomProviders={this.props.onConfigureCustomProviders}
+        footer={this.renderOptOutLink()}
       />
     )
   }
@@ -129,6 +131,17 @@ export class CopilotPreferences extends React.Component<ICopilotPreferencesProps
           </div>
           {this.props.commitMessageSettings}
         </div>
+        {this.renderOptOutLink()}
+      </div>
+    )
+  }
+
+  private renderOptOutLink(): JSX.Element {
+    return (
+      <div className="copilot-tab-footer">
+        <LinkButton uri="https://gh.io/disable-copilot-in-github-desktop">
+          {tr('How to disable Copilot in GitHub Desktop')}
+        </LinkButton>
       </div>
     )
   }

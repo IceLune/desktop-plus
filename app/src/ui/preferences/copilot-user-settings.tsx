@@ -28,6 +28,7 @@ import type { Model } from '../../lib/copilot/types'
 
 interface ICopilotUserSettingsProps {
   readonly commitMessageSettings?: React.ReactNode
+  readonly footer?: JSX.Element
   readonly account: Account
   readonly selectedCopilotModels: CopilotModelSelections
   readonly copilotModels: ReadonlyArray<Model> | null
@@ -92,6 +93,7 @@ export class CopilotUserSettings extends React.Component<ICopilotUserSettingsPro
           <div className="copilot-section">{content}</div>
           {this.props.commitMessageSettings}
         </div>
+        {this.props.footer}
       </div>
     )
   }

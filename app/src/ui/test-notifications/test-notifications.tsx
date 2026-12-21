@@ -31,6 +31,7 @@ import {
   supportsNotificationsPermissionRequest,
 } from 'desktop-notifications'
 import { LinkButton } from '../lib/link-button'
+import { openNotificationSettings } from '../main-process-proxy'
 
 enum TestNotificationType {
   PullRequestReview,
@@ -222,7 +223,7 @@ export class TestNotifications extends React.Component<
           {tr(
             ' Desktop Plus has no permission to display notifications. Please, enable them in the'
           )}{' '}
-          <LinkButton uri={notificationSettingsURL}>
+          <LinkButton onClick={openNotificationSettings}>
             {tr('Notifications Settings')}
           </LinkButton>
           {tr('.')}
@@ -237,7 +238,7 @@ export class TestNotifications extends React.Component<
     return (
       <>
         {tr('Make sure notifications are {0} for Desktop Plus in the ', verb)}
-        <LinkButton uri={notificationSettingsURL}>
+        <LinkButton onClick={openNotificationSettings}>
           {tr('Notifications Settings')}
         </LinkButton>
         {tr('.')}

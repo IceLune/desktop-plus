@@ -1,4 +1,5 @@
 import { tr } from '../../lib/i18n'
+import { SystemDefaultProgramLabel } from '../../models/editor-override'
 import * as React from 'react'
 import * as Path from 'path'
 import memoizeOne from 'memoize-one'
@@ -362,6 +363,7 @@ export class SelectedCommits extends DiffPresentationStateComponent<
           onContextMenu={this.onContextMenu}
           onRowDoubleClick={this.onRowDoubleClick}
           treeView={this.props.fileTreeView}
+          navigateFolders={this.props.fileTreeView}
           getFolderContextMenuItems={this.getFolderContextMenuItems}
         />
       </>
@@ -557,6 +559,7 @@ export class SelectedCommits extends DiffPresentationStateComponent<
       },
       {
         label: openInExternalEditor,
+        hidden: externalEditorLabel === SystemDefaultProgramLabel,
         action: () => this.props.onOpenInExternalEditor(file.path),
         enabled: fileExistsOnDisk,
       },
