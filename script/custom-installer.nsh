@@ -72,7 +72,25 @@
   FunctionEnd
 !macroend
 
+; Windows can follow the old executable into the uninstaller's old-install
+; directory. Replace the stored file identity as well as the working directory.
+!macro refreshCustomShortcut link
+  ${If} ${FileExists} "${link}"
+    CreateShortCut "${link}" "$appExe" "" "$appExe" 0 "" "" "${APP_DESCRIPTION}"
+    WinShell::SetLnkAUMI "${link}" "${APP_ID}"
+  ${EndIf}
+!macroend
+
 !macro customInstall
+  ${If} ${isUpdated}
+    ; CreateShortCut takes its working directory from $OUTDIR. Only refresh
+    ; existing links so opting out or deleting a shortcut survives updates.
+    SetOutPath "$INSTDIR"
+    !insertmacro refreshCustomShortcut "$newStartMenuLink"
+    ${IfNot} ${isNoDesktopShortcut}
+      !insertmacro refreshCustomShortcut "$newDesktopLink"
+    ${EndIf}
+  ${EndIf}
   ${IfNot} ${Silent}
   ${AndIfNot} ${isUpdated}
   ${AndIf} $desktopChoice == ${BST_UNCHECKED}

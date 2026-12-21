@@ -25,8 +25,10 @@ function Assert-CustomInstall([bool]$shortcut, [string]$version) {
   foreach ($file in @($menu, $desktop)) {
     if (!(Test-Path $file)) { continue }
     $link = $shell.NameSpace((Split-Path $file)).ParseName((Split-Path $file -Leaf))
-    $target = $link.GetLink.Path
-    if ($target -ne $application) { throw "Unexpected target $target" }
+    $shortcutInfo = $link.GetLink
+    if ($shortcutInfo.Path -ne $application -or $shortcutInfo.WorkingDirectory -ne $root) {
+      throw "Invalid shortcut $file -> $($shortcutInfo.Path) (working directory: $($shortcutInfo.WorkingDirectory))"
+    }
   }
   $pkg = Get-Content "$root/resources/app/package.json" -Raw | ConvertFrom-Json
   if ($pkg.version -ne $version -or $pkg.productName -ne 'Desktop Plus Custom') {
@@ -81,6 +83,36 @@ Invoke-SetupTest $setup '/S --updated'
 Assert-CustomInstall $false $target
 if ($env:TEST_CUSTOM_PROFILE -eq 'true') { Test-UpgradeProfile '--verify' }
 Remove-TestInstall
+
+# Repeat the upgrade with shortcuts enabled. Reproduce Windows following the
+# old executable into a still-existing temporary directory during an update.
+if ([version]$previous -lt [version]$target) {
+  Invoke-SetupTest $prior "/S /D=$root"
+  Assert-CustomInstall $true $previous
+} else {
+  Invoke-SetupTest $setup "/S /D=$root"
+  Assert-CustomInstall $true $target
+}
+$staleDir = Join-Path $env:RUNNER_TEMP "shortcut-$([guid]::NewGuid())\old-install"
+New-Item -ItemType Directory -Path $staleDir -Force | Out-Null
+$staleExe = Join-Path $staleDir 'DesktopPlusCustom.exe'
+Copy-Item -LiteralPath $application -Destination $staleExe
+$shell = New-Object -ComObject Shell.Application
+foreach ($file in @($menu, $desktop)) {
+  $item = $shell.NameSpace((Split-Path $file)).ParseName((Split-Path $file -Leaf))
+  $link = $item.GetLink
+  $link.Path = $staleExe
+  $link.WorkingDirectory = $staleDir
+  $link.Save()
+  if ($item.GetLink.Path -ne $staleExe -or $item.GetLink.WorkingDirectory -ne $staleDir) {
+    throw "Could not simulate a stale shortcut: $file"
+  }
+}
+Invoke-SetupTest $setup '/S --updated'
+Assert-CustomInstall $true $target
+Remove-TestInstall
+
+# Also check the candidate's default desktop shortcut on a clean install.
 Invoke-SetupTest $setup "/S /D=$root"
 Assert-CustomInstall $true $target
 Remove-TestInstall
