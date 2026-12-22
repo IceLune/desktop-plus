@@ -31,6 +31,7 @@ import {
 } from '../../../models/diff'
 import { DiffParser } from '../../diff-parser'
 import { git } from '../core'
+import { parseCommitStats } from '../commit-message-context'
 import { getLocalGitEnvironment } from '../execution-environment'
 import {
   AssistedCommitError,
@@ -368,7 +369,8 @@ async function frozenDiff(
   base: string,
   tree: string,
   paths: ReadonlyArray<string>,
-  parseText: boolean = true
+  parseText: boolean = true,
+  maxPatchBytes = Infinity
 ): Promise<{ readonly text: string; readonly parsed: IRawDiff | null }> {
   const result = await privateGit(
     data,
@@ -389,6 +391,10 @@ async function frozenDiff(
     'assistedCommitFrozenDiff',
     { encoding: 'buffer' }
   )
+  // Oversized patches need only the selected tree's numstat for planning.
+  if (result.stdout.length > maxPatchBytes) {
+    return { text: '', parsed: null }
+  }
   const text = result.stdout.toString('utf8')
   const parsed =
     parseText &&
@@ -464,6 +470,92 @@ async function ensurePartialDiffIsUntransformed(
       }
     }
   }
+}
+
+const maxFileDiffBytes = 8000
+
+/** Only inspect the frozen selection. Never read unselected working tree lines. */
+async function filterForPlanning(
+  context: Parameters<typeof privateGit>[0],
+  baseTree: string,
+  selectedTree: string,
+  files: ReadonlyArray<IFrozenFile>,
+  changes: ReadonlyArray<IAssistedCommitChange>
+) {
+  const { stdout } = await privateGit(
+    context,
+    [
+      'diff',
+      '--no-ext-diff',
+      '--no-textconv',
+      '--no-renames',
+      '--raw',
+      '--numstat',
+      '-z',
+      baseTree,
+      selectedTree,
+      '--',
+    ],
+    'assistedCommitSelectedStats'
+  )
+  const stats = parseCommitStats(stdout)
+  const byPath = new Map(stats.map(stat => [stat.path, stat]))
+  const sizes = new Map<string, number>()
+  for (const { path, diff } of changes) {
+    sizes.set(path, (sizes.get(path) ?? 0) + Buffer.byteLength(diff))
+  }
+
+  // Prefer small, complete patches. A single changed line can be megabytes.
+  let remaining = 40000
+  const detailed = new Set<string>()
+  const lineCount = (stat: typeof stats[number]) =>
+    Number(stat.added) + Number(stat.removed)
+  const candidates = stats.filter(
+    stat => stat.added !== '-' && lineCount(stat) <= 200
+  )
+  for (const stat of candidates.sort((a, b) => lineCount(a) - lineCount(b))) {
+    const size = sizes.get(stat.path)
+    if (size && size <= Math.min(remaining, maxFileDiffBytes)) {
+      remaining -= size
+      detailed.add(stat.path)
+    }
+  }
+
+  // Never let a model assign line ranges it cannot see. An atomic ID owns
+  // the frozen selected entry, including only selected lines for partial files.
+  const summaries = new Map<string, IAssistedCommitChange>()
+  const plannedFiles = files.map(file => {
+    const path = file.file.path
+    const stat = byPath.get(path)
+    if (!stat || detailed.has(path)) {
+      return file
+    }
+    const id = file.atomicId ?? file.hunks[0].id
+    const status = file.file.status
+    const renamed = status.kind === AppFileStatusKind.Renamed
+    const copied = status.kind === AppFileStatusKind.Copied
+    const removed = renamed
+      ? byPath.get(status.oldPath)?.removed ?? stat.removed
+      : stat.removed
+    summaries.set(
+      path,
+      Object.freeze({
+        id,
+        kind: 'atomic',
+        path,
+        ...(renamed || copied ? { oldPath: status.oldPath } : {}),
+        diff: `Git status ${
+          renamed ? 'R' : copied ? 'C' : stat.status
+        }, additions ${stat.added}, deletions ${removed}. Patch omitted.`,
+      })
+    )
+    return { ...file, atomicId: id, hunks: [] }
+  })
+  const plannedChanges = changes.flatMap(change => {
+    const summary = summaries.get(change.path)
+    return !summary ? [change] : change.id === summary.id ? [summary] : []
+  })
+  return { files: plannedFiles, changes: plannedChanges }
 }
 
 /**
@@ -910,9 +1002,11 @@ export async function captureAssistedCommitSnapshot(
       )
       const diff = large
         ? {
-            text: `Selected content change: ${JSON.stringify(
-              file.path
-            )} (too large for hunk splitting)\n`,
+            text: options.filterCommitDiff
+              ? ''
+              : `Selected content change: ${JSON.stringify(
+                  file.path
+                )} (too large for hunk splitting)\n`,
             parsed: null,
           }
         : await frozenDiff(
@@ -920,7 +1014,8 @@ export async function captureAssistedCommitSnapshot(
             baseTree,
             fullTree,
             paths,
-            base?.mode !== '120000' && full?.mode !== '120000'
+            base?.mode !== '120000' && full?.mode !== '120000',
+            options.filterCommitDiff && !partial ? maxFileDiffBytes : Infinity
           )
       const text = utf8 && diff.parsed !== null && !diff.parsed.isBinary
       const modeChange =
@@ -1028,15 +1123,20 @@ export async function captureAssistedCommitSnapshot(
             scratchIndex
           )
         : fullTree
+      // Git conversion can normalize a reported modification back to HEAD.
+      // Keep the original UI selection for recovery, but omit it from planning.
       if (selectedTree === baseTree) {
-        throw new AssistedCommitError(
-          'unsafe-selection',
-          `Selected file has no commit delta: ${JSON.stringify(file.path)}`,
-          { diagnostic: 'no-commit-delta' }
-        )
+        continue
       }
       const selectedDiff = partial
-        ? await frozenDiff(context, baseTree, selectedTree, paths)
+        ? await frozenDiff(
+            context,
+            baseTree,
+            selectedTree,
+            paths,
+            true,
+            options.filterCommitDiff ? maxFileDiffBytes : Infinity
+          )
         : diff
       const atomic =
         renamed ||
@@ -1120,12 +1220,30 @@ export async function captureAssistedCommitSnapshot(
       }
       files.push({ file, state, base, selected, baseBytes, atomicId, hunks })
     }
+    // Only an explicitly empty request may create an empty commit.
+    if (request.files.length > 0 && files.length === 0) {
+      throw new AssistedCommitError(
+        'unsafe-selection',
+        'There are no changes to commit.',
+        { diagnostic: 'no-commit-delta' }
+      )
+    }
     const selectedTree = await writeTree(
       context,
       baseTree,
       files.flatMap(fileTreeUpdates),
       scratchIndex
     )
+    const planning =
+      options.filterCommitDiff && files.length > 0
+        ? await filterForPlanning(
+            context,
+            baseTree,
+            selectedTree,
+            files,
+            changes
+          )
+        : { files, changes }
     const id = randomUUID()
     const snapshot: IAssistedCommitSnapshot = Object.freeze({
       id,
@@ -1135,7 +1253,7 @@ export async function captureAssistedCommitSnapshot(
       selectedTree,
       analysis: Object.freeze({
         snapshotId: id,
-        changes: Object.freeze(changes),
+        changes: Object.freeze(planning.changes),
       }),
       originalSelection: request.files,
     })
@@ -1152,7 +1270,7 @@ export async function captureAssistedCommitSnapshot(
       environment,
       baseTree,
       zeroId: '0'.repeat(baseTree.length),
-      files,
+      files: planning.files,
       phase: 'captured',
     }
     await verifyHead(data, head.sha)

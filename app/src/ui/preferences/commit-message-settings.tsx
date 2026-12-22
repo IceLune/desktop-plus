@@ -84,7 +84,7 @@ export function CommitMessageSettings({
   return (
     <div className="copilot-section copilot-commit-settings">
       <Select
-        label={tr('Commit message generation mode')}
+        label={tr('Commit message and assisted commit mode')}
         value={filtered ? 'filtered' : 'full'}
         onChange={changeMode}
       >
@@ -94,10 +94,10 @@ export function CommitMessageSettings({
       <p className="settings-description">
         {filtered
           ? tr(
-              'Analyze selected paths and line counts locally. Send a file overview and selected changes to Copilot.'
+              'Use file paths and line counts to select diffs locally. Assisted commits group changes without a detailed diff as one unit per file.'
             )
           : tr(
-              'Send the complete Git diff for the selected changes to Copilot. Diffs over 10 MiB are rejected.'
+              'Send full diffs for commit messages (10 MiB limit). Assisted commits use the original prompt (4 MiB limit).'
             )}
       </p>
       <h2>{tr('Copilot instruction files')}</h2>

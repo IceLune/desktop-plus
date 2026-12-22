@@ -16,6 +16,8 @@ export type AssistedCommitProgress =
 
 /** Capture/validation controls; cancellation never abandons in-flight Git. */
 export interface IAssistedCommitOperationOptions {
+  /** Group selected changes without sending every patch to the planner. */
+  readonly filterCommitDiff?: boolean
   /** Cooperative cancellation checked before and after awaited operations. */
   readonly signal?: AbortSignal
   /** An awaited progress observer; observer failures interrupt the transaction. */

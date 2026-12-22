@@ -1,4 +1,5 @@
 import { tr } from '../i18n'
+import { getFilterCommitDiff } from '../copilot/commit-message-mode'
 import {
   IAssistedCommitSnapshot,
   IValidatedAssistedCommitPlan,
@@ -151,6 +152,7 @@ export async function executeAssistedCommitRun(
   const onProgress = (progress: AssistedCommitProgress) =>
     withoutRepositoryGitAccess(() => context.progress(run, progress))
   const options = {
+    filterCommitDiff: getFilterCommitDiff(),
     signal: run.controller.signal,
     onProgress,
     onRecovery: run.metrics.recovery,

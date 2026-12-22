@@ -30,6 +30,8 @@ import {
   DiffType,
 } from '../../../src/models/diff'
 import { Repository } from '../../../src/models/repository'
+import { buildAssistedCommitUserPrompt } from '../../../src/lib/copilot-assisted-commit'
+import { generateCommitMessagePromptTags } from '../../../src/lib/copilot-prompt'
 import {
   AppFileStatusKind,
   WorkingDirectoryFileChange,
@@ -80,6 +82,160 @@ describe('git/assisted-commit', () => {
     )
     assert.strictEqual(await rawGit(repository, ['write-tree']), result.tree)
     assert.throws(() => getSnapshotData(result.snapshot), /disposed/)
+  })
+
+  it('skips unchanged selected files after Git normalizes line endings', async t => {
+    const repository = await seed(t, {
+      '.gitattributes': '*.prefab text eol=lf\n',
+      'a.prefab': 'one\ntwo\n',
+      'z.prefab': 'original\n',
+      code: 'before\n',
+    })
+    const first = join(repository.path, 'a.prefab')
+    const last = join(repository.path, 'z.prefab')
+    await writeFile(first, 'temporary\n')
+    await writeFile(last, 'temporary\n')
+    await writeFile(join(repository.path, 'code'), 'after\n')
+    const input = await request(repository)
+    assert.strictEqual(input.files.length, 3)
+    // The UI still lists both files, but neither contributes a Git change.
+    await writeFile(first, 'one\r\ntwo\r\n')
+    await writeFile(last, 'original\n')
+
+    const result = await single(repository, input)
+    assert.deepStrictEqual(
+      result.snapshot.analysis.changes.map(change => change.path),
+      ['code']
+    )
+    assert.strictEqual(result.snapshot.originalSelection.length, 3)
+    assert.strictEqual(result.commits.length, 1)
+    assert.strictEqual(
+      await rawGit(repository, ['diff', '--name-only', 'HEAD^', 'HEAD']),
+      'code'
+    )
+    assert.strictEqual(await readFile(first, 'utf8'), 'one\r\ntwo\r\n')
+    finalizeAssistedCommitTransaction(result)
+  })
+
+  it('never turns an unchanged selection into an empty commit', async t => {
+    const repository = await seed(t, { file: 'original\n', other: 'old\n' })
+    const path = join(repository.path, 'file')
+    await writeFile(join(repository.path, 'other'), 'staged\n')
+    await rawGit(repository, ['add', '--', 'other'])
+    await writeFile(path, 'temporary\n')
+    const input = await request(repository, ['file'])
+    assert.strictEqual(input.files.length, 1)
+    await writeFile(path, 'original\n')
+    const original = await tip(repository)
+    const index = await indexPath(repository)
+    const before = await readFile(index)
+    for (const allowEmptyCommit of [false, true]) {
+      await assert.rejects(
+        single(repository, { ...input, allowEmptyCommit }),
+        (error: unknown) =>
+          error instanceof AssistedCommitError &&
+          error.diagnostic === 'no-commit-delta' &&
+          error.message === 'There are no changes to commit.'
+      )
+      assert.strictEqual(await tip(repository), original)
+      assert.deepStrictEqual(await readFile(index), before)
+    }
+  })
+
+  it('filters long lines by path without dropping changes or relying on extensions', async t => {
+    const repository = await seed(t, {
+      'a.json': 'old\n',
+      'b.json': 'old\n',
+      'c.json': 'old\n',
+    })
+    const huge = 'long line ' + 'x'.repeat(2200000) + '\n'
+    await writeFile(join(repository.path, 'a.json'), huge)
+    await writeFile(join(repository.path, 'b.json'), huge)
+    await writeFile(join(repository.path, 'c.json'), 'small edit\n')
+    const input = await request(repository)
+    const tags = generateCommitMessagePromptTags()
+    const tree = await withAssistedCommitSnapshot(
+      repository,
+      input,
+      async snapshot => {
+        assert.throws(
+          () => buildAssistedCommitUserPrompt(snapshot.analysis, tags),
+          /exceeds the assisted commit input limit/
+        )
+        return snapshot.selectedTree
+      }
+    )
+
+    await withAssistedCommitSnapshot(
+      repository,
+      input,
+      async snapshot => {
+        const prompt = buildAssistedCommitUserPrompt(snapshot.analysis, tags)
+        assert.ok(Buffer.byteLength(prompt) < 2048)
+        assert.ok(!prompt.includes('long line'))
+        assert.ok(prompt.includes('small edit'))
+        assert.strictEqual(snapshot.selectedTree, tree)
+        assert.strictEqual(snapshot.analysis.changes.length, 3)
+        for (const change of snapshot.analysis.changes) {
+          if (change.path !== 'c.json') {
+            assert.strictEqual(change.kind, 'atomic')
+            assert.match(change.diff, /additions 1, deletions 1/)
+          }
+        }
+        const plan = await validateAssistedCommitPlan(
+          snapshot,
+          splitPlan(snapshot)
+        )
+        const result = await executeAssistedCommitPlan(snapshot, plan)
+        assert.strictEqual(result.tree, tree)
+        assert.strictEqual(result.commits.length, 3)
+        finalizeAssistedCommitTransaction(result)
+      },
+      { filterCommitDiff: true }
+    )
+  })
+
+  it('groups only selected hunks when line counts exceed the local filter', async t => {
+    const base = Array.from({ length: 180 }, (_, i) => 'old ' + i + '\n')
+    const repository = await seed(t, { file: base.join('') })
+    const selected = base.map((line, i) =>
+      i < 55 || (i >= 80 && i < 135) ? 'new ' + i + '\n' : line
+    )
+    const working = [...selected]
+    working[170] = 'not selected\n'
+    const path = join(repository.path, 'file')
+    await writeFile(path, working.join(''))
+    const input = await request(repository)
+    const file = input.files[0]
+    const diff = await getWorkingDirectoryDiff(repository, file)
+    assert.ok(diff.kind === DiffType.Text)
+    assert.strictEqual(diff.hunks.length, 3)
+    let selection = DiffSelection.fromInitialSelection(DiffSelectionType.None)
+    for (const hunk of diff.hunks.slice(0, 2)) {
+      selection = selection.withRangeSelection(
+        hunk.unifiedDiffStart,
+        hunk.lines.length,
+        true
+      )
+    }
+    const result = await single(
+      repository,
+      {
+        ...input,
+        files: [file.withSelection(selection)],
+      },
+      { filterCommitDiff: true }
+    )
+    const changes = result.snapshot.analysis.changes
+    assert.strictEqual(changes.length, 1)
+    assert.strictEqual(changes[0].kind, 'atomic')
+    assert.match(changes[0].diff, /additions 110, deletions 110/)
+    assert.deepStrictEqual(
+      await commitBytes(repository, result.commits[0], 'file'),
+      Buffer.from(selected.join(''))
+    )
+    assert.strictEqual(await readFile(path, 'utf8'), working.join(''))
+    finalizeAssistedCommitTransaction(result)
   })
 
   it('materializes every tree before committing separable files', async t => {
