@@ -80,15 +80,15 @@ import {
   migrateLegacyConfigDir,
 } from './migrate-config-dir'
 
-// Migrate the config directory from a previous app name (if needed) before
-// anything touches the userData directory.
-if (__RELEASE_CHANNEL__ === 'preview' || __RELEASE_CHANNEL__ === 'custom') {
-  // Keep onboarding and automatic Git LFS setup away from the user's Git config.
+// Installed Custom inherits Git's normal configuration. Both Custom channels
+// keep their own app profile and skip migration from other Desktop clients.
+if (__RELEASE_CHANNEL__ === 'preview') {
+  // Only portable previews isolate Git onboarding and LFS configuration.
   process.env.GIT_CONFIG_GLOBAL = Path.join(
     app.getPath('userData'),
     '.gitconfig'
   )
-} else {
+} else if (__RELEASE_CHANNEL__ !== 'custom') {
   migrateLegacyConfigDir()
 }
 

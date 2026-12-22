@@ -1,6 +1,10 @@
 !macro customHeader
   !define MUI_LANGDLL_WINDOWTITLE "安装语言 / Installer Language"
   !define MUI_LANGDLL_INFO "请选择语言 / Please select a language."
+  LangString CustomUpdating ${LANG_ENGLISH} "Updating Desktop Plus Custom…"
+  LangString CustomUpdating ${LANG_SIMPCHINESE} "正在更新 Desktop Plus Custom…"
+  LangString CustomReopen ${LANG_ENGLISH} "The app will reopen automatically."
+  LangString CustomReopen ${LANG_SIMPCHINESE} "更新完成后将自动重新打开。"
   LangString OldSetup ${LANG_ENGLISH} "Exit Desktop Plus Custom 1.0.0 and uninstall it in Windows Settings > Apps before running this wizard again. Your profile will be kept."
   LangString OldSetup ${LANG_SIMPCHINESE} "请先退出 Desktop Plus Custom 1.0.0，在 Windows 设置 → 应用中卸载旧版，再重新运行此向导。账号和配置会保留。"
   LangString ConfirmTitle ${LANG_ENGLISH} "Ready to install"
@@ -28,6 +32,11 @@
       Quit
     ${EndIf}
     StrCpy $INSTDIR $0
+    ; Background installs on quit omit --force-run and should stay silent.
+    ${If} ${Silent}
+    ${AndIf} ${isForceRun}
+      Banner::show /set 76 "$(CustomReopen)" "$(CustomUpdating)"
+    ${EndIf}
   ${EndIf}
   StrCpy $desktopChoice ${BST_CHECKED}
 !macroend
@@ -83,6 +92,10 @@
 
 !macro customInstall
   ${If} ${isUpdated}
+    ${If} ${Silent}
+    ${AndIf} ${isForceRun}
+      Banner::destroy
+    ${EndIf}
     ; CreateShortCut takes its working directory from $OUTDIR. Only refresh
     ; existing links so opting out or deleting a shortcut survives updates.
     SetOutPath "$INSTDIR"
