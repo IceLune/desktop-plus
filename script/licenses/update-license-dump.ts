@@ -69,8 +69,16 @@ export async function updateLicenseDump(
   // legal-eagle still chooses to ignore the LICENSE at the root
   // this injects the current license and pins the source URL before we
   // dump the JSON file to disk
-  const licenseSource = path.join(projectRoot, 'LICENSE')
-  const licenseText = await readFile(licenseSource, { encoding: 'utf-8' })
+  const licenseSource = path.join(projectRoot, 'LICENSE.md')
+  const document = await readFile(licenseSource, { encoding: 'utf-8' })
+  // Bundle the original notice without the translation or Markdown controls.
+  const original = /<\/summary>\s*(Copyright [\s\S]+?)\s*<\/details>/.exec(
+    document
+  )
+  if (!original) {
+    throw new Error('Missing original MIT notice in LICENSE.md')
+  }
+  const licenseText = original[1] + '\n'
   const appVersion = getVersion()
 
   summary[`desktop@${appVersion}`] = {
