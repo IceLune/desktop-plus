@@ -147,7 +147,7 @@ npm run prettier -- --write
 - **Never commit secrets, passwords, or sensitive data**
 - **Validate and sanitize user input**
 - **Follow secure coding practices**: Review code for XSS, injection, and other vulnerabilities
-- **Report security issues**: Follow [SECURITY.md](../SECURITY.md), not public issues
+- **Report security issues**: Follow [SECURITY.md](https://github.com/desktop-plus/desktop-plus/blob/main/SECURITY.md), not public issues
 
 ### Git Practices
 
@@ -178,7 +178,7 @@ npm run prettier -- --write
 
 ## Contributing
 
-- See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed contribution guidelines
+- See [CONTRIBUTING.md](https://github.com/desktop-plus/desktop-plus/blob/main/.github/CONTRIBUTING.md) for detailed contribution guidelines
 - Follow the [Engineering Values](../docs/contributing/engineering-values.md)
 - Check [help wanted](https://github.com/desktop/desktop/issues?q=is%3Aissue+is%3Aopen+label%3A%22help%20wanted%22) label for good first issues
 - Review [Style Guide](../docs/contributing/styleguide.md) before submitting code
@@ -186,7 +186,7 @@ npm run prettier -- --write
 
 ## Code of Conduct
 
-This project adheres to the Contributor Covenant [Code of Conduct](../CODE_OF_CONDUCT.md). All interactions must be respectful and professional.
+This project adheres to the Contributor Covenant [Code of Conduct](https://github.com/desktop-plus/desktop-plus/blob/main/CODE_OF_CONDUCT.md). All interactions must be respectful and professional.
 
 ## Resources
 

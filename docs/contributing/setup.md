@@ -98,7 +98,7 @@ should automatically install itself on first start when in development mode.
 
 You're almost there! Here's a couple of things we recommend you read next:
 
- - [Help Wanted](../../.github/CONTRIBUTING.md#help-wanted) - we've marked some
+ - [Help Wanted](https://github.com/desktop-plus/desktop-plus/blob/main/.github/CONTRIBUTING.md#help-wanted) - we've marked some
    tasks in the backlog that are ideal for external contributors
  - [Notes for Contributors](../process/notes-for-contributors.md) - some notes
    for new contributors getting started
