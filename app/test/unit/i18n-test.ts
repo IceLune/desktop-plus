@@ -18,9 +18,34 @@ import {
 import { observeTranslations } from '../../src/lib/i18n/audit'
 import { formatRelative } from '../../src/lib/format-relative'
 import { formatDate } from '../../src/lib/format-date'
+import { formatGitProgress } from '../../src/ui/lib/format-git-progress'
 
 describe('Display language', () => {
   afterEach(() => applyLanguage('system', 'en-US'))
+
+  it('translates known Git stages without altering metrics or arbitrary output', () => {
+    const line = 'remote: Receiving objects:  99% (99/100), 1 MiB | 2 MiB/s'
+    applyLanguage('zh-CN', 'en')
+    assert.equal(
+      formatGitProgress(line),
+      '远程端：正在接收对象：99% (99/100), 1 MiB | 2 MiB/s'
+    )
+    assert.equal(
+      formatGitProgress('Checking out files: 100% (1/1), done.'),
+      '正在检出文件：100% (1/1)，完成。'
+    )
+    for (const raw of [
+      undefined,
+      '',
+      'Test',
+      'remote: Custom: 1',
+      'Receiving objects: file.txt',
+    ]) {
+      assert.equal(formatGitProgress(raw), raw)
+    }
+    applyLanguage('en', 'en')
+    assert.equal(formatGitProgress(line), line)
+  })
 
   it('defaults to the system language for old or invalid configurations', () => {
     for (const value of [undefined, null, 'unknown', 'system', 42]) {
@@ -83,7 +108,13 @@ describe('Display language', () => {
 
   it('traces local display expressions without scanning private inputs', async t => {
     const cwd = await createTempDirectory(t)
-    for (const dir of ['app/src/lib/i18n', 'app/styles', 'app/static']) {
+    for (const dir of [
+      'app/src/lib/i18n',
+      'app/src/lib/git',
+      'app/src/ui',
+      'app/styles',
+      'app/static',
+    ]) {
       await mkdir(join(cwd, dir), { recursive: true })
     }
     await writeFile(
@@ -105,12 +136,20 @@ describe('Display language', () => {
         'const view = <button aria-label={copy}>{renderText()}</button>',
       ].join('\n')
     )
+    await writeFile(
+      join(cwd, 'app/src/lib/git/checkout.ts'),
+      "function options(initialDescription: string) {}\noptions('Switching to branch')"
+    )
+    await writeFile(
+      join(cwd, 'app/src/ui/picker.ts'),
+      "const filters = [{ name: 'Executables', extensions: ['exe'] }]\nconst item = { name: 'Hide button', text: [] }"
+    )
     const result = await promisify(execFile)(
       process.execPath,
       [resolve('script/i18n.mjs'), '--report'],
       { cwd }
     )
-    assert.match(result.stdout, /4 candidates/)
+    assert.match(result.stdout, /7 candidates/)
     await assert.rejects(
       promisify(execFile)(
         process.execPath,
@@ -123,8 +162,16 @@ describe('Display language', () => {
       await readFile(join(cwd, 'coverage/i18n-report.json'), 'utf8')
     )
     assert.deepEqual(
-      report.candidates.map((c: { text: string }) => c.text),
-      ['Try again', 'Select files', '. Choose a branch.', 'Current branch: {}']
+      report.candidates.map((c: { text: string }) => c.text).sort(),
+      [
+        'Try again',
+        'Select files',
+        '. Choose a branch.',
+        'Current branch: {}',
+        'Switching to branch',
+        'Executables',
+        'Hide button',
+      ].sort()
     )
   })
 

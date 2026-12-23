@@ -160,7 +160,7 @@ export class CustomIntegrationForm extends React.Component<
       filters: __WIN32__
         ? [
             {
-              name: 'Executables',
+              name: tr('Executables'),
               extensions: [...WindowsExecutableExtensions],
             },
           ]

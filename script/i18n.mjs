@@ -282,6 +282,34 @@ function inspect(file) {
   }
   const sinks = []
   function collect(node) {
+    // Native file filters and searchable picker entries display their name.
+    if (ts.isObjectLiteralExpression(node) && file.startsWith(root + '/ui/')) {
+      const fields = node.properties.filter(ts.isPropertyAssignment)
+      if (
+        fields.some(p => ['extensions', 'text'].includes(p.name.getText(src)))
+      ) {
+        const name = fields.find(p => p.name.getText(src) === 'name')
+        if (name) sinks.push(name.initializer)
+      }
+    }
+    // Git helpers can pass progress text directly to the toolbar.
+    if (
+      file.startsWith(root + '/lib/git/') &&
+      ts.isCallExpression(node) &&
+      ts.isIdentifier(node.expression)
+    ) {
+      const fn = checker.getSymbolAtLocation(node.expression)?.valueDeclaration
+      if (fn?.getSourceFile() === src && ts.isFunctionDeclaration(fn)) {
+        fn.parameters.forEach((param, index) => {
+          if (
+            /^(title|description|initialDescription)$/.test(
+              param.name.getText(src)
+            )
+          )
+            sinks.push(node.arguments[index])
+        })
+      }
+    }
     if (
       file.startsWith(root + '/ui/') &&
       (ts.isPropertyAssignment(node) || ts.isVariableDeclaration(node)) &&

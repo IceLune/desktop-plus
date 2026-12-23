@@ -119,7 +119,7 @@ export async function checkoutBranch(
     progressCallback
       ? clampProgress(0, CheckoutStepWeight, progressCallback)
       : undefined,
-    `Switching to ${__DARWIN__ ? 'Branch' : 'branch'}`
+    __DARWIN__ ? tr('Switching to Branch') : tr('Switching to branch')
   )
 
   const baseArgs = getCheckoutArgs(progressCallback)

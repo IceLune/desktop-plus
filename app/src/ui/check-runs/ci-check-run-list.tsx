@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { tr } from '../../lib/i18n'
 import { IAPIWorkflowJobStep } from '../../lib/api'
 import {
   getCheckRunGroupNames,
@@ -199,10 +200,15 @@ export class CICheckRunList extends React.PureComponent<
     })
 
     const groups = checkRunGroupNames.map((groupName, i) => {
+      const checks = checkRunGroups.get(groupName)
+      const isFallback =
+        groupName === 'Other' && checks?.every(c => !c.actionsWorkflow?.name)
       return (
         <div className="ci-check-run-list-group" key={i}>
-          <h2 className={groupHeaderClasses}>{groupName}</h2>
-          {this.renderListItems(checkRunGroups.get(groupName))}
+          <h2 className={groupHeaderClasses}>
+            {isFallback ? tr('Other') : groupName}
+          </h2>
+          {this.renderListItems(checks)}
         </div>
       )
     })

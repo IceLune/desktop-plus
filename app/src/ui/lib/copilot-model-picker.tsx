@@ -229,7 +229,7 @@ const getDisabledModelItem = (): ICopilotModelListItem => ({
   id: DisabledCopilotModel,
   text: [tr('None (hide Copilot button)'), DisabledCopilotModel],
   value: DisabledCopilotModel,
-  name: 'None (hide Copilot button)',
+  name: tr('None (hide Copilot button)'),
   billing: undefined,
   modelPickerCategory: undefined,
   modelPickerPriceCategory: undefined,

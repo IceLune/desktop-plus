@@ -1,4 +1,5 @@
 import { tr } from '../lib/i18n'
+import { formatGitProgress } from './lib/format-git-progress'
 import * as React from 'react'
 
 import { CloningRepository } from '../models/cloning-repository'
@@ -22,6 +23,7 @@ export class CloningRepositoryView extends React.Component<
     /* The progress element won't take null for an answer.
      * Only way to get it to be indeterminate is by using undefined */
     const progressValue = this.props.progress.value || undefined
+    const description = formatGitProgress(this.props.progress.description)
 
     return (
       <UiView id="cloning-repository-view">
@@ -36,9 +38,9 @@ export class CloningRepositoryView extends React.Component<
         <TooltippedContent
           tagName="div"
           className="details"
-          tooltip={this.props.progress.description}
+          tooltip={description}
         >
-          {this.props.progress.description}
+          {description}
         </TooltippedContent>
       </UiView>
     )

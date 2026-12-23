@@ -1,4 +1,5 @@
 import { tr } from '../../lib/i18n'
+import { formatGitProgress } from '../lib/format-git-progress'
 import * as React from 'react'
 
 import { Progress } from '../../models/progress'
@@ -258,7 +259,8 @@ export class PushPullButton extends React.Component<
       return
     }
 
-    const { description, title, kind } = progress
+    const { title, kind } = progress
+    const description = formatGitProgress(progress.description)
     const screenReaderStateMessage = `${title} ${description ?? tr('Hang on…')}`
     const actionInProgress: ActionInProgress | null =
       this.state.actionInProgress === null && this.isPullPushFetchProgress(kind)
@@ -574,15 +576,16 @@ export class PushPullButton extends React.Component<
   }
 
   private progressButton(progress: Progress, networkActionInProgress: boolean) {
+    const description = formatGitProgress(progress.description)
     return (
       <ToolbarButton
         {...this.defaultButtonProps()}
         title={progress.title}
-        description={progress.description || tr('Hang on…')}
+        description={description || tr('Hang on…')}
         progressValue={progress.value}
         icon={syncClockwise}
         iconClassName={networkActionInProgress ? 'spin' : ''}
-        tooltip={progress.description}
+        tooltip={description}
         disabled={true}
       />
     )

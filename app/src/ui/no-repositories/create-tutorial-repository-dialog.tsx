@@ -1,4 +1,5 @@
 import { tr } from '../../lib/i18n'
+import { formatGitProgress } from '../lib/format-git-progress'
 import * as React from 'react'
 
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
@@ -54,7 +55,9 @@ export class CreateTutorialRepositoryDialog extends React.Component<ICreateTutor
     }
 
     const description = progress.description ? (
-      <div className="description">{progress.description}</div>
+      <div className="description">
+        {formatGitProgress(progress.description)}
+      </div>
     ) : null
 
     return (

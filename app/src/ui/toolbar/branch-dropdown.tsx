@@ -1,4 +1,5 @@
 import { tr } from '../../lib/i18n'
+import { formatGitProgress } from '../lib/format-git-progress'
 import * as React from 'react'
 import { isAssistedCommitRepositoryLocked } from '../../models/assisted-commit-run'
 import { isRepositoryAffectedByAssistedCommit } from '../../lib/git/repository-operation'
@@ -205,7 +206,7 @@ export class BranchDropdown extends React.Component<IBranchDropdownProps> {
 
     if (checkoutProgress) {
       title = checkoutProgress.target
-      description = checkoutProgress.description
+      description = formatGitProgress(checkoutProgress.description)
 
       if (checkoutProgress.value > 0) {
         const friendlyProgress = Math.round(checkoutProgress.value * 100)
