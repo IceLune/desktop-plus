@@ -104,6 +104,19 @@ async function test() {
   await delay(500)
 
   const appDir = join(root, 'app-' + feed.version, 'resources/app')
+  const templates = join(appDir, 'static', 'gitignore')
+  for (const [alias, target] of [
+    ['Clojure', 'Leiningen'],
+    ['Fortran', 'C++'],
+    ['Global/Octave', 'Global/MATLAB'],
+  ]) {
+    const file = join(templates, alias + '.gitignore')
+    assert.ok(fs.lstatSync(file).isFile())
+    assert.deepEqual(
+      fs.readFileSync(file),
+      fs.readFileSync(join(templates, target + '.gitignore'))
+    )
+  }
   const pkgFile = join(appDir, 'package.json')
   const pkg = JSON.parse(fs.readFileSync(pkgFile, 'utf8'))
   fs.writeFileSync(pkgFile, JSON.stringify({ ...pkg, main: 'probe.cjs' }))

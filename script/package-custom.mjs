@@ -4,15 +4,17 @@ import { createReadStream } from 'node:fs'
 import {
   cp,
   copyFile,
+  lstat,
   mkdtemp,
   readdir,
   readFile,
+  readlink,
   rm,
   writeFile,
   stat,
 } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
-import { resolve, join } from 'node:path'
+import { resolve, join, dirname } from 'node:path'
 
 const config = JSON.parse(await readFile('app/custom.json', 'utf8'))
 const { name, id, version, repository } = config
@@ -50,6 +52,43 @@ execFileSync('cmd.exe', ['/d', '/c', 'script\\build-custom-launcher.cmd'], {
 })
 const layout = await mkdtemp(join(output, 'payload-'))
 const versionDir = join(layout, 'app-' + version)
+// Git checks these aliases out as symlinks or as plain target-name files
+// (core.symlinks=false). Materialize only these known sibling templates before
+// hashing, without following arbitrary links or requiring symlink privileges.
+async function copyUpdateFiles(source, dest) {
+  const templates = join(source, 'resources/app/static/gitignore')
+  const aliases = new Map([
+    [join(templates, 'Clojure.gitignore'), 'Leiningen.gitignore'],
+    [join(templates, 'Fortran.gitignore'), 'C++.gitignore'],
+    [join(templates, 'Global/Octave.gitignore'), 'MATLAB.gitignore'],
+  ])
+  const copies = new Map()
+  await cp(source, dest, {
+    recursive: true,
+    async filter(from, to) {
+      const alias = aliases.get(from)
+      if (!alias) return true
+      const entry = await lstat(from)
+      if (entry.isFile() && (await readFile(from, 'utf8')) !== alias)
+        return true
+      if (
+        !entry.isFile() &&
+        !(entry.isSymbolicLink() && (await readlink(from)) === alias)
+      ) {
+        throw new Error('Invalid gitignore alias: ' + from)
+      }
+      copies.set(to, join(dirname(to), alias))
+      return false
+    },
+  })
+  for (const [to, target] of copies) {
+    if (!(await lstat(target)).isFile()) {
+      throw new Error('Invalid gitignore target: ' + target)
+    }
+    await copyFile(target, to)
+  }
+}
+
 const manifest = []
 async function inventory(dir, prefix = '') {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -68,7 +107,7 @@ async function inventory(dir, prefix = '') {
 }
 
 try {
-  await cp(prepackaged, versionDir, { recursive: true })
+  await copyUpdateFiles(prepackaged, versionDir)
   await writeFile(join(versionDir, '.desktop-plus-version'), version)
   await inventory(versionDir)
   await writeFile(join(layout, 'payload.json'), JSON.stringify(manifest))
