@@ -1,8 +1,8 @@
 {
   "name": "Desktop Plus Custom",
   "id": "DesktopPlusCustom",
-  "version": "1.0.9",
-  "releaseNotes": "优化用户体验",
-  "releaseNotesZh": "优化用户体验",
+  "version": "1.0.10",
+  "releaseNotes": "同步上游版本",
+  "releaseNotesZh": "同步上游版本",
   "repository": "IceLune/desktop-plus"
 }
