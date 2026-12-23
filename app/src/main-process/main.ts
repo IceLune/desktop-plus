@@ -15,7 +15,12 @@ import {
   nativeTheme,
   WebContents,
 } from 'electron'
-import { autoUpdater, setupCustomUpdater } from './app-updater'
+import {
+  autoUpdater,
+  setupCustomUpdater,
+  confirmCustomUpdate,
+} from './app-updater'
+import { launcherPath } from './staged-update'
 import * as Fs from 'fs'
 import * as Path from 'path'
 
@@ -549,6 +554,13 @@ app.on('ready', () => {
     possibleProtocols.forEach(protocol => setAsDefaultProtocolClient(protocol))
   }
 
+  if (__RELEASE_CHANNEL__ === 'custom') {
+    onDidLoad(() => {
+      void confirmCustomUpdate().catch(error =>
+        log.error('Could not confirm the new version', error)
+      )
+    })
+  }
   createWindow()
 
   const orderedWebRequest = new OrderedWebRequest(
@@ -820,7 +832,11 @@ app.on('ready', () => {
   }
 
   ipcMain.on('restart-app', () => {
-    app.relaunch()
+    app.relaunch(
+      __RELEASE_CHANNEL__ === 'custom'
+        ? { execPath: launcherPath(process.execPath) }
+        : undefined
+    )
     app.exit()
   })
 

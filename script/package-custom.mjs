@@ -1,7 +1,17 @@
 import { build, Platform, Arch } from 'electron-builder'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { readFile, writeFile, stat } from 'node:fs/promises'
+import {
+  cp,
+  copyFile,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+  stat,
+} from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
 import { resolve, join } from 'node:path'
 
 const config = JSON.parse(await readFile('app/custom.json', 'utf8'))
@@ -33,40 +43,78 @@ await writeFile(
   })
 )
 
-await build({
-  targets: Platform.WINDOWS.createTarget('nsis', Arch.x64),
-  prepackaged,
-  publish: 'never',
-  config: {
-    appId: pkg.bundleID,
-    productName: name,
-    executableName: id,
-    extraMetadata: { name: 'desktop-plus-custom', author: 'IceLune' },
-    directories: { app, output },
-    electronVersion: JSON.parse(
-      await readFile('node_modules/electron/package.json', 'utf8')
-    ).version,
-    win: { icon, signAndEditExecutable: false },
-    publish: [provider],
-    nsis: {
-      artifactName: file,
-      oneClick: false,
-      perMachine: false,
-      allowElevation: false,
-      allowToChangeInstallationDirectory: true,
-      displayLanguageSelector: true,
-      installerLanguages: ['en_US', 'zh_CN'],
-      shortcutName: name,
-      createDesktopShortcut: true,
-      createStartMenuShortcut: true,
-      deleteAppDataOnUninstall: false,
-      differentialPackage: true,
-      installerIcon: icon,
-      uninstallerIcon: icon,
-      include: resolve('script/custom-installer.nsh'),
-    },
-  },
+// Keep the public NSIS artifact and its differential block map. The same
+// archive is also extracted by the installed client before it offers Restart.
+execFileSync('cmd.exe', ['/d', '/c', 'script\\build-custom-launcher.cmd'], {
+  stdio: 'inherit',
 })
+const layout = await mkdtemp(join(output, 'payload-'))
+const versionDir = join(layout, 'app-' + version)
+const manifest = []
+async function inventory(dir, prefix = '') {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name)
+    const relative = prefix + entry.name
+    if (entry.isDirectory()) {
+      await inventory(path, relative + '/')
+    } else if (entry.isFile()) {
+      const hash = createHash('sha256')
+      for await (const chunk of createReadStream(path)) hash.update(chunk)
+      manifest.push([relative, hash.digest('hex')])
+    } else {
+      throw new Error('Unsupported update entry: ' + relative)
+    }
+  }
+}
+
+try {
+  await cp(prepackaged, versionDir, { recursive: true })
+  await writeFile(join(versionDir, '.desktop-plus-version'), version)
+  await inventory(versionDir)
+  await writeFile(join(layout, 'payload.json'), JSON.stringify(manifest))
+  await writeFile(join(layout, 'current'), version)
+  await copyFile(
+    join(output, 'launcher', id + '.exe'),
+    join(layout, id + '.exe')
+  )
+  await build({
+    targets: Platform.WINDOWS.createTarget('nsis', Arch.x64),
+    prepackaged: layout,
+    publish: 'never',
+    config: {
+      appId: pkg.bundleID,
+      productName: name,
+      executableName: id,
+      extraMetadata: { name: 'desktop-plus-custom', author: 'IceLune' },
+      directories: { app, output },
+      electronVersion: JSON.parse(
+        await readFile('node_modules/electron/package.json', 'utf8')
+      ).version,
+      win: { icon, signAndEditExecutable: false },
+      publish: [provider],
+      nsis: {
+        artifactName: file,
+        oneClick: false,
+        perMachine: false,
+        allowElevation: false,
+        allowToChangeInstallationDirectory: true,
+        displayLanguageSelector: true,
+        installerLanguages: ['en_US', 'zh_CN'],
+        shortcutName: name,
+        createDesktopShortcut: true,
+        createStartMenuShortcut: true,
+        deleteAppDataOnUninstall: false,
+        differentialPackage: true,
+        packElevateHelper: false,
+        installerIcon: icon,
+        uninstallerIcon: icon,
+        include: resolve('script/custom-installer.nsh'),
+      },
+    },
+  })
+} finally {
+  await rm(layout, { recursive: true, force: true })
+}
 
 // Pin the payload to its tag so a newer Latest cannot race a pending download.
 const path = join(output, file)
@@ -82,6 +130,7 @@ await writeFile(
   JSON.stringify(
     {
       version,
+      customLayout: 1,
       releaseNotes: config.releaseNotes,
       releaseNotesZh: config.releaseNotesZh,
       files: [{ url, sha512, size }],

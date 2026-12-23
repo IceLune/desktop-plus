@@ -178,6 +178,7 @@ async function verify(app) {
       const result = await updater.checkForUpdates()
       assert.equal(result.isUpdateAvailable, true)
       assert.equal(result.updateInfo.version, manifest.version)
+      assert.equal(result.updateInfo.customLayout, 1)
       assert.equal(result.updateInfo.files[0].size, manifest.files[0].size)
       assert.equal(result.updateInfo.releaseNotes, manifest.releaseNotes)
       assert.equal(result.updateInfo.releaseNotesZh, manifest.releaseNotesZh)

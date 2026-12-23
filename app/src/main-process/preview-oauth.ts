@@ -1,3 +1,4 @@
+import { launcherPath } from './staged-update'
 import { enumerateValues, HKEY } from 'registry-js'
 
 export const devAuthProtocol = 'x-github-desktop-dev-auth'
@@ -23,6 +24,7 @@ export function preparePreviewOAuth(
 
   const protocol = devAuthProtocol
   const args = [protocolLauncherArg]
+  const exe = launcherPath(process.execPath)
   // UserChoice takes precedence over the command in HKEY_CLASSES_ROOT.
   const choice = readValues(
     HKEY.HKEY_CURRENT_USER,
@@ -32,7 +34,7 @@ export function preparePreviewOAuth(
     return false
   }
 
-  if (app.isDefaultProtocolClient(protocol, process.execPath, args)) {
+  if (app.isDefaultProtocolClient(protocol, exe, args)) {
     return true
   }
 
@@ -56,7 +58,7 @@ export function preparePreviewOAuth(
   }
 
   return (
-    app.setAsDefaultProtocolClient(protocol, process.execPath, args) &&
-    app.isDefaultProtocolClient(protocol, process.execPath, args)
+    app.setAsDefaultProtocolClient(protocol, exe, args) &&
+    app.isDefaultProtocolClient(protocol, exe, args)
   )
 }

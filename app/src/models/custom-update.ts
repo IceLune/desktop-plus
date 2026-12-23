@@ -15,6 +15,7 @@ export interface ICustomUpdate {
     | 'available'
     | 'downloading'
     | 'cancelling'
+    | 'preparing'
     | 'ready'
     | 'failed'
   readonly version?: string

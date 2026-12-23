@@ -108,6 +108,7 @@ class UpdateStore {
           case 'checking':
             this.status = UpdateStatus.CheckingForUpdates
             break
+          case 'preparing':
           case 'downloading':
           case 'cancelling':
             this.status = UpdateStatus.UpdateAvailable

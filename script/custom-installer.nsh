@@ -17,6 +17,37 @@
   LangString Occupied ${LANG_SIMPCHINESE} "此文件夹不为空。请返回上一步，为 Desktop Plus Custom 选择一个空文件夹。"
 !macroend
 
+; Unpack the same embedded archive in an isolated, caller-created directory.
+; Exit before language selection, process checks, registry and shortcut changes.
+!macro preInit
+  !ifndef BUILD_UNINSTALLER
+    ${StdUtils.TestParameter} $0 "dp-stage"
+    ${If} $0 == "true"
+      SetErrorLevel 4
+      ${IfNot} ${Silent}
+        Quit
+      ${EndIf}
+      ReadEnvStr $INSTDIR "DESKTOP_PLUS_STAGE_DIR"
+      ${If} $INSTDIR == ""
+        Quit
+      ${EndIf}
+      ${IfNot} ${FileExists} "$INSTDIR\.dp-stage"
+        Quit
+      ${EndIf}
+      InitPluginsDir
+      SetCompress off
+      File /oname=$PLUGINSDIR\app-64.7z "${APP_64}"
+      SetCompress auto
+      SetOutPath "$INSTDIR"
+      Nsis7z::Extract "$PLUGINSDIR\app-64.7z"
+      ${If} ${FileExists} "$INSTDIR\current"
+        SetErrorLevel 0
+      ${EndIf}
+      Quit
+    ${EndIf}
+  !endif
+!macroend
+
 !macro customInit
   ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\DesktopPlusCustom" "InstallLocation"
   ${If} $0 != ""

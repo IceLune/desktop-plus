@@ -30,7 +30,15 @@ function Assert-CustomInstall([bool]$shortcut, [string]$version) {
       throw "Invalid shortcut $file -> $($shortcutInfo.Path) (working directory: $($shortcutInfo.WorkingDirectory))"
     }
   }
-  $pkg = Get-Content "$root/resources/app/package.json" -Raw | ConvertFrom-Json
+  $appRoot = $root
+  if (Test-Path "$root/current") {
+    if ((Get-Content "$root/current" -Raw) -cne $version) { throw 'Incorrect launcher pointer' }
+    $appRoot = Join-Path $root "app-$version"
+    if (!(Test-Path "$appRoot/DesktopPlusCustom.exe")) { throw 'Missing versioned application' }
+  } elseif ($version -eq $target) {
+    throw 'Candidate is missing the stable launcher layout'
+  }
+  $pkg = Get-Content "$appRoot/resources/app/package.json" -Raw | ConvertFrom-Json
   if ($pkg.version -ne $version -or $pkg.productName -ne 'Desktop Plus Custom') {
     throw 'Unexpected installed version'
   }

@@ -4,11 +4,12 @@ import { CancellationToken } from 'builder-util-runtime'
 import { CustomUpdate } from '../../../src/main-process/custom-update'
 import { ICustomUpdate } from '../../../src/models/custom-update'
 
-function fixture() {
+function fixture(staging?: ConstructorParameters<typeof CustomUpdate>[3]) {
   const states: ICustomUpdate[] = []
   let downloads = 0
   let installs = 0
   const info = {
+    customLayout: 1,
     version: '1.1.0',
     files: [{ size: 500, url: 'test.exe', sha512: 'test' }],
     releaseDate: '',
@@ -37,11 +38,13 @@ function fixture() {
   const controller = new CustomUpdate(
     updater,
     () => new CancellationToken(),
-    s => states.push(s)
+    s => states.push(s),
+    staging
   )
   return {
     controller,
     updater,
+    states,
     state: () => states[states.length - 1],
     counts: () => [downloads, installs],
   }
@@ -102,4 +105,67 @@ it('observes opt-out while checking and allows a cancelled transfer to be retrie
   await controller.run('download')
   assert.equal(state().phase, 'ready')
   assert.equal(state().error, undefined)
+})
+
+function stagedFixture(rejected = false, corrupt = false) {
+  const actions: string[] = []
+  const test = fixture({
+    wasRejected: async () => rejected,
+    prepare: async (path, version, hash) => {
+      assert.deepEqual([path, version, hash], ['test.exe', '1.1.0', 'test'])
+      actions.push('prepare')
+      if (corrupt) {
+        throw new Error('checksum mismatch')
+      }
+    },
+    activate: () => actions.push('activate'),
+    restart: () => actions.push('restart'),
+  })
+  return { ...test, actions }
+}
+
+it('waits for staging and actual quit before manually activating once', async () => {
+  const { controller, actions, states, updater, counts } = stagedFixture()
+  await controller.run('manual')
+  await controller.run('download')
+  assert.deepEqual(
+    states.slice(-2).map(s => s.phase),
+    ['preparing', 'ready']
+  )
+  assert.equal(updater.autoInstallOnAppQuit, false)
+  controller.onQuit(0)
+  assert.deepEqual(actions, ['prepare'])
+  controller.install()
+  controller.install()
+  controller.onQuit(0)
+  assert.deepEqual(actions, ['prepare', 'restart', 'activate'])
+  assert.deepEqual(counts(), [1, 0])
+})
+
+it('activates automatic updates on clean quit unless disabled', async () => {
+  for (const disable of [true, false]) {
+    const { controller, actions, updater } = stagedFixture()
+    await controller.run('automatic')
+    assert.equal(updater.autoInstallOnAppQuit, false)
+    if (disable) {
+      await controller.run('disable')
+    }
+    controller.onQuit(1)
+    assert.deepEqual(actions, ['prepare'])
+    controller.onQuit(0)
+    assert.deepEqual(actions, disable ? ['prepare'] : ['prepare', 'activate'])
+  }
+})
+
+it('never automatically retries a rolled back build or activates a corrupt one', async () => {
+  const rejected = stagedFixture(true)
+  await rejected.controller.run('automatic')
+  assert.equal(rejected.state().phase, 'available')
+  assert.deepEqual(rejected.counts(), [0, 0])
+  const corrupt = stagedFixture(false, true)
+  await corrupt.controller.run('automatic')
+  assert.equal(corrupt.state().error, 'verification')
+  corrupt.controller.install()
+  corrupt.controller.onQuit(0)
+  assert.deepEqual(corrupt.actions, ['prepare'])
 })

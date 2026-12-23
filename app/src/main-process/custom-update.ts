@@ -2,12 +2,22 @@ import type { NsisUpdater, CancellationToken } from 'electron-updater'
 import { customUpdateFailure } from '../lib/custom-update-error'
 import { CustomUpdateAction, ICustomUpdate } from '../models/custom-update'
 
+interface IStaging {
+  prepare(installer: string, version: string, sha512: string): Promise<void>
+  wasRejected(version: string): Promise<boolean>
+  activate(): void
+  restart(): void
+}
+
 // One operation per process. The renderer never supplies a feed or download URL.
 export class CustomUpdate {
   private state: ICustomUpdate = { phase: 'idle' }
   private token?: CancellationToken
   private automatic = false
   private paused = false
+  private staged = false
+  private restarting = false
+  private payloadHash?: string
 
   public constructor(
     private readonly updater: Pick<
@@ -19,7 +29,8 @@ export class CustomUpdate {
       | 'quitAndInstall'
     >,
     private readonly makeToken: () => CancellationToken,
-    private readonly publish: (state: ICustomUpdate) => void
+    private readonly publish: (state: ICustomUpdate) => void,
+    private readonly staging?: IStaging
   ) {
     updater.autoDownload = false
     updater.autoInstallOnAppQuit = false
@@ -49,8 +60,26 @@ export class CustomUpdate {
   }
 
   public install() {
-    if (this.state.phase === 'ready') {
+    if (this.state.phase !== 'ready' || this.restarting) {
+      return
+    }
+    if (this.staged && this.staging) {
+      this.restarting = true
+      this.staging.restart()
+    } else {
       this.updater.quitAndInstall(true, true)
+    }
+  }
+
+  public onQuit(code: number) {
+    if (
+      code === 0 &&
+      this.state.phase === 'ready' &&
+      this.staged &&
+      (this.restarting || this.automatic)
+    ) {
+      this.staging?.activate()
+      this.staged = false
     }
   }
 
@@ -84,6 +113,7 @@ export class CustomUpdate {
       case 'manual':
         if (
           phase === 'checking' ||
+          phase === 'preparing' ||
           phase === 'downloading' ||
           phase === 'cancelling' ||
           phase === 'ready' ||
@@ -104,6 +134,17 @@ export class CustomUpdate {
             return
           }
           const info = result.updateInfo
+          this.payloadHash =
+            this.staging && 'customLayout' in info && info.customLayout === 1
+              ? info.files[0]?.sha512
+              : undefined
+          if (
+            this.automatic &&
+            this.staging &&
+            (await this.staging.wasRejected(info.version))
+          ) {
+            this.automatic = false
+          }
           const zh = 'releaseNotesZh' in info ? info.releaseNotesZh : undefined
           this.set({
             phase: 'available',
@@ -128,10 +169,24 @@ export class CustomUpdate {
     const available = { ...this.state, error: undefined }
     const token = this.makeToken()
     this.token = token
-    this.updater.autoInstallOnAppQuit = this.automatic
+    this.updater.autoInstallOnAppQuit = this.automatic && !this.payloadHash
     this.set({ ...available, phase: 'downloading' })
     try {
-      await this.updater.downloadUpdate(token)
+      const [installer] = await this.updater.downloadUpdate(token)
+      if (
+        !token.cancelled &&
+        this.staging &&
+        this.payloadHash &&
+        available.version
+      ) {
+        this.set({ ...available, phase: 'preparing' })
+        await this.staging.prepare(
+          installer,
+          available.version,
+          this.payloadHash
+        )
+        this.staged = true
+      }
       this.set(token.cancelled ? available : { ...available, phase: 'ready' })
     } catch (error) {
       this.updater.autoInstallOnAppQuit = false

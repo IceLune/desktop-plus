@@ -1699,6 +1699,7 @@
   "Premium requests": "高级请求",
   "Premium requests / AI credits": "高级请求／AI 点数",
   "Preparing selected changes…": "正在准备选中的更改…",
+  "Preparing update…": "正在后台解压并验证更新…",
   "Press ": "按 ",
   "Press Enter to insert the selected commit{0?} {1} or Escape to cancel.": "按 Enter 将所选提交插入到{1}，按 Esc 取消。",
   "Preview Pull Request": "预览拉取请求",

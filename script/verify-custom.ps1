@@ -11,7 +11,7 @@ $exe = Get-Item "$root/$installer"
 $feed = Get-Content "$root/latest.yml" -Raw | ConvertFrom-Json
 $url = "https://github.com/$($config.repository)/releases/download/custom-v$version/$installer"
 $sha = [Convert]::ToBase64String([Convert]::FromHexString((Get-FileHash $exe.FullName -Algorithm SHA512).Hash))
-if ($exe.Length -lt 10MB -or $feed.version -cne $version -or $feed.files.Count -ne 1 -or
+if ($feed.customLayout -ne 1 -or $exe.Length -lt 10MB -or $feed.version -cne $version -or $feed.files.Count -ne 1 -or
     $feed.files[0].size -ne $exe.Length -or $feed.files[0].url -cne $url -or $feed.path -cne $url -or
     $feed.files[0].sha512 -cne $sha -or $feed.sha512 -cne $sha) {
   throw 'Invalid NSIS installer or update manifest'

@@ -131,6 +131,9 @@ export class About extends React.Component<IAboutProps> {
         </Row>
       )
     }
+    if (custom?.phase === 'preparing') {
+      return null
+    }
     if (custom?.phase === 'downloading' || custom?.phase === 'cancelling') {
       return (
         <Row>
@@ -239,6 +242,12 @@ export class About extends React.Component<IAboutProps> {
               aria-label={tr('Release notes')}
             >
               {notes}
+            </div>
+          )}
+          {custom.phase === 'preparing' && (
+            <div role="status">
+              <progress aria-label={tr('Preparing update…')} />
+              <span>{tr('Preparing update…')}</span>
             </div>
           )}
           {(custom.phase === 'downloading' ||
