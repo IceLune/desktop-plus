@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# This job runs only trusted scripts from the original custom commit.
-[[ "$GITHUB_REPOSITORY" == IceLune/desktop-plus && "$GITHUB_REF" == refs/heads/custom ]]
+# This job runs only trusted scripts from the original main commit.
+[[ "$GITHUB_REPOSITORY" == IceLune/desktop-plus && "$GITHUB_REF" == refs/heads/main ]]
 [[ ( "$GITHUB_EVENT_NAME" == schedule || "$GITHUB_EVENT_NAME" == workflow_dispatch ) && "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 git fetch "$RUNNER_TEMP/candidate.bundle" refs/heads/auto-candidate
 test "$(git rev-parse FETCH_HEAD)" = "$CANDIDATE"
@@ -34,7 +34,7 @@ dir="$RUNNER_TEMP/assets"
 )
 
 check_base() {
-  test "$(gh api "$repo/commits/custom" --jq .sha)" = "$GITHUB_SHA"
+  test "$(gh api "$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
   test "$(gh api "$repo/releases/latest" --jq .tag_name)" = "custom-v$PREVIOUS"
 }
 check_base
@@ -44,7 +44,7 @@ if grep -Fxq "$tag" <<< "$tags" || git show-ref --verify --quiet "refs/tags/$tag
   exit 1
 fi
 
-git push --atomic origin "$CANDIDATE:refs/heads/custom" "$CANDIDATE:refs/tags/$tag"
+git push --atomic origin "$CANDIDATE:refs/heads/main" "$CANDIDATE:refs/tags/$tag"
 gh release create "$tag" --verify-tag --latest --title "Desktop Plus Custom $VERSION" \
   --notes-file "$notes" "${assets[@]/#/$dir/}" >> "$GITHUB_STEP_SUMMARY"
 release=$(gh api "$repo/releases/tags/$tag")

@@ -23,7 +23,7 @@ runs:
     # Exact matches only: these directories contain native binaries for Node
     # and Electron. A changed lockfile, toolchain or vendor source must rebuild.
     - name: 恢复 Windows 依赖和 Electron 缓存
-      if: runner.os == 'Windows' && inputs.arch == 'x64' && github.repository == 'IceLune/desktop-plus' && github.ref == 'refs/heads/custom'
+      if: runner.os == 'Windows' && inputs.arch == 'x64' && github.repository == 'IceLune/desktop-plus' && github.ref == 'refs/heads/main'
       id: modules
       uses: actions/cache@v6
       with:

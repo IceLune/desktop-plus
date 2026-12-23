@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 选择操作（仅限 custom 分支）
+        description: 选择操作（仅限 main 分支）
         type: choice
         required: true
         default: 构建预览版
@@ -25,7 +25,7 @@ permissions:
 jobs:
   release:
     name: 验证并发布正式版
-    if: github.repository == 'IceLune/desktop-plus' && github.ref == 'refs/heads/custom' && inputs.task == '发布正式版'
+    if: github.repository == 'IceLune/desktop-plus' && github.ref == 'refs/heads/main' && inputs.task == '发布正式版'
     permissions:
       contents: write
     uses: ./.github/workflows/watch-upstream.yml
@@ -36,7 +36,7 @@ jobs:
 
   preview:
     name: 构建 Custom 中英文便携预览版
-    if: github.repository == 'IceLune/desktop-plus' && github.ref == 'refs/heads/custom' && inputs.task == '构建预览版'
+    if: github.repository == 'IceLune/desktop-plus' && github.ref == 'refs/heads/main' && inputs.task == '构建预览版'
     concurrency:
       group: preview-${{ github.ref }}
       cancel-in-progress: true

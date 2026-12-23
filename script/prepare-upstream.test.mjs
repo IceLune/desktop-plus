@@ -55,12 +55,12 @@ test('manual releases require a newer Windows version and nonblank notes', () =>
   assert.equal(create('2.0.0', '更新').version, '2.0.0')
 })
 
-test('verified bundle contains a two-parent merge without changing custom', t => {
+test('verified bundle contains a two-parent merge without changing main', t => {
   const cwd = mkdtempSync(join(tmpdir(), 'custom-candidate-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const git = (...args) =>
     execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
-  git('init', '-q', '-b', 'custom')
+  git('init', '-q', '-b', 'main')
   git('config', 'user.email', 'test@example.invalid')
   git('config', 'user.name', 'Test')
   git('config', 'commit.gpgsign', 'false')
@@ -74,7 +74,7 @@ test('verified bundle contains a two-parent merge without changing custom', t =>
   git('commit', '-qm', 'upstream')
   const upstream = git('rev-parse', 'HEAD')
   git('update-ref', 'refs/remotes/upstream/main', upstream)
-  git('checkout', '-q', 'custom')
+  git('checkout', '-q', 'main')
   git('commit', '--allow-empty', '-qm', 'local')
   const head = git('rev-parse', 'HEAD')
   mkdirSync(join(cwd, 'coverage'))
@@ -97,7 +97,7 @@ test('verified bundle contains a two-parent merge without changing custom', t =>
     }
   )
   const commit = git('rev-parse', 'auto-candidate')
-  assert.equal(git('rev-parse', 'custom'), head)
+  assert.equal(git('rev-parse', 'main'), head)
   assert.equal(git('rev-parse', commit + '^1'), head)
   assert.equal(git('rev-parse', commit + '^2'), upstream)
   assert.equal(

@@ -19,8 +19,8 @@ function git(...args) {
 const sync = process.argv.includes('--sync')
 const target = 'refs/remotes/upstream/main'
 const remote = 'https://github.com/desktop-plus/desktop-plus.git'
-if (git('branch', '--show-current').trim() !== 'custom') {
-  throw new Error('请在 custom 分支运行此命令。')
+if (git('branch', '--show-current').trim() !== 'main') {
+  throw new Error('请在 main 分支运行此命令。')
 }
 if (sync) {
   const state = [
