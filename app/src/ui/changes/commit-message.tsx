@@ -491,6 +491,9 @@ export class CommitMessage extends React.Component<
   private summaryGroupRef = React.createRef<HTMLDivElement>()
   private summaryTextInput: HTMLInputElement | null = null
 
+  private readonly descriptionResizeObserver = new ResizeObserver(() =>
+    this.checkDescriptionScrollState()
+  )
   private descriptionTextArea: HTMLTextAreaElement | null = null
   private descriptionTextAreaScrollDebounceId: number | null = null
 
@@ -1842,6 +1845,10 @@ export class CommitMessage extends React.Component<
   }
 
   private onDescriptionTextAreaRef = (elem: HTMLTextAreaElement | null) => {
+    this.descriptionResizeObserver.disconnect()
+    if (elem !== null) {
+      this.descriptionResizeObserver.observe(elem)
+    }
     this.descriptionTextArea?.removeEventListener(
       'input',
       this.checkDescriptionScrollState
