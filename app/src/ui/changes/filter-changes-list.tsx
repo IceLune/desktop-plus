@@ -41,7 +41,7 @@ import {
   CopySelectedRelativePathsLabel,
 } from '../lib/context-menu'
 import { getDefaultFileAction } from '../lib/default-file-action'
-import { VerticalResizable } from '../resizable'
+import { PersistedVerticalResizable } from '../resizable'
 import { CommitMessage } from './commit-message'
 import { ChangedFile } from './changed-file'
 import { IAutocompletionProvider } from '../autocompletion'
@@ -370,23 +370,6 @@ function getCheckBoxValueFromIncludeAll(
   }
 
   return CheckboxValue.Mixed
-}
-
-function ResizableCommitMessage(props: { readonly children: JSX.Element }) {
-  const [height, setHeight] = React.useState<number>()
-  const resetHeight = React.useCallback(() => setHeight(undefined), [])
-
-  return (
-    <VerticalResizable
-      id="resizable-commit-message"
-      description={tr('commit message')}
-      height={height}
-      onResize={setHeight}
-      onReset={resetHeight}
-    >
-      {props.children}
-    </VerticalResizable>
-  )
 }
 
 export class FilterChangesList extends React.Component<
@@ -1483,7 +1466,15 @@ export class FilterChangesList extends React.Component<
       />
     )
 
-    return <ResizableCommitMessage>{form}</ResizableCommitMessage>
+    return (
+      <PersistedVerticalResizable
+        id="resizable-commit-message"
+        description={tr('commit message')}
+        storageKey="commit-message-height"
+      >
+        {form}
+      </PersistedVerticalResizable>
+    )
   }
 
   private onSuccessfulCommitCreated = () => {

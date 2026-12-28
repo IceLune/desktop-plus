@@ -55,6 +55,7 @@ import { TitleBar, ZoomInfo, FullScreenInfo } from './window'
 
 import { RepositoriesList } from './repositories-list'
 import { getKnownGroupNames } from './repositories-list'
+import { getRepositoryGroupOrder } from '../lib/stores/repository-group-order'
 import { Resizable } from './resizable'
 import { RepositoryView } from './repository'
 import { RenameBranch } from './rename-branch'
@@ -177,6 +178,7 @@ import { ChangeRepositoryAlias } from './change-repository-alias/change-reposito
 import { SnoozeRepository } from './snooze-repository/snooze-repository-dialog'
 import { SnoozedRepositoriesDialog } from './snoozed-repositories/snoozed-repositories-dialog'
 import { CreateRepositoryGroup } from './create-repository-group/create-repository-group-dialog'
+import { DeleteAutomaticRepositoryGroup } from './delete-repository-group/delete-automatic-repository-group-dialog'
 import { DeleteRepositoryGroup } from './delete-repository-group/delete-repository-group-dialog'
 import { ThankYou } from './thank-you'
 import {
@@ -2727,8 +2729,12 @@ export class App extends React.Component<IAppProps, IAppState> {
         )
       }
       case PopupType.DeleteRepositoryGroup: {
+        const DeleteGroup =
+          popup.kind === 'automatic'
+            ? DeleteAutomaticRepositoryGroup
+            : DeleteRepositoryGroup
         return (
-          <DeleteRepositoryGroup
+          <DeleteGroup
             dispatcher={this.props.dispatcher}
             groupName={popup.groupName}
             repositories={popup.repositories}
@@ -4262,7 +4268,12 @@ export class App extends React.Component<IAppProps, IAppState> {
       onRemoveRepositoryAlias: onRemoveRepositoryAlias,
       onNewGroupForRepository: onNewGroupForRepository,
       onRemoveRepositoryGroupName: onRemoveRepositoryGroupName,
-      groupNames: getKnownGroupNames(this.state.repositories),
+      groupNames: getKnownGroupNames(
+        this.state.repositories,
+        this.state.accounts,
+        getRepositoryGroupOrder(),
+        this.state.snoozedRepositories
+      ),
       onAssignRepositoryGroupName: onAssignRepositoryGroupName,
       onViewOnGitHub: this.viewOnGitHub,
       onCreateWorktree,

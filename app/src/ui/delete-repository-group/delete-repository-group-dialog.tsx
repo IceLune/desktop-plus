@@ -7,7 +7,7 @@ import { Dispatcher } from '../dispatcher'
 import { Repository } from '../../models/repository'
 import { TrashNameLabel } from '../lib/context-menu'
 
-interface IDeleteRepositoryGroupProps {
+export interface IDeleteRepositoryGroupProps {
   readonly dispatcher: Dispatcher
   readonly groupName: string
   readonly repositories: ReadonlyArray<Repository>
@@ -61,11 +61,7 @@ export class DeleteRepositoryGroup extends React.Component<
 
           <div>
             <Checkbox
-              label={
-                __DARWIN__
-                  ? tr('Also Remove These Repositories From Desktop Plus')
-                  : tr('Also remove these repositories from Desktop Plus')
-              }
+              label={tr('Also remove these repositories from Desktop Plus')}
               value={
                 this.state.removeRepositories
                   ? CheckboxValue.On
@@ -110,23 +106,31 @@ export class DeleteRepositoryGroup extends React.Component<
   }
 
   private onSubmit = async () => {
-    this.setState({ isDeletingGroup: true })
-
-    const { dispatcher, repositories } = this.props
-
-    if (this.state.removeRepositories) {
-      await Promise.all(
-        repositories.map(repository =>
-          dispatcher.removeRepository(
-            repository,
-            this.state.moveRepositoriesToTrash
-          )
-        )
-      )
-    } else {
-      await dispatcher.changeRepositoriesGroupName(repositories, null)
+    const { isDeletingGroup, removeRepositories, moveRepositoriesToTrash } =
+      this.state
+    if (isDeletingGroup) {
+      return
     }
 
-    this.props.onDismissed()
+    this.setState({ isDeletingGroup: true })
+    const { dispatcher, repositories } = this.props
+    try {
+      if (removeRepositories) {
+        await dispatcher.removeRepositories(
+          repositories.map(repository => ({
+            repository,
+            moveToTrash: moveRepositoriesToTrash,
+          }))
+        )
+      } else {
+        await dispatcher.changeRepositoriesGroupName(repositories, null)
+      }
+    } catch (error) {
+      await dispatcher.postError(
+        error instanceof Error ? error : new Error(String(error))
+      )
+    } finally {
+      this.props.onDismissed()
+    }
   }
 }
