@@ -2,6 +2,11 @@ name: Windows 构建与发布
 run-name: ${{ inputs.task }} ${{ inputs.version }} · ${{ github.ref_name }}
 
 on:
+  workflow_call:
+    inputs:
+      upstream:
+        type: boolean
+        required: true
   workflow_dispatch:
     inputs:
       task:
@@ -19,27 +24,196 @@ on:
         description: 正式版必填，更新说明（支持 Markdown，输入 \n 换行）
         type: string
 
+concurrency:
+  group: ${{ inputs.task == '构建预览版' && format('preview-{0}', github.ref) || 'upstream-custom' }}
+  cancel-in-progress: ${{ inputs.task == '构建预览版' }}
+
 permissions:
   contents: read
 
 jobs:
-  release:
-    name: 验证并发布正式版
-    if: github.repository == 'IceLune/desktop-plus' && github.ref == 'refs/heads/main' && inputs.task == '发布正式版'
+  check:
+    continue-on-error: ${{ github.event_name == 'schedule' }}
+    name: 准备版本并检查变更
+    if: github.repository == 'IceLune/desktop-plus' && github.ref == 'refs/heads/main' && (inputs.upstream || inputs.task == '发布正式版')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      failed: ${{ steps.failed.outcome == 'success' }}
+      blocked: ${{ steps.prepare.outputs.blocked }}
+      candidate: ${{ steps.bundle.outcome == 'success' && steps.prepare.outputs.candidate || '' }}
+      version: ${{ steps.prepare.outputs.version }}
+      previous: ${{ steps.prepare.outputs.previous }}
+    steps:
+      - name: 获取完整提交历史
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 配置 Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: 安装扫描依赖
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: 测试增量文案识别
+        run: node --test script/upstream-diff.test.mjs script/prepare-upstream.test.mjs script/upstream-schedule.test.mjs
+      - name: 预检冲突和新增文案
+        if: ${{ inputs.upstream }}
+        run: npm run i18n:upstream
+      - name: 上传上游差异报告
+        uses: actions/upload-artifact@v7
+        if: ${{ inputs.upstream && !cancelled() && hashFiles('coverage/upstream-report.json') != '' }}
+        with:
+          name: upstream-report
+          path: coverage/upstream-report.json
+          retention-days: 30
+      - name: 准备通过预检的合并提交
+        id: prepare
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.task == '发布正式版')
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_NOTES: ${{ inputs.notes }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          LATEST_TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          export LATEST_TAG
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            node script/prepare-upstream.mjs --manual
+          else
+            node script/prepare-upstream.mjs
+          fi
+      - name: 保存候选提交
+        id: bundle
+        if: steps.prepare.outputs.candidate != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: candidate
+          path: ${{ runner.temp }}/candidate.bundle
+          retention-days: 2
+          if-no-files-found: error
+      - id: failed
+        if: failure()
+        run: echo '预检未通过，停止发布。请查看检查日志。' >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    continue-on-error: ${{ github.event_name == 'schedule' }}
+    name: 验证候选版本
+    needs: check
+    if: needs.check.outputs.candidate != ''
+    runs-on: windows-2022
+    timeout-minutes: 60
+    outputs:
+      failed: ${{ steps.failed.outcome == 'success' }}
+      verified: ${{ steps.assets.outcome == 'success' && steps.assets.outputs.artifact-id || '' }}
+    env:
+      previous: ${{ needs.check.outputs.previous }}
+      CANDIDATE: ${{ needs.check.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate
+          path: ${{ runner.temp }}
+      - name: 核对提交并准备上一个正式版
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch "$RUNNER_TEMP/candidate.bundle" refs/heads/auto-candidate
+          test "$(git rev-parse FETCH_HEAD)" = "$CANDIDATE"
+          git checkout --detach "$CANDIDATE"
+          git submodule update --init --recursive
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/latest-release.json"
+          node -e "require('node:assert').equal(require(process.env.RUNNER_TEMP + '/latest-release.json').tag_name,'custom-v'+process.env.previous)"
+      - name: 完整汉化检查、构建和安装升级测试
+        uses: ./.github/actions/build-custom
+      - name: 上传已验证的安装包
+        id: assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: verified-installer
+          retention-days: 2
+          if-no-files-found: error
+          path: |
+            dist/nsis/*-windows-x64.exe
+            dist/nsis/*.exe.blockmap
+            dist/nsis/latest.yml
+            dist/nsis/SHA256SUMS.txt
+      - id: failed
+        if: failure()
+        shell: bash
+        run: echo '候选版本验证未通过，未更新分支和正式版。' >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    continue-on-error: ${{ github.event_name == 'schedule' }}
+    name: 公开发布正式版
+    needs: [check, build]
+    if: needs.build.outputs.verified != '' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.task == '发布正式版'))
+    outputs:
+      failed: ${{ steps.failed.outcome == 'success' }}
+    concurrency: custom-release
     permissions:
       contents: write
-    uses: ./.github/workflows/watch-upstream.yml
-    with:
-      manual: true
-      version: ${{ inputs.version }}
-      notes: ${{ inputs.notes }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CANDIDATE: ${{ needs.check.outputs.candidate }}
+      VERSION: ${{ needs.check.outputs.version }}
+      PREVIOUS: ${{ needs.check.outputs.previous }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate
+          path: ${{ runner.temp }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: verified-installer
+          path: ${{ runner.temp }}/assets
+      - name: 复核分支、版本与附件，发布 Latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash script/publish-upstream.sh
+      - id: failed
+        if: failure()
+        run: echo '发布中断，请核对分支、标签和 Latest。不会覆盖已有发布。' >> "$GITHUB_STEP_SUMMARY"
+
+  schedule-state:
+    name: 管理每日上游检查
+    needs: [check, build, publish]
+    if: >-
+      !cancelled() && github.repository == 'IceLune/desktop-plus' && github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'schedule' &&
+        (needs.check.outputs.blocked == 'true' || needs.check.outputs.failed == 'true' ||
+         needs.build.outputs.failed == 'true' || needs.publish.outputs.failed == 'true')) ||
+       (inputs.task == '发布正式版' && needs.publish.result == 'success'))
+    permissions:
+      contents: read
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: 遇到阻塞时暂停，手动正式版发布成功后恢复
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BLOCKED: ${{ needs.check.outputs.blocked }}
+        run: node script/upstream-schedule.mjs
 
   preview:
     name: 构建 Custom 中英文便携预览版
     if: github.repository == 'IceLune/desktop-plus' && github.ref == 'refs/heads/main' && inputs.task == '构建预览版'
-    concurrency:
-      group: preview-${{ github.ref }}
-      cancel-in-progress: true
     runs-on: windows-2022
     timeout-minutes: 60
     steps:

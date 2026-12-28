@@ -83,6 +83,34 @@ test('verified bundle contains a two-parent merge without changing main', t => {
     JSON.stringify({ ...clean, upstream, head })
   )
   const output = join(cwd, 'outputs')
+  const report = join(cwd, 'coverage/upstream-report.json')
+  const original = readFileSync(report)
+  for (const incoming of [0, 1]) {
+    writeFileSync(
+      report,
+      JSON.stringify({
+        ...clean,
+        incoming,
+        files: ['.github/workflows/watch-upstream.yml'],
+      })
+    )
+    writeFileSync(output, '')
+    execFileSync(
+      process.execPath,
+      [join(import.meta.dirname, 'prepare-upstream.mjs')],
+      {
+        cwd,
+        env: {
+          ...process.env,
+          GITHUB_OUTPUT: output,
+          GITHUB_STEP_SUMMARY: join(cwd, 'summary'),
+        },
+      }
+    )
+    assert.equal(readFileSync(output, 'utf8'), incoming ? 'blocked=true\n' : '')
+  }
+  writeFileSync(report, original)
+  writeFileSync(output, '')
   execFileSync(
     process.execPath,
     [join(import.meta.dirname, 'prepare-upstream.mjs')],

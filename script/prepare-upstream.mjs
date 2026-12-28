@@ -9,7 +9,7 @@ export function blocker(report) {
   if (report.conflicts.length) return '存在合并冲突'
   if (
     report.files.some(path =>
-      /^(\.github\/|\.gitmodules$|app\/custom\.json$|script\/(check-upstream|prepare-upstream|upstream-diff|i18n)\.mjs$)/i.test(
+      /^(\.github\/|\.gitmodules$|app\/custom\.json$|script\/(check-upstream|prepare-upstream|upstream-schedule|upstream-diff|i18n)\.mjs$)/i.test(
         path
       )
     )
@@ -70,6 +70,9 @@ function prepare() {
     )
     const reason = blocker(report)
     if (reason) {
+      if (report.incoming) {
+        appendFileSync(process.env.GITHUB_OUTPUT, 'blocked=true\n')
+      }
       appendFileSync(
         process.env.GITHUB_STEP_SUMMARY,
         '\n暂停自动发布：' + reason + '\n'
