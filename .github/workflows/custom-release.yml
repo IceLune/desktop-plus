@@ -58,7 +58,7 @@ jobs:
       - name: 安装扫描依赖
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: 测试增量文案识别
-        run: node --test script/upstream-diff.test.mjs script/prepare-upstream.test.mjs script/upstream-schedule.test.mjs
+        run: node --test script/upstream-diff.test.mjs script/prepare-upstream.test.mjs script/upstream-schedule.test.mjs script/prune-releases.test.mjs
       - name: 预检冲突和新增文案
         if: ${{ inputs.upstream }}
         run: npm run i18n:upstream
@@ -183,6 +183,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash script/publish-upstream.sh
+      - name: 清理旧正式版及对应标签
+        id: prune
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node script/prune-releases.mjs
+      - if: steps.prune.outcome == 'failure'
+        run: echo '新版本已发布，部分旧版本或标签未清理，请查看日志。' >> "$GITHUB_STEP_SUMMARY"
       - id: failed
         if: failure()
         run: echo '发布中断，请核对分支、标签和 Latest。不会覆盖已有发布。' >> "$GITHUB_STEP_SUMMARY"

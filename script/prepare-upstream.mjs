@@ -9,7 +9,7 @@ export function blocker(report) {
   if (report.conflicts.length) return '存在合并冲突'
   if (
     report.files.some(path =>
-      /^(\.github\/|\.gitmodules$|app\/custom\.json$|script\/(check-upstream|prepare-upstream|upstream-schedule|upstream-diff|i18n)\.mjs$)/i.test(
+      /^(\.github\/|\.gitmodules$|app\/custom\.json$|script\/(check-upstream|prepare-upstream|upstream-schedule|prune-releases|upstream-diff|i18n)\.mjs$)/i.test(
         path
       )
     )
