@@ -139,6 +139,10 @@
       margin-top: var(--spacing-double);
     }
 
+    .repository-icons-empty {
+      color: var(--text-secondary-color);
+    }
+
     .grid-radio-group,
     .color-picker {
       display: flex;

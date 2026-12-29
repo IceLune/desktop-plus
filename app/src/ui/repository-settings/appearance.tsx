@@ -6,29 +6,18 @@ import { Row } from '../lib/row'
 import { TextBox } from '../lib/text-box'
 import { GridRadioGroup } from '../lib/grid-radio-group'
 import { Octicon, OcticonSymbol, iconForRepository } from '../octicons'
+import * as octicons from '../octicons/octicons.generated'
 import {
   getRepositoryIconColorCss,
   getRepositoryIconColorStyle,
   getRepositoryIconSymbol,
   RepositoryIconColors,
-  RepositoryIcons,
 } from '../octicons/repository-icon'
+import { DefaultKey, filterIconKeys, getLabel } from './icon-search'
 import { Repository } from '../../models/repository'
 
-const DefaultKey = 'default'
 const ColorKeys = [DefaultKey, ...RepositoryIconColors]
-const IconKeys = [DefaultKey, ...RepositoryIcons]
-
 const DefaultCustomColor = '#808080'
-
-/** Turns a color or icon key into a label, e.g. 'repoForked' into 'Repo forked'. */
-function getLabel(key: string) {
-  const words = key
-    .replace(/_+$/, '')
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .toLowerCase()
-  return words.charAt(0).toUpperCase() + words.slice(1)
-}
 
 interface IAppearanceProps {
   readonly repository: Repository
@@ -47,11 +36,31 @@ interface IAppearanceProps {
   readonly onIconChanged: (icon: string | null) => void
 }
 
+interface IAppearanceState {
+  readonly search: string
+}
+
 /** The repository settings tab for the repository alias, icon and color. */
-export class Appearance extends React.Component<IAppearanceProps> {
+export class Appearance extends React.Component<
+  IAppearanceProps,
+  IAppearanceState
+> {
+  public state: IAppearanceState = { search: '' }
+
+  private onSearchChanged = (search: string) => {
+    this.setState({ search })
+  }
+
+  private onSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+      event.preventDefault()
+    }
+  }
+
   public render() {
     const { repository, icon } = this.props
     const alias = this.props.alias.trim()
+    const shownIcons = filterIconKeys(this.state.search)
 
     return (
       <DialogContent className="appearance-tab">
@@ -76,16 +85,33 @@ export class Appearance extends React.Component<IAppearanceProps> {
         {this.renderColorPicker()}
         <div className="appearance-section">
           <h2 id="repository-icon-heading">{tr('Icon')}</h2>
-          <GridRadioGroup
-            ariaLabelledBy="repository-icon-heading"
-            keys={IconKeys}
-            selectedKey={
-              getRepositoryIconSymbol(icon) === null ? DefaultKey : icon
-            }
-            onSelectionChanged={this.onIconSelected}
-            getItemLabel={getLabel}
-            renderItem={this.renderIconOption}
-          />
+          <Row>
+            <TextBox
+              prefixedIcon={octicons.search}
+              type="search"
+              placeholder={tr('Filter icons')}
+              ariaLabel={tr('Filter icons')}
+              onKeyDown={this.onSearchKeyDown}
+              value={this.state.search}
+              onValueChanged={this.onSearchChanged}
+            />
+          </Row>
+          {shownIcons.length ? (
+            <GridRadioGroup
+              ariaLabelledBy="repository-icon-heading"
+              keys={shownIcons}
+              selectedKey={
+                getRepositoryIconSymbol(icon) === null ? DefaultKey : icon
+              }
+              onSelectionChanged={this.onIconSelected}
+              getItemLabel={getLabel}
+              renderItem={this.renderIconOption}
+            />
+          ) : (
+            <span role="status" className="repository-icons-empty">
+              {tr('No results found')}
+            </span>
+          )}
         </div>
       </DialogContent>
     )
