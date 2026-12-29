@@ -44,6 +44,7 @@ jobs:
       candidate: ${{ steps.bundle.outcome == 'success' && steps.prepare.outputs.candidate || '' }}
       version: ${{ steps.prepare.outputs.version }}
       previous: ${{ steps.prepare.outputs.previous }}
+      base: ${{ steps.prepare.outputs.base }}
     steps:
       - name: 获取完整提交历史
         uses: actions/checkout@v7
@@ -57,7 +58,7 @@ jobs:
           cache: npm
       - name: 安装扫描依赖
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: 测试增量文案识别
+      - name: 测试文案识别与发布流程
         run: node --test script/upstream-diff.test.mjs script/prepare-upstream.test.mjs script/upstream-schedule.test.mjs script/prune-releases.test.mjs
       - name: 预检冲突和新增文案
         if: ${{ inputs.upstream }}
@@ -79,7 +80,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          LATEST_TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          LATEST_TAG=$(node script/release-base.mjs --prepare)
           export LATEST_TAG
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             node script/prepare-upstream.mjs --manual
@@ -111,6 +112,7 @@ jobs:
       verified: ${{ steps.assets.outcome == 'success' && steps.assets.outputs.artifact-id || '' }}
     env:
       previous: ${{ needs.check.outputs.previous }}
+      RELEASE_BASE: ${{ needs.check.outputs.base }}
       CANDIDATE: ${{ needs.check.outputs.candidate }}
     steps:
       - uses: actions/checkout@v7
@@ -128,10 +130,9 @@ jobs:
         run: |
           git fetch "$RUNNER_TEMP/candidate.bundle" refs/heads/auto-candidate
           test "$(git rev-parse FETCH_HEAD)" = "$CANDIDATE"
+          node script/release-base.mjs --build
           git checkout --detach "$CANDIDATE"
           git submodule update --init --recursive
-          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/latest-release.json"
-          node -e "require('node:assert').equal(require(process.env.RUNNER_TEMP + '/latest-release.json').tag_name,'custom-v'+process.env.previous)"
       - name: 完整汉化检查、构建和安装升级测试
         uses: ./.github/actions/build-custom
       - name: 上传已验证的安装包
@@ -166,7 +167,7 @@ jobs:
     env:
       CANDIDATE: ${{ needs.check.outputs.candidate }}
       VERSION: ${{ needs.check.outputs.version }}
-      PREVIOUS: ${{ needs.check.outputs.previous }}
+      RELEASE_BASE: ${{ needs.check.outputs.base }}
     steps:
       - uses: actions/checkout@v7
         with:

@@ -12,6 +12,63 @@ import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { blocker, nextConfig, manualConfig } from './prepare-upstream.mjs'
 
+import { releaseBase, verifyBase } from './release-base.mjs'
+
+test('allow a missing stable release only after a successful listing', () => {
+  const repo = 'IceLune/desktop-plus'
+  assert.equal(
+    releaseBase(repo, () => [[]]),
+    null
+  )
+  assert.equal(
+    releaseBase(repo, () => [[{ draft: true }], [{ prerelease: true }]]),
+    null
+  )
+  for (const response of [[], null, { message: 'Not Found' }]) {
+    assert.throws(() => releaseBase(repo, () => response))
+  }
+  assert.throws(
+    () =>
+      releaseBase(repo, () => {
+        throw new Error('HTTP 403')
+      }),
+    /403/
+  )
+  const stable = {
+    id: 42,
+    published_at: '2026-12-01',
+    tag_name: 'custom-v1.2.9',
+  }
+  assert.equal(
+    releaseBase(repo, path =>
+      path.endsWith('/latest') ? stable : [[], [stable]]
+    ),
+    stable
+  )
+  assert.throws(
+    () =>
+      releaseBase(repo, path => {
+        if (path.endsWith('/latest')) throw new Error('HTTP 404')
+        return [[stable]]
+      }),
+    /404/
+  )
+  verifyBase(null, 'none')
+  verifyBase(stable, '42:custom-v1.2.9')
+  assert.throws(() => verifyBase(stable, 'none'))
+  assert.throws(() => verifyBase(null, '42:custom-v1.2.9'))
+  assert.throws(() => verifyBase(stable, '41:custom-v1.2.9'))
+})
+
+test('manual and scheduled releases use the committed version without Latest', () => {
+  const config = { version: '1.0.14' }
+  assert.equal(nextConfig(config, 'none', 'abcdef').version, '1.0.15')
+  assert.equal(manualConfig(config, 'none', '1.0.16', '更新').version, '1.0.16')
+  assert.throws(() => manualConfig(config, 'none', '1.0.14', '更新'))
+  assert.throws(() => nextConfig(config, undefined, 'abcdef'))
+  assert.throws(() => manualConfig(config, '', '1.0.16', '更新'))
+})
+
 const clean = {
   incoming: 1,
   files: ['app/src/ui/a.ts'],
@@ -26,6 +83,7 @@ test('only clean updates pass preflight', () => {
     { conflicts: ['app/src/ui/a.ts'] },
     { files: ['.github/workflows/watch-upstream.yml'] },
     { files: ['app/custom.json'] },
+    { files: ['script/release-base.mjs'] },
   ])
     assert.ok(blocker({ ...clean, ...change }))
 })

@@ -9,7 +9,7 @@ export function blocker(report) {
   if (report.conflicts.length) return '存在合并冲突'
   if (
     report.files.some(path =>
-      /^(\.github\/|\.gitmodules$|app\/custom\.json$|script\/(check-upstream|prepare-upstream|upstream-schedule|prune-releases|upstream-diff|i18n)\.mjs$)/i.test(
+      /^(\.github\/|\.gitmodules$|app\/custom\.json$|script\/(check-upstream|prepare-upstream|upstream-schedule|prune-releases|release-base|upstream-diff|i18n)\.mjs$)/i.test(
         path
       )
     )
@@ -19,7 +19,7 @@ export function blocker(report) {
 
 export function nextConfig(config, latest, upstream) {
   const match = /^(\d+\.\d+)\.(\d+)$/.exec(config.version)
-  if (!match || latest !== 'custom-v' + config.version) {
+  if (!match || (latest !== 'none' && latest !== 'custom-v' + config.version)) {
     throw new Error('当前版本与 Latest 不一致，停止自动升版')
   }
   const revision = upstream.slice(0, 12)
@@ -36,14 +36,14 @@ export function manualConfig(config, latest, version, notes) {
   if (
     !stable.test(version) ||
     !stable.test(config.version) ||
-    latest !== 'custom-v' + config.version
+    (latest !== 'none' && latest !== 'custom-v' + config.version)
   )
     throw new Error('请填写三段式版本号，并确认当前版本与 Latest 一致')
   const parts = version.split('.').map(Number)
   const previous = config.version.split('.').map(Number)
   const first = parts.findIndex((n, i) => n !== previous[i])
   if (parts.some(n => n > 65535) || first < 0 || parts[first] < previous[first])
-    throw new Error('版本号必须高于 Latest，每段不超过 65535')
+    throw new Error('版本号必须高于当前版本，每段不超过 65535')
   const text = notes.replaceAll('\\n', '\n').trim()
   if (!text) throw new Error('发布正式版必须填写更新说明')
   return { ...config, version, releaseNotes: text, releaseNotesZh: text }

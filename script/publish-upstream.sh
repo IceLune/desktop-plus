@@ -35,7 +35,7 @@ dir="$RUNNER_TEMP/assets"
 
 check_base() {
   test "$(gh api "$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
-  test "$(gh api "$repo/releases/latest" --jq .tag_name)" = "custom-v$PREVIOUS"
+  node script/release-base.mjs
 }
 check_base
 tags=$(gh api "$repo/releases" --paginate --jq '.[].tag_name')

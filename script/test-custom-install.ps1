@@ -64,10 +64,15 @@ try {
 Invoke-SetupTest $setup '/S --updated' 3
 # Test the public installer against the candidate without publishing the candidate.
 $target = (Get-Content app/custom.json -Raw | ConvertFrom-Json).version
-$latest = Get-Content "$env:RUNNER_TEMP/latest-release.json" -Raw | ConvertFrom-Json
-if ($latest.tag_name -notmatch '^custom-v(\d+\.\d+\.\d+)$') { throw 'Unexpected Latest release' }
-$previous = $Matches[1]
-if ([version]$previous -lt [version]$target) {
+$hasPrevious = $env:RELEASE_BASE -cne 'none'
+if ($hasPrevious) {
+  $latest = Get-Content "$env:RUNNER_TEMP/latest-release.json" -Raw | ConvertFrom-Json
+  $previous = $env:previous
+  if ($latest.tag_name -cne "custom-v$previous" -or [version]$previous -ge [version]$target) {
+    throw 'Unexpected Latest release'
+  }
+}
+if ($hasPrevious) {
   $name = "DesktopPlusCustom-v$previous-windows-x64.exe"
   $asset = $latest.assets | Where-Object name -ceq $name
   $prior = Join-Path $env:RUNNER_TEMP $name
@@ -94,7 +99,7 @@ Remove-TestInstall
 
 # Repeat the upgrade with shortcuts enabled. Reproduce Windows following the
 # old executable into a still-existing temporary directory during an update.
-if ([version]$previous -lt [version]$target) {
+if ($hasPrevious) {
   Invoke-SetupTest $prior "/S /D=$root"
   Assert-CustomInstall $true $previous
 } else {

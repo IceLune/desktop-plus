@@ -27,6 +27,7 @@ runs:
       shell: pwsh
       run: ./script/test-custom-install.ps1
     - name: 测量与上一正式版之间的增量下载
+      if: env.RELEASE_BASE != 'none'
       shell: pwsh
       run: |
         $latest = Get-Content "$env:RUNNER_TEMP/latest-release.json" -Raw | ConvertFrom-Json
